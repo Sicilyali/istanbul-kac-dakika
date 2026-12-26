@@ -1,2 +1,14 @@
-import fs from 'fs';import zlib from 'zlib';import{ac,Ag}from'../site/hesap.js';const b=JSON.parse(fs.readFileSync(new URL('../site/veri.json',import.meta.url))),f=zlib.gunzipSync(Buffer.from(JSON.parse(fs.readFileSync(new URL('../site/veri-paket.json',import.meta.url))).gzip,'base64')),a=new Ag(ac(f.buffer.slice(f.byteOffset,f.byteOffset+f.length),b),b),W=a.sureler(0),k=(la,lo)=>a.yakin((lo-29)*111320*Math.cos(41.02*Math.PI/180),(la-41.02)*111070);
-for(const h of[4,18]){const q=a.ulas(k(41.037,28.985),W[h]);console.log('SAYFA',h,a.alan(q.T,W[h],30).toFixed(1),q.T[k(40.9925,29.0235)].toFixed(2))}
+import fs from 'fs';
+import zlib from 'zlib';
+import { ac, Ag } from '../site/hesap.js';
+const b = JSON.parse(fs.readFileSync(new URL('../site/veri.json', import.meta.url))),
+  f = zlib.gunzipSync(
+    Buffer.from(JSON.parse(fs.readFileSync(new URL('../site/veri-paket.json', import.meta.url))).gzip, 'base64'),
+  ),
+  a = new Ag(ac(f.buffer.slice(f.byteOffset, f.byteOffset + f.length), b), b),
+  W = a.sureler(0),
+  k = (la, lo) => a.yakin((lo - 29) * 111320 * Math.cos((41.02 * Math.PI) / 180), (la - 41.02) * 111070);
+for (const h of [4, 18]) {
+  const q = a.ulas(k(41.037, 28.985), W[h]);
+  console.log('SAYFA', h, a.alan(q.T, W[h], 30).toFixed(1), q.T[k(40.9925, 29.0235)].toFixed(2));
+}

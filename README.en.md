@@ -2,7 +2,7 @@
 
 [Türkçe](README.md)
 
-Maps draw kilometres. This one draws minutes: a 3D, browser-only map of Istanbul built on measured hourly traffic speeds. The interface is in Turkish.
+Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul built on measured hourly traffic speeds. The interface is in Turkish.
 
 ![Istanbul redrawn so that distance from Taksim means driving minutes](site/kapak.jpg)
 
@@ -11,8 +11,8 @@ Maps draw kilometres. This one draws minutes: a 3D, browser-only map of Istanbul
 - **Isochrones by hour:** how far you get in 15, 30, 45 and 60 minutes, for each hour of the day.
 - **Bend the city:** a live cartogram where distance means minutes, not kilometres. The city shrinks at night and swells at rush hour.
 - **Car vs. public transport:** door-to-door times over 1,223 bus route directions and 27 rail, metrobus and ferry lines, with up to four rides.
-- **When to leave:** the latest departure that still arrives on time on nine days out of ten.
-- **What if a bridge closes?** Reroutes the city without any combination of the Bosphorus crossings.
+- **When to leave:** the latest departure that typically still arrives on time on nine days out of ten. Late on about 4% of real weekdays across 146 test routes, 25% on the worst one (2023, not used for tuning).
+- **What if a bridge closes?** Reroutes the city with up to three of the four Bosphorus crossings closed.
 - **Where should I live?** Neighbourhoods that fit your commute limit, for one or two workplaces.
 - **Today:** 2024 cell-level speeds scaled with the city-wide traffic index that is still published. A GitHub Action refreshes the index weekly.
 
@@ -44,4 +44,4 @@ Then open `http://localhost:8080`. Tests are in `test/`, data scripts in `veri/`
 
 ## Sources
 
-Traffic: Istanbul Metropolitan Municipality Open Data, curated by [Mazlum, Y. (2026), Zenodo](https://doi.org/10.5281/zenodo.24531129), CC BY 4.0. Index: [hourly feed](https://github.com/mveyseldelibas/ibb-trafik-indeks), [2015–2024 daily copy](https://www.kaggle.com/datasets/fatihardazengin/istanbul-traffic-index). Accidents: [trafik-nabzi](https://github.com/mveyseldelibas/trafik-nabzi). Buses and timetables: [Metro-Istanbul-General-City-Map](https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map), iett.istanbul, metro.istanbul. Roads, buildings, coast: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL), [Overture Maps](https://overturemaps.org). Idea: [Bangkok, 99 cameras](https://github.com/fournarin/bkk-cctv-dsde) by Narinthon Yangngam; code and calculations written from scratch.
+Traffic: Istanbul Metropolitan Municipality Open Data, curated by [Mazlum, Y. (2026), Zenodo](https://doi.org/10.5281/zenodo.24531129), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), averaged by cell and hour. Contains public sector information under the Istanbul Metropolitan Municipality Open Data Licence. Index: [hourly feed](https://github.com/mveyseldelibas/ibb-trafik-indeks), [2015–2024 daily copy](https://www.kaggle.com/datasets/fatihardazengin/istanbul-traffic-index). Accidents: [trafik-nabzi](https://github.com/mveyseldelibas/trafik-nabzi). Buses and timetables: [Metro-Istanbul-General-City-Map](https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map), iett.istanbul, metro.istanbul. Roads, buildings, coast: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ([ODbL](https://opendatacommons.org/licenses/odbl/); the derived road and building data in `veri-paket.json` stays under it), [Overture Maps](https://overturemaps.org). Elevation: Terrain Tiles. Snowfall: ERA5, Copernicus Climate Change Service. Idea: [Bangkok, 99 cameras](https://github.com/fournarin/bkk-cctv-dsde) by Narinthon Yangngam; code and calculations written from scratch, together with Claude Code.

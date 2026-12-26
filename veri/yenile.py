@@ -1,7 +1,7 @@
 # Haftalık yenileme: açık trafik indeksini indirir, site/guncel.json içindeki güncel bölümleri tazeler. Ek paket ve ham hız verisi istemez.
 # Kullanım: python3 veri/yenile.py [indeks klasörü]   (klasör verilmezse GitHub’dan okur). guncel.py’nin hesabının aynısıdır.
 import csv, io, json, pathlib, sys, urllib.request
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 G = pathlib.Path(__file__).resolve().parent.parent / 'site' / 'guncel.json'; K = 'https://raw.githubusercontent.com/mveyseldelibas/ibb-trafik-indeks/main/'
 ara = lambda a, z: [a + timedelta(i) for i in range((z - a).days + 1)]
 # resmî tatiller; dinî bayramlar her yıl elle eklenir
@@ -22,12 +22,24 @@ def main():
             if r['indeks'].strip(): S.setdefault(datetime.fromisoformat(r['zaman']), float(r['indeks']))
     if len(S) < 24 * 300: sys.exit(f'Yetersiz veri: {len(S)} saat')
     if not all(0 <= v <= 100 for v in S.values()): sys.exit('0–100 dışında indeks var')
+    simdi = datetime.now(timezone(timedelta(hours=3))).replace(tzinfo=None); bit = max(S); SA = sorted(S)
+    if bit > simdi + timedelta(hours=1): sys.exit(f'Gelecek tarihli kayıt: {bit}')
+    if bit < simdi - timedelta(days=10): sys.exit(f'Kaynak {bit} tarihinde durmuş')
+    son = [t for t in SA if t > bit - timedelta(28)]; yil = [t for t in SA if t > bit - timedelta(365)]
+    if len(son) < 28 * 24 * .9 or len(yil) < 365 * 24 * .9: sys.exit(f'Eksik saat çok: son 28 günde {len(son)}/672, yılda {len(yil)}/8760')
+    uzun = sira = 1
+    for a, z in zip(son, son[1:]): sira = sira + 1 if S[a] == S[z] else 1; uzun = max(uzun, sira)
+    if uzun > 12: sys.exit(f'Aynı değer {uzun} saat üst üste')
+    S.pop(bit) # son satır yarım yazılmış olabilir
     bit = max(S)
-    if bit < datetime.fromisoformat(g['bit']): sys.exit('Kaynak, sayfadakinden eski')
+    if bit < datetime.fromisoformat(g['bit']) - timedelta(hours=2): sys.exit('Kaynak, sayfadakinden eski')
     if bit.year > SON_YIL: sys.exit(f'{bit.year} tatillerini TATIL listesine ekleyin')
     S = {t: v for t, v in S.items() if t.date() not in TATIL}; ort = lambda L: sum(L) / len(L); tur = lambda t: 2 if t.weekday() > 4 else 1 if t.weekday() == 4 else 0
     def dilim(D): return [[round(ort([v for t, v in D.items() if t.hour == h and (tur(t) == n if n else tur(t) < 2)]), 1) for h in range(24)] for n in range(3)]
     kes = lambda n: {t: v for t, v in S.items() if t > bit - timedelta(n)}; Y = kes(365); g['yil'] = dilim(Y); g['son'] = dilim(kes(28))
+    for a, z in zip(g['son'], g['yil']):
+        k = sum(a[7:21]) / sum(z[7:21])
+        if not .6 < k < 1.6: sys.exit(f'Son dört hafta yılın {k:.2f} katı; veri elle bakılmalı')
     def gunluk(D):
         q = {}
         for t, v in D.items(): q.setdefault(t.date(), []).append(v)
@@ -38,7 +50,7 @@ def main():
     seri = {(y, a): v for y, a, v in g['seri']}; q = {}
     for d, v in gunluk(S).items(): q.setdefault((d.year, d.month), []).append(v)
     seri.update({k: round(ort(v), 1) for k, v in q.items() if len(v) >= 8}); g['seri'] = [[*k, v] for k, v in sorted(seri.items())]
-    c = json.loads(oku('canli.json')); g['an'] = [c['TI'], c['TI_An'], c['TI_Av'], c['zaman']]; g['bas'] = str((bit - timedelta(28)).date()); g['bit'] = bit.strftime('%Y-%m-%dT%H:%M')
+    g['bas'] = str((bit - timedelta(28)).date()); g['bit'] = bit.strftime('%Y-%m-%dT%H:%M')
     if not .7 < g['duzey'] < 1.5: sys.exit(f"Şüpheli düzey: {g['duzey']}")
     G.write_text(json.dumps(g, separators=(',', ':')), 'utf-8'); print('son saat', g['bit'], '| düzey', g['duzey'], '| ay', len(g['seri']), g['seri'][-1])
 if __name__ == '__main__': main()
