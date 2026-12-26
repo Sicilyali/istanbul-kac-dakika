@@ -1,0 +1,75 @@
+// Hesap çekirdeği: veriyi açar, yol sürelerini ve "buradan kaç dakika" sorusunu hesaplar.
+// Süre = parça uzunluğu / (parçanın gece hızı x o hücrenin o saatteki hız oranı)
+export function ac(tampon, bilgi) {
+  const T = { u1: Uint8Array, i2: Int16Array, u2: Uint16Array, f4: Float32Array }, d = {};
+  for (const [ad, [yer, adet, tur]] of Object.entries(bilgi.p)) d[ad] = new T[tur](tampon, yer, adet);
+  return d;
+}
+export class Ag {
+  constructor(d, b) {
+    this.d = d; this.b = b; this.E = d.yn.length; this.N = d.dn.length / 2;
+    const { NX, NY } = b, U = 1.25; this.hucre = NX * NY;
+    // her yol parçasının geçtiği hücreler
+    this.bas = new Uint32Array(this.E + 1); let top = 0;
+    for (let e = 0; e < this.E; e++) { this.bas[e] = top; top += d.yn[e]; }
+    this.bas[this.E] = top;
+    this.pb = new Float32Array(top); this.ph = new Uint16Array(top); this.mesafe = new Float32Array(top);
+    for (let e = 0; e < this.E; e++) { let m = 0; for (let k = this.bas[e]; k < this.bas[e + 1] - 1; k++) {
+      const x = d.yp[k * 3] * U, y = d.yp[k * 3 + 1] * U, x2 = d.yp[k * 3 + 3] * U, y2 = d.yp[k * 3 + 4] * U;
+      const i = Math.min(NX - 1, Math.max(0, Math.floor(((x + x2) / 2 - b.x0) / b.dx))), j = Math.min(NY - 1, Math.max(0, Math.floor(((y + y2) / 2 - b.y0) / b.dy)));
+      this.pb[k] = Math.hypot(x2 - x, y2 - y); this.ph[k] = j * NX + i; m += this.pb[k]; this.mesafe[k + 1] = m;
+    } }
+    // komşuluk listesi
+    const say = new Uint32Array(this.N + 1), t = d.yt, yd = d.yd;
+    for (let e = 0; e < this.E; e++) { if (t[e] & 16) say[yd[e * 2] + 1]++; if (t[e] & 32) say[yd[e * 2 + 1] + 1]++; }
+    for (let n = 0; n < this.N; n++) say[n + 1] += say[n];
+    this.kom = say; const yaz = say.slice(); this.kn = new Uint16Array(say[this.N]); this.ke = new Uint16Array(say[this.N]);
+    for (let e = 0; e < this.E; e++) { const a = yd[e * 2], z = yd[e * 2 + 1]; if (t[e] & 16) { this.kn[yaz[a]] = z; this.ke[yaz[a]++] = e; } if (t[e] & 32) { this.kn[yaz[z]] = a; this.ke[yaz[z]++] = e; } }
+  }
+  oran(gun, saat, h) { return this.d.hiz[(gun * 24 + saat) * this.hucre + h] / 200; }
+  // bir günün 24 saati için her parçanın süresi (dakika)
+  sureler(gun) {
+    const W = []; for (let s = 0; s < 24; s++) { const w = new Float32Array(this.E), o = (gun * 24 + s) * this.hucre, hz = this.d.hiz;
+      for (let e = 0; e < this.E; e++) { let t = 0; for (let k = this.bas[e]; k < this.bas[e + 1] - 1; k++) t += this.pb[k] / hz[o + this.ph[k]]; w[e] = t * 200 / this.d.yv[e] * .06; }
+      W.push(w); } return W;
+  }
+  yakin(x, y) { let en = 1e12, n = 0; const p = this.d.dn; for (let i = 0; i < this.N; i++) { const a = p[i * 2] * 1.25 - x, b = p[i * 2 + 1] * 1.25 - y, m = a * a + b * b; if (m < en) { en = m; n = i; } } return n; }
+  dugum(n) { return [this.d.dn[n * 2] * 1.25, this.d.dn[n * 2 + 1] * 1.25]; }
+  // Dijkstra: baslangictan bütün düğümlere dakika
+  ulas(bas, w, iz) {
+    const T = new Float64Array(this.N).fill(1e9), Y = iz ? new Int32Array(this.N).fill(-1) : null, q = [], qt = [];
+    const it = (n, t) => { let i = q.length; q.push(n); qt.push(t); while (i) { const p = i - 1 >> 1; if (qt[p] <= t) break; q[i] = q[p]; qt[i] = qt[p]; i = p; } q[i] = n; qt[i] = t; };
+    T[bas] = 0; it(bas, 0);
+    while (q.length) { const n = q[0], t = qt[0], sn = q.pop(), st = qt.pop(); if (q.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= q.length) break; if (c + 1 < q.length && qt[c + 1] < qt[c]) c++; if (qt[c] >= st) break; q[i] = q[c]; qt[i] = qt[c]; i = c; } q[i] = sn; qt[i] = st; }
+      if (t > T[n]) continue;
+      for (let k = this.kom[n]; k < this.kom[n + 1]; k++) { const m = this.kn[k], y = t + w[this.ke[k]]; if (y < T[m]) { T[m] = y; if (Y) Y[m] = this.ke[k] * 2 + (this.d.yd[this.ke[k] * 2] === n ? 0 : 1); it(m, y); } } }
+    return { T, Y };
+  }
+  // Boğaz geçişleri ve iki yaka: geçişler çıkarılınca ağ iki parçaya ayrılır
+  bogaz() {
+    if (this.kita) return; const { yp, yt, yd, yl } = this.d; this.gecis = [];
+    for (let e = 0; e < this.E; e++) { const a = this.bas[e], z = this.bas[e + 1] - 1, x1 = yp[a * 3] * 1.25, x2 = yp[z * 3] * 1.25; let kop = false, y = 0, n = 0; for (let k = a; k <= z; k++) if (yp[k * 3 + 2] === 66) { kop = true; y += yp[k * 3 + 1] * 1.25; n++; }
+      if (kop) { y /= n; this.gecis.push([e, y < 5000 ? 0 : y < 12000 ? 1 : 3]); } else if (yt[e] & 8 && yl[e] > 4500 && Math.min(x1, x2) < -1500 && Math.max(x1, x2) > 1500) this.gecis.push([e, 2]); }
+    const u = new Int32Array(this.N).map((_, i) => i), bul = i => { while (u[i] !== i) i = u[i] = u[u[i]]; return i; }, g = new Set(this.gecis.map(q => q[0]));
+    for (let e = 0; e < this.E; e++) if (!g.has(e)) u[bul(yd[e * 2])] = bul(yd[e * 2 + 1]);
+    this.kita = u.map((_, i) => bul(i));
+  }
+  // hedefe her düğümden kaç dakika (ters yönde arama)
+  ulasTers(son, w) {
+    if (!this.tk) { const s = new Uint32Array(this.N + 1), t = this.d.yt, yd = this.d.yd; for (let e = 0; e < this.E; e++) { if (t[e] & 16) s[yd[e * 2 + 1] + 1]++; if (t[e] & 32) s[yd[e * 2] + 1]++; } for (let n = 0; n < this.N; n++) s[n + 1] += s[n]; const yaz = s.slice(), kn = new Uint16Array(s[this.N]), ke = new Uint16Array(s[this.N]); for (let e = 0; e < this.E; e++) { const a = yd[e * 2], z = yd[e * 2 + 1]; if (t[e] & 16) { kn[yaz[z]] = a; ke[yaz[z]++] = e; } if (t[e] & 32) { kn[yaz[a]] = z; ke[yaz[a]++] = e; } } this.tk = { kom: s, kn, ke }; }
+    const o = { kom: this.kom, kn: this.kn, ke: this.ke }; Object.assign(this, this.tk); try { return this.ulas(son, w).T; } finally { Object.assign(this, o); }
+  }
+  // her geçişten geçilirse kaç dakika: [15 Temmuz, FSM, Avrasya, YSS]
+  gecisler(T, R, w) { const r = [1e9, 1e9, 1e9, 1e9], { yt, yd } = this.d; for (const [e, g] of this.gecis) { const a = yd[e * 2], z = yd[e * 2 + 1]; if (yt[e] & 16) r[g] = Math.min(r[g], T[a] + w[e] + R[z]); if (yt[e] & 32) r[g] = Math.min(r[g], T[z] + w[e] + R[a]); } return r; }
+  // bir yolun noktaları ve her noktaya kaçıncı dakikada varıldığı
+  serit(bas, yol, gun, saat) {
+    const r = []; let n = bas, t = 0, m = 0; const { yp, yd, yv, hiz } = this.d, o = (gun * 24 + saat) * this.hucre;
+    for (const e of yol) { const duz = yd[e * 2] === n, a = this.bas[e], z = this.bas[e + 1] - 1; for (let i = 0; i <= z - a; i++) { const k = duz ? a + i : z - i; if (i || !r.length) { if (i) { const p = duz ? k - 1 : k, v = yv[e] * hiz[o + this.ph[p]] / 200; t += this.pb[p] / v * .06; m += this.pb[p] / 1000; r.push([yp[k * 3] * .00125, yp[k * 3 + 1] * .00125, yp[k * 3 + 2], t, m, v]); } else r.push([yp[k * 3] * .00125, yp[k * 3 + 1] * .00125, yp[k * 3 + 2], 0, 0, 0]); } } n = duz ? yd[e * 2 + 1] : yd[e * 2]; }
+    return r;
+  }
+  yol(bas, son, Y) { const r = []; let n = son; while (n !== bas && Y[n] >= 0) { const e = Y[n] >> 1; r.push(e); n = this.d.yd[e * 2 + (Y[n] & 1)]; } return r.reverse(); }
+  // verilen dakikada ulaşılan yol uzunluğu (km)
+  alan(T, w, dk) { let m = 0; const t = this.d.yt, yd = this.d.yd, L = this.d.yl; for (let e = 0; e < this.E; e++) { const a = T[yd[e * 2]], z = T[yd[e * 2 + 1]]; let p = 0; if (t[e] & 16) p += Math.min(1, Math.max(0, (dk - a) / w[e])); if (t[e] & 32) p += Math.min(1, Math.max(0, (dk - z) / w[e])); m += L[e] * Math.min(1, p); } return m / 1000; }
+}
+// tek: tek tarihli gün; gece yarısında aynı günün başına bağlanmaz
+export const dogrusal = (s, tek) => { if (tek) s = Math.min(23.4999, Math.max(.5, s)); const x = (s - .5 + 24) % 24, i = Math.floor(x), f = x - i; return [i, (i + 1) % 24, f]; };

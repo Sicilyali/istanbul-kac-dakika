@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>İstanbul kaç dakika?</title>
+<meta name="claude:search" content="İstanbul'un beş yıllık ölçülmüş trafik hızıyla çalışan 3B harita. Bir yer seçilir, 30 dakikada nerelere varıldığı saat saat görünür; harita kilometreye göre değil dakikaya göre bükülür. İki yer arasında gerçek hızla uçulur, köprüler karşılaştırılır, ortada buluşma yeri bulunur. Kar fırtınası, iftar ve sokağa çıkma yasağı günleri izlenir. Trafik haritası, erişim haritası, isochrone, kartogram.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;600;700&family=Sofia+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="stil.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body class="acilis">
+<canvas id="sahne" role="application" aria-label="İstanbul'un 3B haritası. Ok tuşlarıyla gezin, Enter ile ortadaki noktayı seçin."></canvas><i id="arti" aria-hidden="true"></i>
+<div id="etiketler" aria-hidden="true"></div>
+
+<header id="ust">
+  <p id="gunadi">Hafta içi</p>
+  <p id="saat">18:00</p>
+  <p id="cumle"></p>
+  <p id="altcumle"></p>
+  <div id="ara"><label for="arama" class="gizli">Yer ara</label><input id="arama" type="search" autocomplete="off" placeholder="Nereden çıkıyorsunuz?" role="combobox" aria-expanded="false" aria-controls="sonuclar"><ul id="sonuclar" role="listbox"></ul></div>
+  <div id="hizli"></div>
+<section id="kart" hidden aria-live="polite">
+  <button id="kartkapat" type="button" aria-label="Kapat">×</button>
+  <h2 id="kartbas"></h2>
+  <p id="kartsoz"></p>
+  <svg id="grafik" role="img"></svg>
+  <ul id="gecis"></ul>
+  <p id="yillik" hidden></p>
+  <div id="islem" hidden><button type="button" id="ucur">Yolu uç</button><button type="button" id="bulus">Ortada buluşalım</button></div>
+  <button id="kartac" type="button" aria-expanded="false">Saat saat göster</button>
+  <p id="kartnot"></p>
+  <p id="kartipuc"></p>
+</section>
+<button id="ucusbit" type="button" hidden>Uçuşu bitir</button>
+</header>
+
+<nav id="kip" aria-label="Görünüm">
+  <button type="button" data-kip="trafik" aria-pressed="true">Trafik</button>
+  <button type="button" data-kip="erisim" aria-pressed="false">Kaç dakika?</button>
+  <button type="button" data-kip="buk" aria-pressed="false">Şehri bük</button>
+</nav>
+<div id="lejant"></div>
+
+<div id="alet"><button type="button" id="hikaye">Hikâyeler</button><button type="button" id="yakin" aria-label="Yaklaş">+</button><button type="button" id="uzak" aria-label="Uzaklaş">−</button><button type="button" id="basla" aria-label="Başlangıç görünümü">⌂</button><button type="button" id="hakkinda" aria-label="Veri hakkında">i</button></div>
+
+<footer id="zaman">
+  <button id="oynat" type="button" aria-label="Oynat"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></button>
+  <div id="cizelge"><svg id="egri" aria-hidden="true"></svg><p id="egriad">Şehrin yavaşlaması ↑</p><input id="surgu" type="range" min="0" max="1439" step="5" value="1080" aria-label="Saat"></div>
+  <div id="gunler" role="group" aria-label="Gün"></div>
+</footer>
+
+<section id="giris">
+  <h1>İstanbul kaç dakika?</h1>
+  <p id="girissoz">Haritalar kilometreyi çizer. Bu harita dakikayı çiziyor.</p>
+  <p id="yukle"><span id="dolu"></span></p>
+  <div id="girisdugme" hidden><button type="button" id="goster">Göster</button><button type="button" id="gec">Kendim gezeceğim</button></div>
+</section>
+
+<section id="tur" hidden aria-live="polite">
+  <p id="tursay"></p><h2 id="turbas"></h2><p id="tursoz"></p><svg id="turgrafik" role="img" hidden></svg>
+  <div><button type="button" id="turgeri">Geri</button><button type="button" id="turileri">Devam</button><button type="button" id="turkapat">Bitir</button></div>
+</section>
+
+<dialog id="bilgi">
+  <h2>Bu sayılar nereden geliyor?</h2>
+  <p>İstanbul Büyükşehir Belediyesi, şehri yaklaşık 900 × 600 metrelik karelere bölüp her saat oradaki araçların ortalama hızını açık veri olarak yayımlıyor. Burada Ocak 2020 – Ocak 2025 arasındaki kayıtlar kullanıldı. Bir karenin “gece hızı”, 2024’te 02:00–05:00 arasındaki ortanca hızıdır.</p>
+  <h3>Dakikalar nasıl hesaplanıyor?</h3>
+  <p>Yaklaşık 8.000 kilometrelik ana yol ağında her parçaya bir gece hızı verildi, sonra o karenin o saatteki yavaşlamasıyla çarpıldı. Yolculuk boyunca saatin ilerlemesi hesaba katılmıyor.</p>
+  <p>Yıllık kayıp, 230 iş günü boyunca 08’de gidiş ve 18’de dönüşün, 2024’ün ortalama hafta içi hızlarıyla, gece 04’teki en kısa süreden fazlasıdır. Her saat kendi en kısa yolunu izler. Köprü ve tünel ücretleri hesaba katılmaz.</p>
+  <h3>Neye güvenmemeli?</h3>
+  <ul><li>Dakikalar tahmindir, navigasyon yerine geçmez. Kavşak beklemesi, park arama, dönüş yasakları ve ara sokaklar yok; gerçek yolculuk genelde daha uzun sürer.</li><li>Harita kuzeyde İstanbul Havalimanı’na, batıda Büyükçekmece’ye, doğuda Tuzla’ya kadar uzanır; Silivri, Çatalca ve Şile yok.</li><li>Hız kare başına tek sayı: aynı karedeki iki yön ya da yan yol ile otoyol ayrılmıyor. Sabah ve akşam köprüde oluşan tek yönlü kuyruk bu yüzden görünmez.</li><li>Uçuşta bütün yolculuk, çıkış saatinin hızıyla gidilir.</li><li>Veriyi hangi araçların ürettiği açıklanmıyor. Araç sayısı trafiğin tamamı değildir.</li><li>Akan ışıkların yoğunluğu ölçümden, tek tek araçların yeri canlandırmadan gelir. Binaların çoğunun yüksekliği tahminidir; arazi ve binalar okunsun diye yükseltildi.</li></ul>
+  <h3>Kaynaklar</h3>
+  <p>Trafik: İBB Açık Veri Portalı, Saatlik Trafik Yoğunluk Veri Seti; düzenlenmiş hali <a href="https://doi.org/10.5281/zenodo.24531129">Mazlum, Y. (2026), Zenodo</a>, CC BY 4.0. İstanbul Büyükşehir Belediyesi Açık Veri Lisansı kapsamında kamu sektörü bilgisi içerir. Yollar, binalar, kıyı: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıcıları</a> ve <a href="https://overturemaps.org">Overture Maps</a>. Yükseklik: Terrain Tiles. Kar yağışı: ERA5; Copernicus İklim Değişikliği Servisi bilgisi (2022) değiştirilerek kullanıldı. Ne Avrupa Komisyonu ne ECMWF bu kullanımdan sorumludur.</p>
+  <p>Fikir: Narinthon Yangngam’ın <a href="https://github.com/fournarin/bkk-cctv-dsde">Bangkok, 99 cameras</a> projesi. Bu sayfanın kodu ve hesabı baştan yazıldı.</p>
+  <button type="button" id="bilgikapat">Kapat</button>
+</dialog>
+<script type="module" src="uygulama.js"></script>
+</body>
+</html>

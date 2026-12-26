@@ -1,0 +1,8 @@
+z/
+ov/
+out/
+v/
+*.npy
+/*.pkl
+node_modules/
+__pycache__/
