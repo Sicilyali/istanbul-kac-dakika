@@ -23,7 +23,7 @@
   <div id="hizli"></div>
 <section id="kart" hidden aria-live="polite">
   <button id="kartkapat" type="button" aria-label="Kapat">×</button>
-  <h2 id="kartbas"></h2>
+  <h2 id="kartbas" tabindex="-1"></h2>
   <p id="kartsoz"></p>
   <svg id="grafik" role="img"></svg>
   <p id="grafikad" hidden>Saat saat süre; soluk uçlar yavaş gün</p>
@@ -31,6 +31,7 @@
   <ul id="gecis"></ul>
   <p id="yillik" hidden></p>
   <div id="islem" hidden><button type="button" id="ucur">Yolu uç</button><button type="button" id="bulus">Ortada buluşalım</button></div>
+  <button id="evdon" type="button" hidden>Semt listesine dön</button>
   <button id="kartev" type="button" hidden>İşim burada, nerede otursam?</button>
   <button id="kartac" type="button" aria-expanded="false">Saat saat göster</button>
   <p id="kartnot"></p>
@@ -40,6 +41,7 @@
   <button id="semtkapat" type="button" aria-label="Semt seçimini kaldır">×</button>
   <h2 id="semtbas" tabindex="-1" aria-live="polite"></h2>
   <p id="semtsoz"></p>
+  <button id="semtis" type="button">Nerede otursam?</button>
   <svg id="semtgrafik" role="img" aria-label="Seçilen semtin saat saat kaybettiği dakika"></svg>
   <ol id="semtliste"></ol>
   <div id="semtislem"><button id="semtgit" type="button">Buradan kaç dakika?</button><button id="semtev" type="button">İşim burada, nerede otursam?</button></div>
@@ -48,7 +50,7 @@
   <button id="evkapat" type="button" aria-label="Kapat">×</button>
   <h2 id="evbas" tabindex="-1">Nerede otursam?</h2>
   <ul id="evis"></ul>
-  <label for="evsinir">Tek yön en çok <b id="evsure"></b></label>
+  <label id="evetiket" for="evsinir">Tek yön en çok <b id="evsure"></b></label>
   <input id="evsinir" type="range" min="10" max="75" step="5" value="30">
   <p id="evsoz" aria-live="polite"></p>
   <ol id="evliste"></ol>
@@ -95,7 +97,7 @@
   <p>Yıllık kayıp, 230 iş günü boyunca 08’de gidiş ve 18’de dönüşün, 2024’ün ortalama hafta içi hızlarıyla, gece 04’teki en kısa süreden fazlasıdır. Her saat kendi en kısa yolunu izler. Köprü ve tünel ücretleri hesaba katılmaz.</p>
   <p>“Yavaş gün”, on günde yaklaşık bir yaşanan kötü gündür. Çıkış önerisi varıştan geriye doğru, yolun her parçası oradan geçilen saatin hızıyla hesaplanır. 146 yolda, 2024’ün gerçek günleriyle sınandı: önerilen saatte çıkan, hafta içi günlerin yaklaşık %4’ünde geç kalırdı; yalnız ortalamaya güvenen ise yarısında. En kötü çıkan yolda bu oran %18’di. Park ve kavşak payını siz ekleyin.</p>
   <p>“Semtler” görünümünde her sütun, o semtten öteki bütün semtlere giden yolların ortalamasıdır; sütunun boyu, bu süreye gece 04’e göre yüzde kaç eklendiğidir. İlçe seçilirse mahallelerinin ortalaması gösterilir. Bütün semtler eşit sayıldı, nüfus hesaba katılmadı. Komşu sıralardaki semtlerin farkı çok küçüktür.</p>
-  <p>“Nerede otursam?” her semt için 08’de işe gidişi ve 18’de dönüşü hesaplar, ikisinden uzununu gösterir. İki iş yeri varsa en geç kalan esas alınır. Kira, toplu taşıma ve park yoktur.</p>
+  <p>“Nerede otursam?” her semt için 08’de işe gidişi ve 18’de dönüşü hesaplar, ikisinden uzununu gösterir. “Kötü gün”, on günde yaklaşık bir yaşanan yavaş gündür. İki iş yeri varsa en geç kalan esas alınır. Kira, toplu taşıma ve park yoktur.</p>
   <h3>Neye güvenmemeli?</h3>
   <ul><li>Dakikalar tahmindir, navigasyon yerine geçmez. Kavşak beklemesi, park arama, dönüş yasakları ve ara sokaklar yok; gerçek yolculuk genelde daha uzun sürer.</li><li>Harita kuzeyde İstanbul Havalimanı’na, batıda Büyükçekmece’ye, doğuda Tuzla’ya kadar uzanır; Silivri, Çatalca ve Şile yok.</li><li>Hız kare başına tek sayı: aynı karedeki iki yön ya da yan yol ile otoyol ayrılmıyor. Sabah ve akşam köprüde oluşan tek yönlü kuyruk bu yüzden görünmez.</li><li>Uçuşta bütün yolculuk, çıkış saatinin hızıyla gidilir.</li><li>Veriyi hangi araçların ürettiği açıklanmıyor. Araç sayısı trafiğin tamamı değildir.</li><li>Akan ışıkların yoğunluğu ölçümden, tek tek araçların yeri canlandırmadan gelir. Binaların çoğunun yüksekliği tahminidir; arazi ve binalar okunsun diye yükseltildi.</li></ul>
   <h3>Kaynaklar</h3>
