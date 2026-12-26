@@ -39,7 +39,7 @@ export class Ag {
   ulas(bas, w, iz) {
     const T = new Float64Array(this.N).fill(1e9), Y = iz ? new Int32Array(this.N).fill(-1) : null, q = [], qt = [];
     const it = (n, t) => { let i = q.length; q.push(n); qt.push(t); while (i) { const p = i - 1 >> 1; if (qt[p] <= t) break; q[i] = q[p]; qt[i] = qt[p]; i = p; } q[i] = n; qt[i] = t; };
-    T[bas] = 0; it(bas, 0);
+    for (const k of Array.isArray(bas) ? bas : [bas]) { T[k] = 0; it(k, 0); }
     while (q.length) { const n = q[0], t = qt[0], sn = q.pop(), st = qt.pop(); if (q.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= q.length) break; if (c + 1 < q.length && qt[c + 1] < qt[c]) c++; if (qt[c] >= st) break; q[i] = q[c]; qt[i] = qt[c]; i = c; } q[i] = sn; qt[i] = st; }
       if (t > T[n]) continue;
       for (let k = this.kom[n]; k < this.kom[n + 1]; k++) { const m = this.kn[k], y = t + w[this.ke[k]]; if (y < T[m]) { T[m] = y; if (Y) Y[m] = this.ke[k] * 2 + (this.d.yd[this.ke[k] * 2] === n ? 0 : 1); it(m, y); } } }

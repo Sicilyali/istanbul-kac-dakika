@@ -19,19 +19,22 @@
   <p id="saat">18:00</p>
   <p id="cumle"></p>
   <p id="altcumle"></p>
+  <button id="kapaliyaz" type="button" hidden></button>
   <div id="ara"><label for="arama" class="gizli">Yer ara</label><input id="arama" type="search" autocomplete="off" placeholder="Nereden çıkıyorsunuz?" role="combobox" aria-expanded="false" aria-controls="sonuclar"><ul id="sonuclar" role="listbox"></ul></div>
   <div id="hizli"></div>
 <section id="kart" hidden aria-live="polite">
   <button id="kartkapat" type="button" aria-label="Kapat">×</button>
   <h2 id="kartbas" tabindex="-1"></h2>
   <p id="kartsoz"></p>
+  <p id="kapaliek" hidden></p>
+  <p id="toplu" hidden></p>
   <svg id="grafik" role="img"></svg>
   <p id="grafikad" hidden>Saat saat süre; soluk uçlar yavaş gün</p>
   <div id="sekme" role="group" aria-label="Kart bölümü" hidden><button type="button" data-s="cikis" aria-pressed="true">Kaçta çıkmalı?</button><button type="button" data-s="yil" aria-pressed="false">Yılda kaç saat?</button></div>
   <p id="yetis" hidden><label for="varis">Varış saati</label> <select id="varis"></select><br><span id="cikis" aria-live="polite"></span></p>
   <ul id="gecis"></ul>
   <div id="yillik" hidden><p id="mesaiad">Yılda trafikte geçen fazladan saat</p><div id="mesai" role="group" aria-labelledby="mesaiad"></div><p id="mesaisoz" aria-live="polite"></p></div>
-  <div id="islem" hidden><button type="button" id="ucur">Yolu uç</button><button type="button" id="bulus">Ortada buluşalım</button></div>
+  <div id="islem" hidden><button type="button" id="ucur">Yolu uç</button><button type="button" id="bulus">Ortada buluş</button><button type="button" id="resimyap">Paylaş</button></div>
   <button id="evdon" type="button" hidden>Semt listesine dön</button>
   <button id="kartev" type="button" hidden>İşim burada, nerede otursam?</button>
   <button id="kartac" type="button" aria-expanded="false">Saat saat göster</button>
@@ -40,7 +43,9 @@
 </section>
 <section id="semtkart" hidden>
   <button id="semtkapat" type="button" aria-label="Semt seçimini kaldır">×</button>
+  <div id="olcu" role="group" aria-label="Sütunlar neyi göstersin?"></div>
   <h2 id="semtbas" tabindex="-1" aria-live="polite"></h2>
+  <div id="kopruler" role="group" aria-label="Kapalı geçişler" hidden></div>
   <p id="semtsoz"></p>
   <button id="semtis" type="button">Nerede otursam?</button>
   <svg id="semtgrafik" role="img" aria-label="Seçilen semtin saat saat kaybettiği dakika"></svg>
@@ -53,6 +58,7 @@
   <ul id="evis"></ul>
   <label id="evetiket" for="evsinir">Tek yön en çok <b id="evsure"></b></label>
   <input id="evsinir" type="range" min="10" max="75" step="5" value="30">
+  <div id="evarac" role="group" aria-label="Neyle"><button type="button" data-a="araba" aria-pressed="true">Arabayla</button><button type="button" data-a="toplu" aria-pressed="false">Metro, metrobüs, vapurla</button></div>
   <p id="evsoz" aria-live="polite"></p>
   <ol id="evliste"></ol>
   <button id="evyol" type="button" hidden>Yolu göster</button>
@@ -89,6 +95,11 @@
   <div><button type="button" id="turgeri">Geri</button><button type="button" id="turileri">Devam</button><button type="button" id="turkapat">Bitir</button></div>
 </section>
 
+<dialog id="resim" aria-labelledby="resimbas">
+  <h2 id="resimbas">Yolunuzun kartı</h2><img id="resimg" alt="">
+  <p id="resimsoz"></p><div><button type="button" id="resimindir">Kaydet</button><button type="button" id="resimkapat">Kapat</button></div>
+</dialog>
+
 <dialog id="bilgi">
   <h2>Bu sayılar nereden geliyor?</h2>
   <p>İstanbul Büyükşehir Belediyesi, şehri yaklaşık 900 × 600 metrelik karelere bölüp her saat oradaki araçların ortalama hızını açık veri olarak yayımlıyor. Burada Ocak 2020 – Ocak 2025 arasındaki kayıtlar kullanıldı. Bir karenin “gece hızı”, 2024’te 02:00–05:00 arasındaki ortanca hızıdır.</p>
@@ -98,7 +109,15 @@
   <p>Yıllık kayıp, 230 iş günü boyunca tam saatte çıkış ve on saat sonra dönüşün, yol boyunca ilerleyen saatin hızıyla, 2024’ün ortalama hafta içi hızlarıyla, gece 04’teki en kısa süreden fazlasıdır. Her saat kendi en kısa yolunu izler. Saat kaydırmanın kazancı tek kişi içindir; herkes kaydırırsa trafik de kayar. Köprü ve tünel ücretleri hesaba katılmaz.</p>
   <p>“Yavaş gün”, on günde yaklaşık bir yaşanan kötü gündür. Çıkış önerisi varıştan geriye doğru, yolun her parçası oradan geçilen saatin hızıyla hesaplanır. 146 yolda, 2024’ün gerçek günleriyle sınandı: önerilen saatte çıkan, hafta içi günlerin yaklaşık %4’ünde geç kalırdı; yalnız ortalamaya güvenen ise yarısında. En kötü çıkan yolda bu oran %18’di. Park ve kavşak payını siz ekleyin.</p>
   <p>“Semtler” görünümünde her sütun, o semtten öteki bütün semtlere giden yolların ortalamasıdır; sütunun boyu, bu süreye gece 04’e göre yüzde kaç eklendiğidir. İlçe seçilirse mahallelerinin ortalaması gösterilir. Bütün semtler eşit sayıldı, nüfus hesaba katılmadı. Komşu sıralardaki semtlerin farkı çok küçüktür.</p>
-  <p>“Nerede otursam?” her semt için 08’de işe gidişi ve 18’de dönüşü hesaplar, ikisinden uzununu gösterir. “Kötü gün”, on günde yaklaşık bir yaşanan yavaş gündür. İki iş yeri varsa en geç kalan esas alınır. Kira, toplu taşıma ve park yoktur.</p>
+  <p>“Nerede otursam?” her semt için 08’de işe gidişi ve 18’de dönüşü hesaplar, ikisinden uzununu gösterir. “Kötü gün”, on günde yaklaşık bir yaşanan yavaş gündür. İki iş yeri varsa en geç kalan esas alınır. Metro, metrobüs ve vapur seçilirse iki yön aynı sayılır. Kira ve park yoktur.</p>
+  <h3>Metro, metrobüs ve vapur</h3>
+  <p>Süre kapıdan kapıyadır: en çok 2 kilometre yürüyüş, sefer aralığının yarısı kadar bekleme, istasyona inip çıkma ve aktarma dahil. <b>Otobüs, minibüs ve dolmuş yok</b>; bu yüzden bazı yolculuklar gerçekte daha kısadır. İstasyonlar OpenStreetMap’ten; M1, M3, M4, M6, M11, Marmaray ve metrobüsün uçtan uca süresi <a href="https://en.wikipedia.org/wiki/Istanbul_Metro">Vikipedi</a>’den alındı. M2, M5, M7, M8, M9, tramvay ve vapur süreleri tahmindir. Resmî sefer tarifesine ulaşılamadı. 2026’da açılan M5 Sultanbeyli ve M11 Halkalı bölümleri dahildir. 00–06 arasında yalnız metrobüs çalışıyor sayıldı. Araba süresinde park arama ve kavşak yoktur; karşılaştırma bu yüzden arabayı kayırır.</p>
+  <h3>Köprü kapansa</h3>
+  <p>Kapanan geçişten gidenler kalan en kısa yola geçer. <b>Onların öteki geçişlerde yaratacağı ek tıkanma hesapta yok</b>; gerçek bir kapanmada kayıp burada görünenden çok daha büyük olur. Süreler, semtin karşı yakadaki bütün semtlere ortalamasıdır.</p>
+  <h3>Hastane</h3>
+  <p>OpenStreetMap’teki 41 kamu hastanesinden (devlet, eğitim ve araştırma, şehir, üniversite) arabayla en yakınına süredir. Özel hastaneler ve yalnız bir dala bakanlar sayılmadı; liste eksik olabilir. Ambulans süresi değildir. Acil durumda 112’yi arayın.</p>
+  <h3>Beş yılda ne değişti?</h3>
+  <p>2020 ve 2024’ün Ocak–Şubat aylarında, hafta içi 07–10 ve 16–20 arasındaki hız, aynı yılın gece hızına bölünüp karşılaştırıldı; 2020 dönemi salgın önlemlerinden öncedir. Ham hız karşılaştırılmadı, çünkü veri gönderen araçlar yıldan yıla değişmiş. Her semt için çevresindeki yaklaşık 1,5 kilometreye bakıldı. Günden güne oynamayı aşmayan, %3’ten küçük ya da 2023’te ters yönde olan değişimler gri bırakıldı.</p>
   <h3>Neye güvenmemeli?</h3>
   <ul><li>Dakikalar tahmindir, navigasyon yerine geçmez. Kavşak beklemesi, park arama, dönüş yasakları ve ara sokaklar yok; gerçek yolculuk genelde daha uzun sürer.</li><li>Harita kuzeyde İstanbul Havalimanı’na, batıda Büyükçekmece’ye, doğuda Tuzla’ya kadar uzanır; Silivri, Çatalca ve Şile yok.</li><li>Hız kare başına tek sayı: aynı karedeki iki yön ya da yan yol ile otoyol ayrılmıyor. Sabah ve akşam köprüde oluşan tek yönlü kuyruk bu yüzden görünmez.</li><li>Uçuşta bütün yolculuk, çıkış saatinin hızıyla gidilir.</li><li>Veriyi hangi araçların ürettiği açıklanmıyor. Araç sayısı trafiğin tamamı değildir.</li><li>Akan ışıkların yoğunluğu ölçümden, tek tek araçların yeri canlandırmadan gelir. Binaların çoğunun yüksekliği tahminidir; arazi ve binalar okunsun diye yükseltildi.</li></ul>
   <h3>Kaynaklar</h3>

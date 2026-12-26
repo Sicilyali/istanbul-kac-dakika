@@ -5,7 +5,7 @@ export const BUYUT = 1.7, KDK = .62; // düşey büyütme; bükülmüş haritada
 const ORTAK = `
 precision highp float; precision highp int; precision highp sampler3D; precision highp sampler2D;
 uniform sampler2D uYuk, uZem; uniform sampler3D uHizA, uHizB, uArA, uArB;
-uniform float uGecis, uSaat, uMorf, uGece, uKar, uErisim, uSemt, uEv, uT, uUzak; uniform vec4 uBB, uIz; uniform vec3 uGunes, uGunRenk, uGok, uUfuk; uniform vec2 uOrg;
+uniform float uGecis, uSaat, uMorf, uGece, uKar, uErisim, uSemt, uEv, uIki, uT, uUzak; uniform vec4 uBB, uIz; uniform vec3 uGunes, uGunRenk, uGok, uUfuk; uniform vec2 uOrg;
 vec2 zuv(vec2 p){ return vec2((p.x-uBB.x)/(uBB.z-uBB.x),(uBB.w-p.y)/(uBB.w-uBB.y)); }
 vec3 izuv(vec2 p){ return vec3((p.x-uIz.x)/uIz.z,(p.y-uIz.y)/uIz.w,uSaat/24.); }
 float yuk(vec2 p){ return texture(uYuk,zuv(p)).r; }
@@ -81,14 +81,14 @@ const SEMT_V = ORTAK + `in vec2 iP; in float iK, iS, iR; out vec3 vN; out float 
 const SEMT_F = ORTAK + `in vec3 vN; in float vK,vY,vD,vS,vR; in vec2 vP; out vec4 renk;
 vec3 sure(float t){ vec3 c=mix(vec3(1.,.9,.6),vec3(1.,.66,.2),smoothstep(4.,15.,t)); c=mix(c,vec3(.98,.3,.2),smoothstep(15.,30.,t)); c=mix(c,vec3(.66,.16,.5),smoothstep(30.,45.,t)); return mix(c,vec3(.4,.32,.75),smoothstep(45.,62.,t)); }
 void main(){ vec3 c=mix(vec3(.2,.42,.5),vec3(.96,.84,.6),smoothstep(.1,.4,vK)); c=mix(c,vec3(1.,.45,.15),smoothstep(.4,.7,vK)); c=mix(c,vec3(.9,.06,.16),smoothstep(.7,1.,vK));
-  c=mix(c,mix(vec3(.13,.19,.22),sure(vR),smoothstep(.01,.06,vK)),uEv); c=mix(c,vec3(1.),vS*.75); float g=vN.y>.5?1.15:(.62+.3*dot(vN,normalize(vec3(.6,0.,.8))))*mix(.3,1.,vY); renk=vec4(mix(uUfuk,c*g,exp(-pow(vD/uUzak,1.6)*.45)),1.); }`;
+  c=mix(c,mix(vec3(.13,.19,.22),sure(vR),smoothstep(.01,.06,vK)),uEv); c=mix(c,vR>.5?mix(vec3(.95,.62,.4),vec3(.9,.1,.16),smoothstep(.2,.9,vK)):vR<-.5?mix(vec3(.55,.8,.85),vec3(.12,.62,.86),smoothstep(.2,.8,vK)):vec3(.24,.29,.32),uIki); c=mix(c,vec3(1.),vS*.75); float g=vN.y>.5?1.15:(.62+.3*dot(vN,normalize(vec3(.6,0.,.8))))*mix(.3,1.,vY); renk=vec4(mix(uUfuk,c*g,exp(-pow(vD/uUzak,1.6)*.45)),1.); }`;
 
 export function sahneKur(tuval, d, b, ag, res, telefon) {
   const R = new THREE.WebGLRenderer({ canvas: tuval, antialias: true, powerPreference: 'high-performance' });
   R.outputColorSpace = THREE.LinearSRGBColorSpace; // renk dönüşümü gölgelendiricide
   const S = new THREE.Scene(), C = new THREE.PerspectiveCamera(38, 1, .05, 220);
   const bb = b.bb.map(x => x / 1000);
-  const U = { uYuk: 0, uZem: 0, uHizA: 0, uHizB: 0, uArA: 0, uArB: 0, uGecis: 0, uSaat: 18, uMorf: 0, uGece: 0, uKar: 0, uErisim: 0, uSemt: 0, uEv: 0, uT: 0, uUzak: 62, uBB: new THREE.Vector4(...bb), uIz: new THREE.Vector4(b.x0 / 1000, b.y0 / 1000, b.dx * b.NX / 1000, b.dy * b.NY / 1000), uGunes: new THREE.Vector3(0, 1, 0), uGunRenk: new THREE.Vector3(1, 1, 1), uGok: new THREE.Vector3(.4, .45, .5), uUfuk: new THREE.Vector3(.1, .1, .1), uOrg: new THREE.Vector2(), uDug: 0, uKen: 0, uVar: 0, uPx: .001 };
+  const U = { uYuk: 0, uZem: 0, uHizA: 0, uHizB: 0, uArA: 0, uArB: 0, uGecis: 0, uSaat: 18, uMorf: 0, uGece: 0, uKar: 0, uErisim: 0, uSemt: 0, uEv: 0, uIki: 0, uT: 0, uUzak: 62, uBB: new THREE.Vector4(...bb), uIz: new THREE.Vector4(b.x0 / 1000, b.y0 / 1000, b.dx * b.NX / 1000, b.dy * b.NY / 1000), uGunes: new THREE.Vector3(0, 1, 0), uGunRenk: new THREE.Vector3(1, 1, 1), uGok: new THREE.Vector3(.4, .45, .5), uUfuk: new THREE.Vector3(.1, .1, .1), uOrg: new THREE.Vector2(), uDug: 0, uKen: 0, uVar: 0, uPx: .001 };
   for (const k in U) U[k] = { value: U[k] || (typeof U[k] === 'number' ? U[k] : null) };
   const mat = (v, f, o = {}, ek = {}) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: v, fragmentShader: f, uniforms: { ...U, ...ek }, ...o });
 
@@ -150,6 +150,10 @@ export function sahneKur(tuval, d, b, ag, res, telefon) {
   const semtK = new THREE.InstancedBufferAttribute(new Float32Array(res.semt.length), 1), semtS = new THREE.InstancedBufferAttribute(new Float32Array(res.semt.length), 1), semtR = new THREE.InstancedBufferAttribute(new Float32Array(res.semt.length), 1); sg.setAttribute('iR', semtR); sg.setAttribute('iP', new THREE.InstancedBufferAttribute(Float32Array.from(res.semt.flatMap(s => [s.x, s.y])), 2)); sg.setAttribute('iK', semtK); sg.setAttribute('iS', semtS); sg.instanceCount = res.semt.length;
   const sutun = new THREE.Mesh(sg, mat(SEMT_V, SEMT_F)); sutun.frustumCulled = false; sutun.renderOrder = 5; sutun.visible = false; S.add(sutun);
 
+  // toplu taşımayla gidilen yol: hat renginde şerit, her zaman üstte
+  const toplu = new THREE.Group(); toplu.visible = false; S.add(toplu);
+  const topluCiz = P => { for (const m of toplu.children) { m.geometry.dispose(); m.material.dispose(); } toplu.clear(); for (const { renk, nok, yaya } of P) { const v = [], ix = [], g = yaya ? .035 : .075; for (let i = 0; i < nok.length - 1; i++) { const [a, c, h] = nok[i], [x, y, k] = nok[i + 1], L = Math.hypot(x - a, y - c) || 1, nx = -(y - c) / L * g, ny = (x - a) / L * g, o = v.length / 3; v.push(a + nx, h, -(c + ny), a - nx, h, -(c - ny), x + nx, k, -(y + ny), x - nx, k, -(y - ny)); ix.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); G.setIndex(ix); const m = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ color: new THREE.Color().setStyle(renk, THREE.LinearSRGBColorSpace), side: THREE.DoubleSide, depthTest: false, transparent: true, opacity: yaya ? .6 : .95 })); m.renderOrder = 6; m.frustumCulled = false; toplu.add(m); } };
   // uçuştaki iki ışık: siz ve gece çıkan
   const isikDoku = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.22, '#fff'); g.addColorStop(.3, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const isik = r => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: isikDoku, color: r, transparent: true, depthWrite: false, depthTest: false, sizeAttenuation: false })); s.scale.setScalar(.055); s.renderOrder = 8; s.visible = false; S.add(s); return s; };
@@ -159,5 +163,5 @@ export function sahneKur(tuval, d, b, ag, res, telefon) {
   const karM = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, uniforms: { uT: U.uT, uY: { value: 0 }, uB: { value: 10 }, uH: { value: new THREE.Vector3() } }, vertexShader: `uniform float uT,uB,uY; uniform vec3 uH; out float vA; void main(){ vec3 p=position; p.y-=uT*(.05+.03*p.x); p.x+=uT*.03+sin(uT*.6+p.z*40.)*.004; vec3 c=uH/uB; p=fract(p-c)-.5; vec4 m=viewMatrix*vec4((p+c)*uB,1.); vA=uY*smoothstep(.5,.3,max(abs(p.x),max(abs(p.y),abs(p.z)))); gl_Position=projectionMatrix*m; gl_PointSize=clamp(uB*3.2/-m.z,1.5,7.); }`, fragmentShader: `precision highp float; in float vA; out vec4 renk; void main(){ float r=length(gl_PointCoord-.5); renk=vec4(1.,1.,1.,vA*smoothstep(.5,.1,r)); }` });
   const kar = new THREE.Points(karG, karM); kar.frustumCulled = false; kar.renderOrder = 9; S.add(kar);
 
-  return { sutun, semtK, semtS, semtR, R, S, C, U, bb, ben, hayalet, gun, ayak, am, hm, dug, ken, kar, karM, halka, kiyi, duvar, cati, zemin, halo, yol, uclar: { kose, ns } };
+  return { toplu, topluCiz, sutun, semtK, semtS, semtR, R, S, C, U, bb, ben, hayalet, gun, ayak, am, hm, dug, ken, kar, karM, halka, kiyi, duvar, cati, zemin, halo, yol, uclar: { kose, ns } };
 }

@@ -86,3 +86,16 @@ dialog{width:min(640px,calc(100vw - 24px));max-height:86dvh;overflow:auto;paddin
 @media(max-height:860px) and (min-width:761px){#kart{margin-top:14px}#grafik{height:64px;margin-top:6px}#kart{padding-top:12px}#kartnot,#gecis li:nth-child(n+4){display:none}}
 @media(max-height:960px) and (min-width:761px){.rotali :is(#kartnot,#kartipuc){display:none!important}}
 @media(max-height:760px) and (min-width:761px){.rotali #kart :is(#kartsoz,#gecis li:nth-child(n+2)){display:none}#kart h2{font-size:21px}#saat{font-size:70px}#altcumle,#kartipuc{display:none}#ara{margin-top:12px}#grafik{height:48px}}
+
+#olcu,#evarac{display:flex;gap:2px;margin:0 -6px 10px;background:rgba(244,239,230,.08);border-radius:8px;padding:2px}#olcu{margin-right:30px}#olcu button,#evarac button{flex:1 1 auto;min-height:36px;padding:0 6px;font-size:14px;color:var(--sol);white-space:nowrap}:is(#olcu,#evarac) button[aria-pressed=true]{background:#33424b;color:var(--ink)}#evarac{margin:6px 0}
+#kopruler{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}#kopruler button{background:#2b373e;min-height:38px;padding:0 8px;font-size:15px}#kopruler button[aria-pressed=true]{background:#b3202c;color:#fff}#kopruler button[aria-pressed=true]::after{content:" kapalı"}#kopruler button:disabled{opacity:.45;cursor:default}
+#kapaliyaz{pointer-events:auto;align-self:flex-start;background:#b3202c;color:#fff;margin-top:10px;min-height:38px;font-size:15px}#kapaliyaz:hover{background:#c92a37}#kapaliek{margin-top:6px}#etiketler .kapali{background:#b3202c!important;padding:4px 7px;border-radius:5px;text-shadow:none}
+#toplu{margin-top:8px;font-size:15px}#toplu i{display:inline-block;font-style:normal;font-size:13px;font-weight:600;line-height:1.2;border-left:4px solid;background:rgba(244,239,230,.1);padding:2px 6px 2px 5px;border-radius:3px;margin:2px 4px 0 0}#kart.yilda :is(#toplu,#kapaliek){display:none}
+#gecis li button{min-height:28px;padding:0 8px;font-size:13px;color:var(--ink);background:rgba(244,239,230,.1);border-radius:6px}#gecis li button:disabled{opacity:.4}
+.yilolcu #zaman{visibility:hidden}#islem button{white-space:nowrap}#resimyap{flex:0 1 auto!important}
+#resim{width:min(440px,calc(100vw - 24px));padding:18px}#resim h2{font-size:26px}#resimg{display:block;width:100%;max-height:58dvh;object-fit:contain;margin-top:12px;border-radius:8px}#resim div{display:flex;gap:8px;margin-top:12px}#resimindir{flex:1;background:var(--altin);color:#10181c;font-weight:600}#resimindir:hover{background:#ffe0a0}
+@media(max-width:760px){#kart:not(.acik) #toplu{font-size:14px}#gecis li button{min-height:36px;padding:0 12px}#islem button{font-size:14px}#kapaliyaz{margin-top:6px}#olcu button{padding:0 4px;font-size:13.5px}.yilolcu #semtkart{bottom:12px}}
+@media(max-width:760px){.kapanmis #kart:not(.acik) :is(#yetis,#sekme){display:none}}
+@media(max-height:900px) and (min-width:761px){.rotali #kart :is(#kartsoz,#grafikad,#gecis li:nth-child(n+3)){display:none}#kart #toplu{margin-top:6px}}
+@media(max-height:830px) and (min-width:761px){.rotali #kart #gecis li:nth-child(n+2){display:none}.rotali #grafik{height:46px}}
+@media(max-width:760px){#semtliste li:nth-child(n+3){display:none!important}.yilolcu #semtliste li:nth-child(2){display:none!important}.yilolcu #semtliste li:nth-child(4){display:list-item!important}#olcu{margin-bottom:6px}}
