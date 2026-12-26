@@ -34,12 +34,14 @@ export class Ag {
       W.push(w); } return W;
   }
   yakin(x, y) { let en = 1e12, n = 0; const p = this.d.dn; for (let i = 0; i < this.N; i++) { const a = p[i * 2] * 1.25 - x, b = p[i * 2 + 1] * 1.25 - y, m = a * a + b * b; if (m < en) { en = m; n = i; } } return n; }
+  // çevredeki yol düğümleri ve oraya varış dakikası (ara sokakta saatte 20 km); tek düğüm bölünmüş yolun ters yanına düşebilir
+  yakinlar(x, y, r = 600) { const p = this.d.dn, L = []; for (let i = 0; i < this.N; i++) { const m = Math.hypot(p[i * 2] * 1.25 - x, p[i * 2 + 1] * 1.25 - y); if (m <= r) L.push([i, m * 1.3 / 333]); } if (!L.length) { const n = this.yakin(x, y), c = this.dugum(n); L.push([n, Math.hypot(c[0] - x, c[1] - y) * 1.3 / 500]); } return L; }
   dugum(n) { return [this.d.dn[n * 2] * 1.25, this.d.dn[n * 2 + 1] * 1.25]; }
   // Dijkstra: baslangictan bütün düğümlere dakika
   ulas(bas, w, iz) {
     const T = new Float64Array(this.N).fill(1e9), Y = iz ? new Int32Array(this.N).fill(-1) : null, q = [], qt = [];
     const it = (n, t) => { let i = q.length; q.push(n); qt.push(t); while (i) { const p = i - 1 >> 1; if (qt[p] <= t) break; q[i] = q[p]; qt[i] = qt[p]; i = p; } q[i] = n; qt[i] = t; };
-    for (const k of Array.isArray(bas) ? bas : [bas]) { T[k] = 0; it(k, 0); }
+    for (const q of Array.isArray(bas) ? bas : [[bas, 0]]) if (q[1] < T[q[0]]) { T[q[0]] = q[1]; it(q[0], q[1]); }
     while (q.length) { const n = q[0], t = qt[0], sn = q.pop(), st = qt.pop(); if (q.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= q.length) break; if (c + 1 < q.length && qt[c + 1] < qt[c]) c++; if (qt[c] >= st) break; q[i] = q[c]; qt[i] = qt[c]; i = c; } q[i] = sn; qt[i] = st; }
       if (t > T[n]) continue;
       for (let k = this.kom[n]; k < this.kom[n + 1]; k++) { const m = this.kn[k], y = t + w[this.ke[k]]; if (y < T[m]) { T[m] = y; if (Y) Y[m] = this.ke[k] * 2 + (this.d.yd[this.ke[k] * 2] === n ? 0 : 1); it(m, y); } } }

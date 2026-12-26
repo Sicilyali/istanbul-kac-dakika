@@ -12,6 +12,11 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un beş y�
 - **Mesaini kaydır:** Aynı iş yoluna bir ya da iki saat erken veya geç çıkmak yılda kaç saat kazandırır? (`test/mesai.mjs`)
 - **Nerede otursam?:** İş yerini (istenirse iki iş yerini) seçin; sabah 08 gidişi ve akşam 18 dönüşü istediğiniz süreye sığan semtler yükselir.
 - **Semtler:** 801 semtin öteki semtlere yolu, geceye göre kaç kat uzuyor? Her semt bir sütun, gün boyunca yükselip alçalır (`veri/semt.mjs`).
+- **Metro, metrobüs, vapur:** Aynı yol arabayla ve raylı hatla kaç dakika? “Nerede otursam?” da toplu taşımayla sorulabilir. Otobüs yok (`site/toplu.js`, `veri/hat.py`).
+- **Köprü kapansa:** Bir ya da birkaç geçişi kapatın; rota, bükülen şehir ve semtler değişir. Kayan araçların ötekileri tıkaması hesapta yok, gerçek kayıp daha büyüktür (`veri/kapali.mjs`).
+- **Hastane:** Her semtten en yakın kamu hastanesine saat saat süre (`veri/hastane.py`).
+- **2020–24:** Yoğun saat nerede ağırlaştı? Çeperde belirgin, merkezde değil (`veri/yil.py`)
+- **Paylaş:** Yolunuzu resim olarak kaydedin. Bir günün videosu: `test/film.js`.
 - **Kaçta çıkmalı?:** Varış saatini seçin, on günün dokuzunda yetiştiren çıkış saatini söyler. 146 yolda gerçek günlerle sınandı: hafta içi günlerin yaklaşık %4’ünde geç kalır, en kötü yolda %18; varış saatine göre sonuçlar için `test/yavas-gun.mjs` ve `test/yavas-gun.py`.
 
 ## Çalıştırma
@@ -30,7 +35,7 @@ Sonra tarayıcıda `http://localhost:8080`. three.js ve yazı tipleri internette
 | `veri/` | Ham veriden sayfanın verisini üreten Python betikleri |
 | `test/` | Doğruluk ve işlev testleri |
 
-Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-speed/` altına, Overture katmanları `ov/` altına indirilir (`overturemaps download`, yollar için kutu 28.4,40.78,29.5,41.32). Betikler sırayla çalışır: `kup`, `ag`, `zemin`, `hiz`, `paket`, `paketle`.
+Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-speed/` altına, Overture katmanları `ov/` altına indirilir (`overturemaps download`, yollar için kutu 28.4,40.78,29.5,41.32). Betikler sırayla çalışır: `kup`, `ag`, `zemin`, `hiz`, `paket`, `paketle`; ardından `semt.mjs`, `hat`, `hastane`, `yil`, `kapali.mjs`, `olcu`.
 
 ## Sınırlar
 

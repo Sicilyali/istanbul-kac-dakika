@@ -10,14 +10,15 @@ def gun(y):
     if y==2023: m&=~((D>='2023-02-06')&(D<='2023-02-19')) # deprem
     if y==2022: m&=~((D>='2022-01-24')&(D<='2022-01-28')) # kar
     v=np.asarray(V[np.nonzero(m)[0]][:,ix]).astype('f4'); v[v==0]=np.nan; v=v.reshape(-1,24,len(ix)); v=v[np.isfinite(v).mean((1,2))>.5]; return np.nanmean(v[:,YG],1),np.nanmean(v[:,GC],1)
+def ham(y,k,q=None): p=G[y][k]; return np.log(np.nanmean(p if q is None else p[q],0))
 G={y:gun(y) for y in(2020,2022,2023,2024)}; print({y:len(G[y][0]) for y in G})
 ok=np.all([np.isfinite(G[y][0]).mean(0)>.5 for y in(2020,2024)]+[np.isfinite(G[y][1]).mean(0)>.3 for y in(2020,2024)],0); w=np.exp(-(dd/1500)**2)*(dd<3000)*ok
 def oran(y,q=None): p,g=G[y]; q=slice(None) if q is None else q; return np.log(np.nanmean(p[q],0)/np.nanmean(g[q],0))
 def fark(a,b): r=b-a; f=np.isfinite(r); return (np.exp((w*f)@np.nan_to_num(r)/np.maximum((w*f).sum(1),1e-9))-1)*100
 A=oran(2020); d={y:fark(A,oran(y)) for y in(2022,2023,2024)}; r=np.random.default_rng(1); c=lambda y:r.integers(0,len(G[y][0]),len(G[y][0]))
-se=np.stack([fark(oran(2020,c(2020)),oran(2024,c(2024))) for _ in range(80)]).std(0); az=w.sum(1)<1.5; bel=(abs(d[2024])>2*se)&(abs(d[2024])>=3)&(np.sign(d[2023])==np.sign(d[2024]))&~az
+bo=[(c(2020),c(2024)) for _ in range(80)]; se=np.stack([fark(oran(2020,p),oran(2024,q)) for p,q in bo]).std(0); hy=fark(ham(2020,0),ham(2024,0)); hg=fark(ham(2020,1),ham(2024,1)); hs=np.stack([fark(ham(2020,0,p),ham(2024,0,q)) for p,q in bo]).std(0); az=w.sum(1)<1.5; bel=(abs(d[2024])>2*se)&(abs(d[2024])>=3)&(np.sign(d[2023])==np.sign(d[2024]))&(np.sign(d[2022])==np.sign(d[2024]))&(np.sign(hy)==np.sign(d[2024]))&(abs(hy)>2*hs)&~az
 print('se',se[~az].mean().round(2),'sıkışan',(bel&(d[2024]<0)).sum(),'rahatlayan',(bel&(d[2024]>0)).sum(),'belirsiz',(~bel&~az).sum(),'veri az',az.sum(),'şehir ort',d[2024][~az].mean().round(1),'2022-24 aynı yön',np.mean(np.sign(d[2022][bel])==np.sign(d[2024][bel])).round(2))
 m=np.hypot(SX[:,0]-(-2000),SX[:,1]-1500)/1000; print('merkeze uzaklıkla',np.corrcoef(m[~az],d[2024][~az])[0,1].round(2)); 
-for a,b in((0,5),(5,10),(10,15),(15,20),(20,40)): q=~az&(m>=a)&(m<b); print(a,b,'km',q.sum(),d[2024][q].mean().round(1))
+for a,b in((0,5),(5,10),(10,15),(15,20),(20,40)): q=~az&(m>=a)&(m<b); print(a,b,'km',q.sum(),d[2024][q].mean().round(1),'ham yoğun',hy[q].mean().round(1),'ham gece',hg[q].mean().round(1),'sıkışan/rahatlayan',(bel&q&(d[2024]<0)).sum(),(bel&q&(d[2024]>0)).sum())
 o=[k for k in np.argsort(d[2024]) if bel[k]]; print([(S[k][0],S[k][1],round(float(d[2024][k]),1)) for k in o[:6]+o[-6:]])
 json.dump([[round(float(v),1) if not z else None,int(b)] for v,b,z in zip(d[2024],bel,az)],open('out/yil.json','w'))
