@@ -35,7 +35,20 @@ export class Ag {
   }
   yakin(x, y) { let en = 1e12, n = 0; const p = this.d.dn; for (let i = 0; i < this.N; i++) { const a = p[i * 2] * 1.25 - x, b = p[i * 2 + 1] * 1.25 - y, m = a * a + b * b; if (m < en) { en = m; n = i; } } return n; }
   // çevredeki yol düğümleri ve oraya varış dakikası (ara sokakta saatte 20 km); tek düğüm bölünmüş yolun ters yanına düşebilir
-  yakinlar(x, y, r = 600) { const p = this.d.dn, L = []; for (let i = 0; i < this.N; i++) { const m = Math.hypot(p[i * 2] * 1.25 - x, p[i * 2 + 1] * 1.25 - y); if (m <= r) L.push([i, m * 1.3 / 333]); } if (!L.length) { const n = this.yakin(x, y), c = this.dugum(n); L.push([n, Math.hypot(c[0] - x, c[1] - y) * 1.3 / 500]); } return L; }
+// Yalnız otoyola bağlı düğümler ve su (kıyı çizgisi) arkasında kalanlar sayılmaz
+  yakinlar(x, y, r = 600) {
+    const p = this.d.dn, { yd, yt } = this.d, L = []; if (!this.sokak) { this.sokak = new Uint8Array(this.N); for (let e = 0; e < this.E; e++) if (yt[e] & 7) this.sokak[yd[e * 2]] = this.sokak[yd[e * 2 + 1]] = 1; }
+    for (let i = 0; i < this.N; i++) { const a = p[i * 2] * 1.25, b = p[i * 2 + 1] * 1.25, m = Math.hypot(a - x, b - y); if (m <= r && this.sokak[i]) L.push([i, m * 1.3 / 333, a, b]); }
+    this.suVar(x, y, x, y); const Y = []; for (let i = 0, k = this.kiyi; i < k.length; i += 4) if (Math.min(k[i], k[i + 2]) < x + r && Math.max(k[i], k[i + 2]) > x - r && Math.min(k[i + 1], k[i + 3]) < y + r && Math.max(k[i + 1], k[i + 3]) > y - r) Y.push(k[i], k[i + 1], k[i + 2], k[i + 3]);
+    const K = Y.length ? L.filter(q => !this.suVar(x, y, q[2], q[3], Y)) : L; if (K.length) return K; if (L.length) return L;
+    const n = this.yakin(x, y), c = this.dugum(n); return [[n, Math.hypot(c[0] - x, c[1] - y) * 1.3 / 500]];
+  }
+  // iki nokta arasındaki düz çizgi kıyıyı kesiyor mu?
+  suVar(x, y, X, Y, yakin) {
+    const { kn, kp } = this.d; if (!this.kiyi) { const K = []; let k = 0; for (const n of kn) { for (let j = 0; j < n - 1; j++) K.push(kp[(k + j) * 2] * 1.25, kp[(k + j) * 2 + 1] * 1.25, kp[(k + j) * 2 + 2] * 1.25, kp[(k + j) * 2 + 3] * 1.25); k += n; } this.kiyi = new Float32Array(K); }
+    const K = yakin || this.kiyi, x0 = Math.min(x, X), x1 = Math.max(x, X), y0 = Math.min(y, Y), y1 = Math.max(y, Y), yon = (a, b, c, d, e, f) => (c - a) * (f - b) - (d - b) * (e - a);
+    for (let i = 0; i < K.length; i += 4) { const a = K[i], b = K[i + 1], c = K[i + 2], d = K[i + 3]; if (Math.max(a, c) < x0 || Math.min(a, c) > x1 || Math.max(b, d) < y0 || Math.min(b, d) > y1) continue; if (yon(x, y, X, Y, a, b) > 0 !== yon(x, y, X, Y, c, d) > 0 && yon(a, b, c, d, x, y) > 0 !== yon(a, b, c, d, X, Y) > 0) return true; } return false;
+  }
   dugum(n) { return [this.d.dn[n * 2] * 1.25, this.d.dn[n * 2 + 1] * 1.25]; }
   // Dijkstra: baslangictan bütün düğümlere dakika
   ulas(bas, w, iz) {

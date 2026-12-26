@@ -10,6 +10,6 @@ export function kartResmi(v) {
   const T = 1010, H = 190, bw = (w - 128) / 24, mx = Math.max(...v.sure); x.font = `500 30px ${N}`; x.fillStyle = '#e5e0d6'; x.fillText('Arabayla kaç dakika, saat saat', 64, T - 56);
   v.sure.forEach((t, i) => { const b = t / mx * H; x.fillStyle = i === v.saat ? '#ffd27a' : '#75838a'; x.beginPath(); x.roundRect(64 + i * bw + 3, T + H - b, bw - 6, b, [6, 6, 0, 0]); x.fill(); });
   x.font = `600 26px ${N}`; x.textAlign = 'center'; x.fillStyle = '#ffd27a'; x.fillText(Math.round(v.sure[v.saat]), 64 + (v.saat + .5) * bw, T + H - v.sure[v.saat] / mx * H - 32); x.fillStyle = '#cbc6bc'; x.font = `500 26px ${N}`; for (const i of [0, 4, 8, 12, 18, 22]) x.fillText(String(i).padStart(2, '0'), 64 + (i + .5) * bw, T + H + 10);
-  x.textAlign = 'left'; x.font = `600 38px ${B}`; x.fillStyle = '#f4efe6'; x.fillText('İstanbul kaç dakika?', 64, 1268); x.textAlign = 'right'; x.font = `500 25px ${N}`; x.fillStyle = '#cbc6bc'; x.fillText('Tahmin; İBB hız verisi, 2024', w - 64, 1276);
+  x.textAlign = 'left'; x.font = `600 38px ${B}`; x.fillStyle = '#f4efe6'; x.fillText('İstanbul kaç dakika?', 64, 1268); x.textAlign = 'right'; x.font = `500 25px ${N}`; x.fillStyle = '#cbc6bc'; x.fillText(`Tahmin; İBB hız verisi, ${v.yil}`, w - 64, 1276);
   return new Promise(r => c.toBlob(r, 'image/png'));
 }

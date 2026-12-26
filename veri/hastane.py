@@ -19,6 +19,6 @@ class P: x,y=28.933,41.0165
 O.append(['İstanbul Tıp Fakültesi (Çapa)',round((P.x-O0[0])*M[0]),round((P.y-O0[1])*M[1]),1])
 S=[]; ks=lambda a:re.sub(r'[^a-zçğıöşü]','',a.replace('İ','i').replace('I','ı').lower())[:9]
 for q in O: # aynı hastanenin ikinci kaydı
-    if q[0].startswith('Şişli Hamidiye'): continue # Gümüşsuyu’ndaki eski askerî hastane binası
+    if q[0].startswith('Şişli'): continue # Şişli Etfal’in boşaltılan binası ve Gümüşsuyu’ndaki eski askerî hastane; yerine Seyrantepe ve Sarıyer listede
     if all((q[1]-k[1])**2+(q[2]-k[2])**2>(600 if ks(q[0])==ks(k[0]) else 150)**2 for k in S): S.append(q)
 json.dump([q[:3] for q in S],open('out/hastane.json','w'),ensure_ascii=False); print(len(S)); print('\n'.join(q[0]+(' (durak)' if q[3] else '') for q in S))
