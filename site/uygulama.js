@@ -57,12 +57,12 @@ const tekGun = () => ['kar', 'yasak', 'mart8'].includes(st.gun);
 const dilim = () => Math.floor(st.saat + 1e-6) % 24, ara = a => a[dilim()], aralik = i => `${String(i).padStart(2, '0')}–${String(i + 1).padStart(2, '0')}`; // yazılar ölçümün saat dilimini gösterir
 let arter = []; // otoyol ve ekspres yolların saat saat yavaşlaması (%)
 function arterBul() { const { yt, yl, yv } = d; arter = W.map(w => { let g = 0, s = 0; for (let e = 0; e < ag.E; e++) if ((yt[e] & 7) < 2) { g += yl[e] / yv[e] * .06; s += w[e]; } return Math.round((1 - g / s) * 100); }); }
-let sira = 0, W0 = null, yil = null, mesai = 8; const MESAI = [6, 7, 8, 9, 10, 11]; // yil: her gidiş saati için (dönüş 10 saat sonra) 230 iş gününün gece hızına göre fazlası (saat)
+let sira = 0, W0 = null, yil = null, mesai = 8; const MESAI = [6, 7, 8, 9, 10, 11]; // yil: her gidiş saati için [sabah, akşam] yıllık fazla (saat)
 async function yenidenHesapla() {
   W = ag.sureler(b.gun.indexOf(st.gun)); arterBul(); alan = []; sure = []; yollar = []; gecisS = []; bulusS = []; yavasS = []; const yi = YAVAS.indexOf(st.gun), yv = yi >= 0 && st.son && !st.bulus, WY = yv && (WYS[yi] ||= ag.sureler(yi, d.hy)); SB = st.bulus && st.son ? [] : null; ag.bogaz(); const kars = st.org && st.son && ag.kita[st.org.n] !== ag.kita[st.son.n]; const no = ++sira;
   if (st.org) { SO = []; const [i, j] = kare(), hepsi = [i, j, ...Array.from({ length: 24 }, (_, k) => k).filter(k => k !== i && k !== j)];
     for (const s of hepsi) { const q = ag.ulas(st.org.n, W[s], true); SO[s] = q.T; alan[s] = ag.alan(q.T, W[s], 30); if (st.son) { sure[s] = q.T[st.son.n]; if (yv) yavasS[s] = Math.max(sure[s], ag.ulas(st.org.n, WY[s]).T[st.son.n]); yollar[s] = ag.yol(st.org.n, st.son.n, q.Y); if (kars) gecisS[s] = ag.gecisler(q.T, ag.ulasTers(st.son.n, W[s]), W[s]); if (SB) { SB[s] = ag.ulas(st.son.n, W[s]).T; bulusS[s] = bulusBul(s); } } if (telefon && s % 6 === 0) { await nefes(); if (no !== sira) return; } } } else SO = null;
-  yil = null; if (st.org && st.son) { const w = W0 ||= ag.sureler(0), A = st.org.n, Z = st.son.n, git1 = s => ag.ulas(A, w[s]).T[Z], don = s => ag.ulas(Z, w[s]).T[A]; const g4 = git1(4) + don(4); yil = MESAI.map(s => (git1(s) + don(s + 10) - g4) * 230 / 60); }
+  yil = st.org && st.son ? ag.yillik(st.org.n, st.son.n, W0 ||= ag.sureler(0), MESAI) : null;
   kirli = true; kartCiz(); egriCiz(); yazilar();
 }
 let sonYol = null;
@@ -199,8 +199,10 @@ function kartCiz() {
 }
 // her iş günü bu yolu gidip dönenin yıllık kaybı; saat kaydırılınca 08–18’e göre farkı
 function mesaiYaz() {
-  const v = st.son && !st.bulus && st.gun === 'hici' && yil && yil[2] > 4; $('#sekme').hidden = !v; $('#kart').classList.toggle('yilda', !!(v && st.yilda)); $('#yillik').hidden = !v; if (!v) return; const B = t => { const e = document.createElement('b'); e.textContent = t; return e; }, y = yil[MESAI.indexOf(mesai)], f = Math.round(yil[2]) - Math.round(y);
-  $('#mesaisoz').replaceChildren('Her iş günü böyle giden, yılda ', B(`yaklaşık ${Math.max(0, Math.round(y))} saat`), ' trafiğe veriyor.', ...(mesai === 8 ? [' Saati değiştirip karşılaştırın.'] : [' 08–18’e göre ', B(Math.abs(f) < 1 ? 'fark yok' : `${Math.abs(f)} saat ${f > 0 ? 'kazanç' : 'kayıp'}`), '.']));
+  const T = yil && yil.map(a => Math.max(0, Math.round(a[0]) + Math.round(a[1]))), v = st.son && !st.bulus && !tekGun() && T && T[2] > 4; $('#sekme').hidden = !v; $('#kart').classList.toggle('yilda', !!(v && st.yilda)); $('#yillik').hidden = !v; if (!v) return;
+  const B = t => { const e = document.createElement('b'); e.textContent = t; return e; }, i = MESAI.indexOf(mesai), f = T[2] - T[i], mx = Math.max(...T);
+  [...$('#mesai').children].forEach((x, k) => { x.setAttribute('aria-pressed', k === i); x.children[0].textContent = T[k]; x.children[1].style.height = `${Math.max(2, T[k] / mx * 34)}px`; });
+  $('#mesaisoz').replaceChildren(`Her iş günü ${mesai}:00’de gidip ${mesai + 10}:00’de dönerken trafik yılda `.replace(/\b(\d):/g, '0$1:'), B(`yaklaşık ${T[i]} saat`), ' ekliyor', ...(i === 2 ? ['.'] : ['; 08–18’e göre ', B(Math.abs(f) < 3 ? 'belirgin fark yok' : `${Math.abs(f)} saat ${f > 0 ? 'az' : 'çok'}`), '.']));
 }
 // “şu saatte orada ol”: ortalama güne ve yavaş güne göre en geç çıkış
 function yetisYaz() {
@@ -320,7 +322,7 @@ function arayuz() {
   { const s = $('#varis'); for (let t = 0; t < 24; t += .5) s.add(new Option(`${String(Math.floor(t)).padStart(2, '0')}:${t % 1 ? '30' : '00'}`, t)); s.value = varis; s.onchange = () => { varis = +s.value; st.simdi = null; yetisYaz(); }; }
   { const x = document.createElement('button'); x.type = 'button'; x.textContent = 'Şu an'; x.id = 'simdi'; x.onclick = () => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(q => [q.type, q.value])); ucusBitir(true); gunSec({ Fri: 'cum', Sat: 'hsonu', Sun: 'hsonu' }[p.weekday] || 'hici'); st.simdi = +p.hour + p.minute / 60; saatKoy(st.simdi); oynat(false); yetisYaz(); }; gk.prepend(x); }
   for (const x of document.querySelectorAll('#sekme button')) x.onclick = () => { st.yilda = x.dataset.s === 'yil'; for (const y of document.querySelectorAll('#sekme button')) y.setAttribute('aria-pressed', y === x); mesaiYaz(); };
-  { const s = $('#mesai'); for (const m of MESAI) s.add(new Option(`${String(m).padStart(2, '0')} gidiş, ${m + 10} dönüş`, m)); s.value = mesai; s.onchange = () => { mesai = +s.value; mesaiYaz(); }; }
+  for (const m of MESAI) { const x = document.createElement('button'), s = `${String(m).padStart(2, '0')}–${m + 10}`; x.type = 'button'; x.append(document.createElement('b'), document.createElement('i'), s); x.setAttribute('aria-label', `${m} gidiş, ${m + 10} dönüş`); x.onclick = () => { mesai = m; mesaiYaz(); }; $('#mesai').append(x); }
   $('#ucur').onclick = ucusBasla; $('#ucusbit').onclick = () => ucusBitir(); $('#bulus').onclick = () => { st.bulus = !st.bulus; st.bulE.ad = null; sonYol = undefined; yenidenHesapla(); };
   $('#kartkapat').onclick = () => { if (st.bulus) { $('#bulus').click(); return; } if (st.son) sonKoy(null); else temizle(); };
   $('#semtkapat').onclick = () => semtSec(null); $('#semtgit').onclick = () => { const s = st.semt; orgKoy(s, true); kipSec('erisim'); if (st.son) ikisi(); $('#arama').focus({ preventScroll: true }); };

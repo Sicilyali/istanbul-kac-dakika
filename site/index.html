@@ -30,7 +30,7 @@
   <div id="sekme" role="group" aria-label="Kart bölümü" hidden><button type="button" data-s="cikis" aria-pressed="true">Kaçta çıkmalı?</button><button type="button" data-s="yil" aria-pressed="false">Yılda kaç saat?</button></div>
   <p id="yetis" hidden><label for="varis">Varış saati</label> <select id="varis"></select><br><span id="cikis" aria-live="polite"></span></p>
   <ul id="gecis"></ul>
-  <p id="yillik" hidden><label for="mesai">İş yolu</label> <select id="mesai"></select><br><span id="mesaisoz" aria-live="polite"></span></p>
+  <div id="yillik" hidden><p id="mesaiad">Yılda trafikte geçen fazladan saat</p><div id="mesai" role="group" aria-labelledby="mesaiad"></div><p id="mesaisoz" aria-live="polite"></p></div>
   <div id="islem" hidden><button type="button" id="ucur">Yolu uç</button><button type="button" id="bulus">Ortada buluşalım</button></div>
   <button id="evdon" type="button" hidden>Semt listesine dön</button>
   <button id="kartev" type="button" hidden>İşim burada, nerede otursam?</button>
@@ -95,7 +95,7 @@
   <p><b>Daha günceli neden yok?</b> İBB bu veri setini Ocak 2025’ten sonra güncellemedi; sayfadaki “sıradan gün” 2024 ortalamasıdır. Ayrı bir ölçüm yapan <a href="https://www.tomtom.com/traffic-index/city/istanbul/">TomTom</a>’a göre 2025’te İstanbul’da 10 kilometre 22 dakika 54 saniye sürdü; 2024’ten 55 saniye, yani yaklaşık %4 uzun.</p>
   <h3>Dakikalar nasıl hesaplanıyor?</h3>
   <p>Yaklaşık 8.000 kilometrelik ana yol ağında her parçaya bir gece hızı verildi, sonra o karenin o saatteki yavaşlamasıyla çarpıldı. Yolculuk boyunca saatin ilerlemesi hesaba katılmıyor.</p>
-  <p>Yıllık kayıp, 230 iş günü boyunca seçilen saatte gidiş ve on saat sonra dönüşün, 2024’ün ortalama hafta içi hızlarıyla, gece 04’teki en kısa süreden fazlasıdır. Her saat kendi en kısa yolunu izler. Saat kaydırmanın kazancı tek kişi içindir; herkes kaydırırsa trafik de kayar. Köprü ve tünel ücretleri hesaba katılmaz.</p>
+  <p>Yıllık kayıp, 230 iş günü boyunca tam saatte çıkış ve on saat sonra dönüşün, yol boyunca ilerleyen saatin hızıyla, 2024’ün ortalama hafta içi hızlarıyla, gece 04’teki en kısa süreden fazlasıdır. Her saat kendi en kısa yolunu izler. Saat kaydırmanın kazancı tek kişi içindir; herkes kaydırırsa trafik de kayar. Köprü ve tünel ücretleri hesaba katılmaz.</p>
   <p>“Yavaş gün”, on günde yaklaşık bir yaşanan kötü gündür. Çıkış önerisi varıştan geriye doğru, yolun her parçası oradan geçilen saatin hızıyla hesaplanır. 146 yolda, 2024’ün gerçek günleriyle sınandı: önerilen saatte çıkan, hafta içi günlerin yaklaşık %4’ünde geç kalırdı; yalnız ortalamaya güvenen ise yarısında. En kötü çıkan yolda bu oran %18’di. Park ve kavşak payını siz ekleyin.</p>
   <p>“Semtler” görünümünde her sütun, o semtten öteki bütün semtlere giden yolların ortalamasıdır; sütunun boyu, bu süreye gece 04’e göre yüzde kaç eklendiğidir. İlçe seçilirse mahallelerinin ortalaması gösterilir. Bütün semtler eşit sayıldı, nüfus hesaba katılmadı. Komşu sıralardaki semtlerin farkı çok küçüktür.</p>
   <p>“Nerede otursam?” her semt için 08’de işe gidişi ve 18’de dönüşü hesaplar, ikisinden uzununu gösterir. “Kötü gün”, on günde yaklaşık bir yaşanan yavaş gündür. İki iş yeri varsa en geç kalan esas alınır. Kira, toplu taşıma ve park yoktur.</p>

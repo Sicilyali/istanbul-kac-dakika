@@ -75,6 +75,19 @@ export class Ag {
       n = duz ? yd[e * 2] : yd[e * 2 + 1]; }
     return t;
   }
+  // Çıkıştan ileriye yürür; sonuç: yolculuk süresi (dakika)
+  ileriYuru(bas, yol, cikis, dizi, kay) {
+    const { yp, yd, yv } = this.d; let t = cikis, n = bas;
+    for (const e of yol) { const duz = yd[e * 2] === n, a = this.bas[e], z = this.bas[e + 1] - 1;
+      for (let i = 0; i < z - a; i++) { const p = duz ? a + i : z - 1 - i, [g, h, f] = dogrusal((t + 48) % 24), c = this.ph[p]; t += this.pb[p] / 1000 / (yv[e] * (dizi[kay + g * this.hucre + c] * (1 - f) + dizi[kay + h * this.hucre + c] * f) / 200); }
+      n = duz ? yd[e * 2 + 1] : yd[e * 2]; }
+    return (t - cikis) * 60;
+  }
+  // Her iş günü saat s’de gidip s+10’da dönenin, gece 04’e göre yıllık fazlası [sabah, akşam] (saat, 230 gün)
+  yillik(A, Z, W, saatler, kay = 0) {
+    const Y = {}, yol = (x, y, s) => Y[x + '_' + s] ||= this.yol(x, y, this.ulas(x, W[s % 24], true).Y), sure = (x, y, s) => Math.min(...[s, s + 1, s + 2].map(k => this.ileriYuru(x, yol(x, y, k), s, this.d.hiz, kay))), g = sure(A, Z, 4), d = sure(Z, A, 4);
+    return saatler.map(s => [(sure(A, Z, s) - g) * 230 / 60, (sure(Z, A, s + 10) - d) * 230 / 60]);
+  }
   // o saatte varmak için en geç çıkış; yollar: her saatin en kısa yolu
   enGecCikis(son, yollar, varis, dizi, kay) { let en = -99, sec = null; const gor = new Set(); for (let s = Math.floor(varis); s > varis - 4; s--) { const y = yollar[(s + 24) % 24]; if (gor.has(y.join())) continue; gor.add(y.join()); const t = this.geriYuru(son, y, varis, dizi, kay); if (t > en) { en = t; sec = y; } if (s < en) break; } return { cikis: en, yol: sec }; }
   yol(bas, son, Y) { const r = []; let n = son; while (n !== bas && Y[n] >= 0) { const e = Y[n] >> 1; r.push(e); n = this.d.yd[e * 2 + (Y[n] & 1)]; } return r.reverse(); }
