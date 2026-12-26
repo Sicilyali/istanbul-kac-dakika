@@ -57,7 +57,7 @@ require('./cek.js')(
     if (!/Istanbul Airport/.test(ara)) kotu++;
     console.log(/Istanbul Airport/.test(ara) ? 'GEÇTİ' : 'KALDI', 'Türkçe adla arama', ara);
     await p.evaluate(() => {
-      history.replaceState(null, '', location.pathname + '?kalite=sabit');
+      history.replaceState(null, '', location.pathname + '?kalite=dusuk');
       document.querySelector('#dil').click();
     });
     await p.waitForFunction(() => document.documentElement.lang === 'tr', null, { timeout: 60000 });
@@ -68,5 +68,5 @@ require('./cek.js')(
     const e = h.filter(x => !/GPU stall/.test(x));
     if (e.length) (kotu++, console.log('KALDI', e));
   },
-  { dil: 'en', w: 390, h: 844, tel: 1 },
+  { dil: 'en', kalite: 'dusuk', w: 390, h: 844, tel: 1 },
 ).then(() => process.exit(kotu ? 1 : process.exitCode || 0));

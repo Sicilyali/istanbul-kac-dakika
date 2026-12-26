@@ -32,7 +32,13 @@ module.exports = async (is, o = {}) => {
   p.on('console', m => ['error', 'warning'].includes(m.type()) && h.push(m.text().slice(0, 900)));
   p.on('pageerror', e => h.push(String(e.stack).slice(0, 600)));
   await p.goto(
-    'http://localhost:' + s.address().port + '/?kalite=sabit&dil=' + (o.dil || process.env.DIL || 'tr') + (o.hash || ''),
+    'http://localhost:' +
+      s.address().port +
+      '/?kalite=' +
+      (o.kalite || 'sabit') +
+      '&dil=' +
+      (o.dil || process.env.DIL || 'tr') +
+      (o.hash || ''),
   );
   const t = Date.now();
   await p.waitForFunction(() => document.body.dataset.hazir, { timeout: 50000 }).catch(() => h.push('HAZIR OLMADI'));

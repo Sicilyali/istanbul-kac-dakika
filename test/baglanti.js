@@ -71,6 +71,6 @@ console.log = (...a) => {
         }
         console.log(den(s) ? 'GEÇTİ' : 'KALDI', ad, JSON.stringify(s), e);
       },
-      { w: 1280, h: 760, hash },
+      { w: 1280, h: 760, hash, kalite: 'dusuk' },
     );
 })();

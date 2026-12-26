@@ -59,7 +59,8 @@ let once = 0,
   yav = 0,
   olc = 0,
   oranP = 0;
-const sabit = location.search.includes('kalite=sabit');
+const ayar = new URLSearchParams(location.search).get('kalite'), // testler için: sabit ya da en düşük çizim
+  sabit = ayar === 'sabit' || ayar === 'dusuk';
 // yavaş ekran kartında çözünürlüğü kademeli düşür
 function kalite(dt) {
   if (sabit || document.hidden || document.body.classList.contains('acilis')) return;
@@ -157,7 +158,7 @@ export function dongu(z) {
 export function boyut() {
   const w = innerWidth,
     h = innerHeight;
-  ortak.G.R.setPixelRatio(oranP || Math.min(devicePixelRatio, telefon ? 1.6 : 2));
+  ortak.G.R.setPixelRatio(ayar === 'dusuk' ? 0.2 : oranP || Math.min(devicePixelRatio, telefon ? 1.6 : 2));
   ortak.G.R.setSize(w, h, false);
   ortak.G.C.aspect = w / h;
   ortak.G.C.fov = w < h ? 52 : 38;
