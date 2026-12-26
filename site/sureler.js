@@ -36,7 +36,7 @@ export async function yenidenHesapla() {
       const q = ortak.ag.ulas(st.org.n, ortak.W[s], true);
       ortak.SO[s] = q.T;
       ortak.alan[s] = ortak.ag.alan(q.T, ortak.W[s], 30);
-      ortak.kisi[s] = ortak.ag.kisi(q.T, 30);
+      if (!st.son) ortak.kisi[s] = ortak.ag.kisiCevre(st.org.x * 1000, st.org.y * 1000, ortak.W[s], 30);
       if (st.son) {
         ortak.sure[s] = q.T[st.son.n];
         if (st.kapali) ortak.sureA[s] = ortak.ag.ulas(st.org.n, WA[s]).T[st.son.n];
@@ -93,7 +93,7 @@ export function kapaliKoy(m) {
   for (const q of etiketler)
     if (q.gc !== undefined) {
       q.e.classList.toggle('kapali', !!((m >> q.gc) & 1));
-      q.e.textContent = q.ad + ((m >> q.gc) & 1 ? cev(' kapalı') : '');
+      q.e.textContent = cev(q.ad) + ((m >> q.gc) & 1 ? cev(' kapalı') : '');
       q.en = 0;
     }
 }

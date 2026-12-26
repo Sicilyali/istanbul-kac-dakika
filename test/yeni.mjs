@@ -128,8 +128,8 @@ console.log(
 );
 // nüfus: harita dışı yaklaşık %4; dakika arttıkça azalmaz; merkezden gece, akşamdan çok kişiye ulaşılır
 const kt = a.kisiD.reduce((m, x) => m + x, 0),
-  tk = a.yakin(-1259, 1888),
-  kn = [4, 18].map(s => [15, 30, 45, 600].map(d => a.kisi(a.ulas(tk, W[s]).T, d))),
+  tk = [-1259, 1888],
+  kn = [4, 18].map(s => [15, 30, 45, 600].map(d => a.kisiCevre(...tk, W[s], d))),
   kh =
     Math.abs(kt / 15754053 - 0.963) > 0.01 ||
     kn.some(k => k[0] > k[1] || k[1] > k[2] || k[3] < kt * 0.99) ||

@@ -19,9 +19,9 @@ export const yz = (g, s) => Math.round((1 - ortak.b.ozet[g][s][0]) * 100),
     st.hedefSaat = s;
   };
 export const taksim = () => {
-  const n = noktaYap(ortak.yerler[0]).n,
+  const y = ortak.yerler[0],
     w = ortak.ag.sureler(0),
-    f = s => ortak.ag.kisi(ortak.ag.ulas(n, w[s]).T, 30);
+    f = s => ortak.ag.kisiCevre(y.x * 1000, y.y * 1000, w[s], 30);
   return [f(4), f(18)];
 };
 const HIKAYE = [

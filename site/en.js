@@ -20,7 +20,7 @@ export const METIN = {
   'Avrasya Tüneli': 'Eurasia Tunnel',
   'Yavuz Sultan Selim Köprüsü': 'Yavuz Sultan Selim Bridge',
   'Taksim’den yarım saatte, sabaha karşı dörtte {0} kişinin oturduğu yere varılır. Akşam altıda bu sayı {1}.':
-    'At four in the morning, {0} people live within a half-hour drive of Taksim. At six in the evening, {1} do.',
+    'At four in the morning, {0} people live within a half-hour drive of Taksim. At six in the evening, only {1} do.',
   '{0} milyon': '{0} million',
   '{0} kişi': '{0} people',
   Ocak: 'January',
@@ -74,12 +74,13 @@ export const METIN = {
   'Saat {0} arası. {1}': '{0}. {1}',
   '{0} {1} dakika.': '{0}, {1} minutes.',
   'Günün en kısası {0} dakika.': 'Shortest time of the day: {0} minutes.',
-  '30 dakikada': '30 minutes',
-  ' kişiye ulaşılıyor.': ' people.',
+  'arabayla 30 dakikada': 'a 30-minute drive',
+  ' kişinin oturduğu yere varılıyor.': ' people.',
   'Bu haritada uzaklık kilometre değil, dakikadır. Her halka 15 dakika.':
     'Distance on this map is minutes, not kilometres. Each ring is 15 minutes.',
-  'Saat {0} arası. Günün en çoğu {1} kişi. Varılan ana yol {2} km.':
-    '{0}. Highest of the day: {1} people. Main road within reach: {2} km.',
+  'Saat {0} arası. Günün en çoğu {1} kişi. {2}': '{0}. Highest of the day: {1} people. {2}',
+  'Varılan ana yol {0} km.': 'Main road within reach: {0} km.',
+  'Akşam trafiği gerçekte daha ağır; bu sayı iyimser.': 'Real evening traffic is heavier; this figure is optimistic.',
   'Kaza noktalarındaki duyuruların ': 'The D100 highway has ',
   '’i D100’de.': ' of the reports at crash hotspots.',
   '{0}Kazalar: Ocak 2024 – Ekim 2026, en az 8 duyuru yapılan 150 metrelik noktalar. Sayılar 1 km çevrededir; risk değil, duyuru sayısıdır.':
@@ -295,7 +296,7 @@ export const METIN = {
     'The map could not open. This page needs a recent browser with WebGL 2; try reloading.',
   '.¦gece': ' as long as at night.',
   ı: '',
-  ' ¦var': ' gets you to ',
+  ' ¦var': ' reaches the homes of ',
   'az¦saat': 'less',
   '%{0}': '{0}%',
   '+%{0}': '+{0}%',
@@ -400,7 +401,8 @@ export const BILGI = `
 <h3>How close are they to an independent source?</h3>
 <p>Minutes for 10 kilometres in the centre, weekdays: this map against the TomTom Traffic Index, which uses its own drivers’ trips.</p>
 <div id="kiyas"></div>
-<p>The shape of the day matches. Averaged over 24 hours this map is 3% shorter, but <b>between 16:00 and 19:00 it is 16% shorter</b>: evening rush hour is probably worse than shown here, and fewer people are within reach than it says. Two caveats: the years differ, and TomTom does not say where its “city” ends. We took trips of 3–12 km within 8 km of Taksim; a wider area makes this map look faster.</p>
+<p>The shape of the day matches, but <b>this map is too fast between 16:00 and 19:00: its trips are 16% shorter</b>. That gap matters more for reach: at TomTom’s evening speed, about 1.6 million people would live within half an hour of Taksim at 6 pm, not 2.7 million. Averaged over 24 hours the difference is 3%, partly because this map is slightly slow at night.</p>
+<p>The chart uses trips of 3–12 km within 8 km of Taksim. The wider the area, the bigger the gap: with the whole map, 20% over the day and 29% in the evening. TomTom calls its area the dense city centre and does not publish the exact boundary. The years also differ. Chart data: <a href="https://www.tomtom.com/traffic-index/city/istanbul/">TomTom Traffic Index</a>, 2025.</p>
 <p>In a separate measurement, <a href="https://www.tomtom.com/traffic-index/city/istanbul/">TomTom</a> found that 10 kilometres in Istanbul took 22 minutes 54 seconds in 2025, 55 seconds or about 4% longer than in 2024.</p>
 <h3>How are the minutes calculated?</h3>
 <p>Every segment of a main road network of about 8,000 kilometres was given a night speed, then multiplied by the slowdown of its cell at that hour. The clock does not advance during the trip.</p>
@@ -425,7 +427,7 @@ export const BILGI = `
 <h3>What not to trust</h3>
 <ul><li>The minutes are estimates, not navigation. Junction delays, parking, turn bans and side streets are missing; real trips usually take longer.</li><li>The map reaches Istanbul Airport in the north, Büyükçekmece in the west and Tuzla in the east; Silivri, Çatalca and Şile are not on it.</li><li>There is one speed per cell: both directions, or a motorway and its side road, are not separated. One-way queues on the bridges in the morning and evening are therefore invisible.</li><li>In the flight, the whole trip uses the speed of the departure hour.</li><li>It is not disclosed which vehicles produce the data. The vehicle count is not all traffic.</li><li>The density of the moving lights is measured; the position of each vehicle is animation. Most building heights are estimates; terrain and buildings are exaggerated for legibility.</li></ul>
 <h3>Sources</h3>
-<p>Population: <a href="https://www.worldpop.org">WorldPop</a> R2025A (2025), CC BY 4.0, modified; district totals from TÜİK, Address Based Population Registration System 2025; district boundaries from <a href="https://www.geoboundaries.org">geoBoundaries</a>, © OpenStreetMap contributors, ODbL. Comparison: <a href="https://www.tomtom.com/traffic-index/city/istanbul/">TomTom Traffic Index</a>, read in December 2026.</p>
+<p>Population: <a href="https://www.worldpop.org">WorldPop</a> R2025A (2025), CC BY 4.0, modified; district totals from TÜİK, Address Based Population Registration System 2025, <a href="https://www.nufusu.com/il/istanbul-nufusu">compiled by nufusu.com</a>; district boundaries from <a href="https://www.geoboundaries.org">geoBoundaries</a>, © OpenStreetMap contributors, ODbL. Comparison: <a href="https://www.tomtom.com/traffic-index/city/istanbul/">TomTom Traffic Index</a>, read in December 2026.</p>
 <p>Traffic: İBB Open Data Portal, Hourly Traffic Density Data Set; curated by <a href="https://doi.org/10.5281/zenodo.24531129">Mazlum, Y. (2026), Zenodo</a>, CC BY 4.0. Contains public sector information licensed under the Istanbul Metropolitan Municipality Open Data Licence. Buses: İETT GTFS, İBB Open Data Portal; processed version and rail timetables compiled by <a href="https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map">M. Younis, TurkMaps</a>. Traffic index: İBB Open Data Portal; hourly values from <a href="https://github.com/mveyseldelibas/ibb-trafik-indeks">M. V. Delibaş’s feed</a>, daily values for 2015–2024 from a <a href="https://www.kaggle.com/datasets/fatihardazengin/istanbul-traffic-index">Kaggle copy</a>. Roads, buildings, coastline: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and <a href="https://overturemaps.org">Overture Maps</a>. Elevation: Terrain Tiles. Snowfall: ERA5; contains modified Copernicus Climate Change Service information (2022). Neither the European Commission nor ECMWF is responsible for this use.</p>
 <p>Idea: <a href="https://github.com/fournarin/bkk-cctv-dsde">Bangkok, 99 cameras</a> by Narinthon Yangngam. The code and calculations here were written from scratch.</p>
 `;

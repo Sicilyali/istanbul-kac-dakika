@@ -418,6 +418,10 @@ export class Ag {
     this.kisiA = c(n.ara);
     if (this.kisiD.length !== this.N) throw Error('nufus.json bu yol ağına ait değil');
   }
+  // x, y (m) çevresinden çıkıp dk içinde varılan; tek düğümden başlamak bölünmüş yolda sayıyı %60’a varan ölçüde değiştiriyor
+  kisiCevre(x, y, w, dk) {
+    return this.kisi(this.ulas(this.yakinlar(x, y), w).T, dk);
+  }
   kisi(T, dk) {
     let t = 0;
     for (let i = 0; i < this.N; i++) if (this.kisiD[i] && T[i] + this.kisiA[i] / 10 <= dk) t += this.kisiD[i];

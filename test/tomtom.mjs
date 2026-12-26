@@ -1,7 +1,7 @@
 // Süreleri TomTom Traffic Index'in İstanbul sayfasıyla karşılaştırır (10 km kaç dakika, hafta içi, saat saat).
 // node test/tomtom.mjs [kaydedilmiş-sayfa.html]   İnternet ister; sayfanın düzeni değişirse durur. Sonuç site/kiyas.js'te.
 import fs from 'fs';
-import { a, S } from './yuk.mjs';
+import { a, S, nufus } from './yuk.mjs';
 const ham = process.argv[2]
     ? fs.readFileSync(process.argv[2], 'utf8')
     : await (await fetch('https://www.tomtom.com/traffic-index/city/istanbul/')).text(),
@@ -57,6 +57,13 @@ for (const [ad, R, az, cok] of [
     }
     return (dk / km) * 10;
   });
+  if (R === 8) {
+    a.nufusKur(nufus);
+    const r = T[18] / M[18],
+      k = d => (a.kisiCevre(-1259, 1888, W[18], d) / 1e6).toFixed(2);
+    // ikinci sayı, TomTom'un 2024–25 arasında ölçtüğü %4 uzama düşülünce
+    console.log('Taksim 18, 30 dk, milyon kişi: harita', k(30), ' TomTom hızıyla', k(30 / r), '–', k((30 / r) * 1.04));
+  }
   yaz(ad + ' dk', M, 1);
   yaz(ad + ' kat', gece(M), 2);
   console.log(
