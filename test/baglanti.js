@@ -11,6 +11,11 @@ const cek = require('./cek.js'),
     ['harita dışı', '#a=900,900', s => !s.org],
     ['bozuk gün', '#a=1.64,-3.00&g=constructor&s=-4', s => s.org && s.gun === 'hici' && s.saat === 18.5],
   ];
+const kayit = console.log;
+console.log = (...a) => {
+  if (a[0] === 'KALDI') process.exitCode = 1;
+  kayit(...a);
+};
 (async () => {
   for (const [ad, hash, den] of K.slice(+process.argv[2] || 0, +process.argv[3] || 9))
     await cek(
@@ -36,25 +41,33 @@ const cek = require('./cek.js'),
           await p.waitForTimeout(300);
           e = await p.textContent('#resimsoz');
         }
-      if (ad === 'bük') {
-        // açık sayfada başka bağlantıya geçiş eski yolu, kipi ve köprüyü temizler
-        const git = async h => {
-          await p.evaluate(h => (location.hash = h), h);
-          await p.waitForTimeout(5000);
-          return p.evaluate(() => [__uyg.st.org?.ad, __uyg.st.son?.ad, __uyg.st.kip, __uyg.st.kapali, __uyg.st.gun, !!__uyg.st.anlik].join('|'));
-        };
-        const x = await git('#a=1.64,-3.00&z=1.20,6.70&s=8.50&g=cum&b=3&k=buk'), y = await git('#a=-1.25,1.89&s=9.00&g=simdi');
-        await p.evaluate(() => {
-          __uyg.gunSec('hsonu');
-          __uyg.kipSec('semt');
-        });
-        const w = await git('#a=1.64,-3.00&s=9.00&g=ramazan');
-        console.log(w === 'Kadıköy İskele||erisim|0|ramazan|false' ? 'GEÇTİ' : 'KALDI', 'Semtler’den', w);
-        await git('#a=-1.25,1.89&s=9.00&g=simdi');
-        const adres = await p.evaluate(() => location.hash);
-        console.log(x === 'Kadıköy İskele|Levent|buk|3|cum|false' ? 'GEÇTİ' : 'KALDI', 'köprülü', x);
-        console.log(y === 'Taksim||erisim|0|guncel|true' && /g=simdi/.test(adres) && !/s=0.00/.test(adres) ? 'GEÇTİ' : 'KALDI', 'temizlenir', y, adres);
-      }
+        if (ad === 'bük') {
+          // açık sayfada başka bağlantıya geçiş eski yolu, kipi ve köprüyü temizler
+          const git = async h => {
+            await p.evaluate(h => (location.hash = h), h);
+            await p.waitForTimeout(5000);
+            return p.evaluate(() =>
+              [__uyg.st.org?.ad, __uyg.st.son?.ad, __uyg.st.kip, __uyg.st.kapali, __uyg.st.gun, !!__uyg.st.anlik].join('|'),
+            );
+          };
+          const x = await git('#a=1.64,-3.00&z=1.20,6.70&s=8.50&g=cum&b=3&k=buk'),
+            y = await git('#a=-1.25,1.89&s=9.00&g=simdi');
+          await p.evaluate(() => {
+            __uyg.gunSec('hsonu');
+            __uyg.kipSec('semt');
+          });
+          const w = await git('#a=1.64,-3.00&s=9.00&g=ramazan');
+          console.log(w === 'Kadıköy İskele||erisim|0|ramazan|false' ? 'GEÇTİ' : 'KALDI', 'Semtler’den', w);
+          await git('#a=-1.25,1.89&s=9.00&g=simdi');
+          const adres = await p.evaluate(() => location.hash);
+          console.log(x === 'Kadıköy İskele|Levent|buk|3|cum|false' ? 'GEÇTİ' : 'KALDI', 'köprülü', x);
+          console.log(
+            y === 'Taksim||erisim|0|guncel|true' && /g=simdi/.test(adres) && !/s=0.00/.test(adres) ? 'GEÇTİ' : 'KALDI',
+            'temizlenir',
+            y,
+            adres,
+          );
+        }
         console.log(den(s) ? 'GEÇTİ' : 'KALDI', ad, JSON.stringify(s), e);
       },
       { w: 1280, h: 760, hash },

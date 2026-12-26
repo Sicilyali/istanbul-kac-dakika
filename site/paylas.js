@@ -1,4 +1,5 @@
 // Paylaşım kartı ve bağlantı
+import { cev } from './dil.js';
 import { kartResmi } from './resim.js';
 import { $, telefon, GUN, st, ortak } from './durum.js';
 import { dilim, aralik } from './zaman.js';
@@ -17,7 +18,7 @@ export async function resimYap() {
     g = Math.min(...ortak.sure),
     r = topluSimdi(),
     yilli = T > 4 && st.gun === 'hici',
-    kp = st.kapali ? `${kapaliAd()} kapalıyken ` : '';
+    kp = st.kapali ? cev`${kapaliAd()} kapalıyken ` : '';
   ortak.G.R.render(ortak.G.S, ortak.G.C);
   const t = document.createElement('canvas');
   t.width = ortak.G.R.domElement.width;
@@ -25,21 +26,21 @@ export async function resimYap() {
   t.getContext('2d').drawImage(ortak.G.R.domElement, 0, 0);
   const v = {
     ad: `${st.org.ad} – ${st.son.ad}`,
-    buyuk: yilli ? `Trafik bu yolda yılda ${T} saatimi alıyor` : `${Math.round(ortak.sure[h])} dakika`,
+    buyuk: yilli ? cev`Trafik bu yolda yılda ${T} saatimi alıyor` : cev`${Math.round(ortak.sure[h])} dakika`,
     alt: yilli
-      ? `Her iş günü 08’de gidip 18’de dönünce. Saat ${String(h).padStart(2, '0')}’de ${Math.round(ortak.sure[h])} dakika, en açık saatte ${Math.round(g)}.${r && r.adim.length ? ` ${hatAd(r)} ${Math.round(r.dk)} dakika.` : ''}`
-      : `${kp}${GUN[st.gun][1]}, saat ${aralik(h)} arası. Günün en açık saatinde ${Math.round(g)} dakika.`,
+      ? cev`Her iş günü 08’de gidip 18’de dönünce. Saat ${String(h).padStart(2, '0')}’de ${Math.round(ortak.sure[h])} dakika, en açık saatte ${Math.round(g)}.${r && r.adim.length ? cev` ${hatAd(r)} ${Math.round(r.dk)} dakika.` : ''}`
+      : cev`${kp}${GUN[st.gun][1]}, saat ${aralik(h)} arası. Günün en açık saatinde ${Math.round(g)} dakika.`,
     sure: ortak.sure,
     saat: h,
     tuval: t,
-    yil: st.gun === 'guncel' ? '2024; indeks 2026' : GUN[st.gun][2][0],
+    yil: st.gun === 'guncel' ? cev('2024; indeks 2026') : GUN[st.gun][2][0],
   };
   ortak.resimB = await kartResmi(v);
   const i = $('#resimg');
   if (i.src) URL.revokeObjectURL(i.src);
   i.src = URL.createObjectURL(ortak.resimB);
   i.alt = `${v.ad}. ${v.buyuk}. ${v.alt}`;
-  $('#resimsoz').textContent = 'Telefonda resme basılı tutarak da kaydedebilirsiniz.';
+  $('#resimsoz').textContent = cev('Telefonda resme basılı tutarak da kaydedebilirsiniz.');
   $('#resim').showModal();
 }
 export const baglantiYaz = () => {
@@ -108,7 +109,7 @@ export async function resimKaydet() {
       if (i) {
         await i.save({ filename: 'istanbul-kac-dakika.png', data: ortak.resimB });
         s.textContent = 'Kaydedildi.';
-      } else s.textContent = 'Bu görünümde kaydetme kapalı. Resme basılı tutun ya da sağ tıklayıp kaydedin.';
+      } else s.textContent = cev('Bu görünümde kaydetme kapalı. Resme basılı tutun ya da sağ tıklayıp kaydedin.');
       return;
     }
     const f = dosya();
@@ -120,6 +121,6 @@ export async function resimKaydet() {
       a.click();
     }
   } catch (e) {
-    if (e.name !== 'AbortError') s.textContent = 'Kaydedilmedi. Resme basılı tutun ya da sağ tıklayıp kaydedin.';
+    if (e.name !== 'AbortError') s.textContent = cev('Kaydedilmedi. Resme basılı tutun ya da sağ tıklayıp kaydedin.');
   }
 }

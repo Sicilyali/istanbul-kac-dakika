@@ -620,6 +620,7 @@ require('./cek.js')(
     const g = H.filter(x => !/GPU stall/.test(x));
     den('konsol ' + g.join('|'), !g.length);
     console.log('EKRAN', bolum, w, h, 'geçen', ok, 'kalan', kotu.length, kotu);
+    if (kotu.length) process.exitCode = 1;
   },
   { w: +w, h: +h, tel: +tel },
 );

@@ -1,4 +1,5 @@
 // Hikâyeler
+import { cev } from './dil.js';
 import { $, tl, az, ortak, st } from './durum.js';
 import { kapaliKoy } from './sureler.js';
 import { ucusBasla, ucusBitir } from './ucus.js';
@@ -25,10 +26,10 @@ export const taksim = () => {
 };
 const HIKAYE = [
   [
-    'Aynı şehir, iki ayrı büyüklük',
+    cev('Aynı şehir, iki ayrı büyüklük'),
     () => {
       const [a, c] = taksim();
-      return `Taksim’den çıkıp yarım saat gidin. Saat 04’te önünüzde **${tl(a)} km** ana yol var, 18’de yalnız **${tl(c)} km**. Renkler kaç dakikada varıldığını gösteriyor.`;
+      return cev`Taksim’den çıkıp yarım saat gidin. Saat 04’te önünüzde **${tl(a)} km** ana yol var, 18’de yalnız **${tl(c)} km**. Renkler kaç dakikada varıldığını gösteriyor.`;
     },
     () => {
       gunSec('hici');
@@ -41,10 +42,10 @@ const HIKAYE = [
     },
   ],
   [
-    'Şimdi haritayı dakikayla çizelim',
+    cev('Şimdi haritayı dakikayla çizelim'),
     () =>
-      'Her yer, Taksim’e kaç dakika uzaksa o kadar uzağa taşındı. Gece şehir büzülüyor, akşam şişiyor. ' +
-      (az ? 'Oynat düğmesine basıp bir günü izleyin.' : 'Bir gün boyunca nefes alışını izleyin.'),
+      cev('Her yer, Taksim’e kaç dakika uzaksa o kadar uzağa taşındı. Gece şehir büzülüyor, akşam şişiyor. ') +
+      (az ? cev('Oynat düğmesine basıp bir günü izleyin.') : cev('Bir gün boyunca nefes alışını izleyin.')),
     () => {
       gunSec('hici');
       if (!st.org) orgKoy(ortak.yerler[0], true);
@@ -58,13 +59,13 @@ const HIKAYE = [
     },
   ],
   [
-    'Aynı yolda iki yolcu',
+    cev('Aynı yolda iki yolcu'),
     () => {
       const A = noktaYap(ortak.yerler[1]).n,
         Z = noktaYap(ortak.yerler[2]).n,
         w = ortak.ag.sureler(0),
         f = s => Math.round(ortak.ag.ulas(A, w[s]).T[Z]);
-      return `Sarı ışık Kadıköy’den Levent’e akşam 18’de çıkıyor: **${f(18)} dakika**. Mavi ışık gece 04’te: **${f(4)} dakika**. İkisi de o saatte ölçülen hızla gidiyor.`;
+      return cev`Sarı ışık Kadıköy’den Levent’e akşam 18’de çıkıyor: **${f(18)} dakika**. Mavi ışık gece 04’te: **${f(4)} dakika**. İkisi de o saatte ölçülen hızla gidiyor.`;
     },
     () => {
       gunSec('hici');
@@ -86,11 +87,11 @@ const HIKAYE = [
     },
   ],
   [
-    'Cuma namazında küçük bir nefes',
+    cev('Cuma namazında küçük bir nefes'),
     () => {
       const c = ortak.b.ozet.cum,
         f = i => Math.round((1 - c[i][0]) * 1000) / 10;
-      return `Cuma günleri saat 13’te şehir **%${tl(f(13), 1)}** yavaş; bir saat önce %${tl(f(12), 1)}, bir saat sonra %${tl(f(14), 1)}. Fark küçük ama yalnız cuma var; diğer günler o saatte yavaşlamayı sürdürüyor.`;
+      return cev`Cuma günleri saat 13’te şehir **%${tl(f(13), 1)}** yavaş; bir saat önce %${tl(f(12), 1)}, bir saat sonra %${tl(f(14), 1)}. Fark küçük ama yalnız cuma var; diğer günler o saatte yavaşlamayı sürdürüyor.`;
     },
     () => {
       gunSec('cum');
@@ -100,9 +101,9 @@ const HIKAYE = [
     },
   ],
   [
-    'İftarda yollar boşalıyor',
+    cev('İftarda yollar boşalıyor'),
     () =>
-      `2024 Ramazan’ında hafta içi saat 18’de şehir **%${yz('ramazan', 18)}** yavaştı. Saat 19’da, iftar vaktinde, **%${yz('ramazan', 19)}**. Sıradan bir hafta içi o saatte hâlâ %${yz('hici', 19)}.`,
+      cev`2024 Ramazan’ında hafta içi saat 18’de şehir **%${yz('ramazan', 18)}** yavaştı. Saat 19’da, iftar vaktinde, **%${yz('ramazan', 19)}**. Sıradan bir hafta içi o saatte hâlâ %${yz('hici', 19)}.`,
     () => {
       gunSec('ramazan');
       kipSec('trafik', true);
@@ -112,9 +113,9 @@ const HIKAYE = [
     },
   ],
   [
-    'Beş yılın en yavaş saati',
+    cev('Beş yılın en yavaş saati'),
     () =>
-      `24 Ocak 2022, kar fırtınası. Saat 23’te şehir gece hızının **yarısından** azına düştü. O saatte yollar normalde bomboştur: sıradan bir hafta içi yavaşlama %${yz('hici', 23)}.`,
+      cev`24 Ocak 2022, kar fırtınası. Saat 23’te şehir gece hızının **yarısından** azına düştü. O saatte yollar normalde bomboştur: sıradan bir hafta içi yavaşlama %${yz('hici', 23)}.`,
     () => {
       gunSec('kar');
       kipSec('trafik', true);
@@ -124,10 +125,10 @@ const HIKAYE = [
     },
   ],
   [
-    'Şehrin sustuğu gün',
+    cev('Şehrin sustuğu gün'),
     () => {
       const t = g => ortak.b.ozet[g].reduce((s, a) => s + a[1], 0);
-      return `12 Nisan 2020, sokağa çıkma yasağı. Ölçülen araç sayısı 2024’ün sıradan bir hafta sonunun **%${Math.round((t('yasak') / t('hsonu')) * 100)}**’i kadar; beş yılın en boş günlerinden biri. Akşam trafiği hiç başlamadı.`;
+      return cev`12 Nisan 2020, sokağa çıkma yasağı. Ölçülen araç sayısı 2024’ün sıradan bir hafta sonunun **%${Math.round((t('yasak') / t('hsonu')) * 100)}**’i kadar; beş yılın en boş günlerinden biri. Akşam trafiği hiç başlamadı.`;
     },
     () => {
       gunSec('yasak');
@@ -137,10 +138,10 @@ const HIKAYE = [
     },
   ],
   [
-    'Akşam uzağa taşınan semtler',
+    cev('Akşam uzağa taşınan semtler'),
     () => {
       const m = ortak.semt.find(s => s.ad === 'Maslak');
-      return `Her sütun bir semt. Gece 04’te Maslak’tan öteki semtlere yol ortalama **${Math.round(m.t[4])} dakika**, akşam 18’de **${Math.round(m.t[18])}**. Sütun yükseldikçe semt geceye göre daha çok uzaklaşıyor.`;
+      return cev`Her sütun bir semt. Gece 04’te Maslak’tan öteki semtlere yol ortalama **${Math.round(m.t[4])} dakika**, akşam 18’de **${Math.round(m.t[18])}**. Sütun yükseldikçe semt geceye göre daha çok uzaklaşıyor.`;
     },
     () => {
       gunSec('hici');
@@ -151,7 +152,7 @@ const HIKAYE = [
     },
   ],
   [
-    'İki köprü birden kapansa',
+    cev('İki köprü birden kapansa'),
     () => {
       const k = ortak.ol.kap,
         n = ortak.semt.length,
@@ -160,7 +161,7 @@ const HIKAYE = [
           for (let i = 0; i < n; i++) t += k[(m * 24 + 8) * n + i];
           return t / n / 3;
         };
-      return `Herkes öteki geçişe kaysa ve orada hiç kuyruk olmasa bile, sabah 08’de 15 Temmuz kapanınca karşıya yol ortalama **${tl(e(1), 1)} dakika** uzar. Haritadaki gibi Fatih Sultan Mehmet de kapanırsa **${tl(e(3), 1)} dakika**. Kuyruk eklenince gerçek kayıp çok daha büyük olur.`;
+      return cev`Herkes öteki geçişe kaysa ve orada hiç kuyruk olmasa bile, sabah 08’de 15 Temmuz kapanınca karşıya yol ortalama **${tl(e(1), 1)} dakika** uzar. Haritadaki gibi Fatih Sultan Mehmet de kapanırsa **${tl(e(3), 1)} dakika**. Kuyruk eklenince gerçek kayıp çok daha büyük olur.`;
     },
     () => {
       gunSec('hici');
@@ -172,10 +173,12 @@ const HIKAYE = [
     },
   ],
   [
-    'Çeperde yoğun saat ağırlaştı',
+    cev('Çeperde yoğun saat ağırlaştı'),
     () =>
       OLCU.yil.soz +
-      ' Kırmızı semtler sıkıştı, mavi semtler geceye göre rahatladı, gri olanlarda değişim belirsiz ya da ölçüm az. Karşılaştırılan aylar 2020 ile 2024’ün Ocak ve Şubatı.',
+      cev(
+        ' Kırmızı semtler sıkıştı, mavi semtler geceye göre rahatladı, gri olanlarda değişim belirsiz ya da ölçüm az. Karşılaştırılan aylar 2020 ile 2024’ün Ocak ve Şubatı.',
+      ),
     () => {
       gunSec('hici');
       st.semt = null;
@@ -184,10 +187,10 @@ const HIKAYE = [
     },
   ],
   [
-    'Peki bugün?',
+    cev('Peki bugün?'),
     () => {
       const f = s => Math.round((1 - ortak.b.ozet.guncel[s][0]) * 100);
-      return `İBB kare kare hızları Ocak 2025’te kesti, ama şehir indeksi hâlâ yayında. 2024 ölçümünü bu indeksle son dört haftaya taşıdık: akşam 18’de şehir gece hızından yaklaşık **%${f(18)}** yavaş, 2024 ortalamasında %${yz('hici', 18)}. İndeks 2015’in son iki ayında ${Math.round(yilSon(2015))}, 2017’de ${Math.round(yilSon(2017))}, ${yilDa(sonYil())} **${Math.round(yilSon(sonYil()))}**.`;
+      return cev`İBB kare kare hızları Ocak 2025’te kesti, ama şehir indeksi hâlâ yayında. 2024 ölçümünü bu indeksle son dört haftaya taşıdık: akşam 18’de şehir gece hızından yaklaşık **%${f(18)}** yavaş, 2024 ortalamasında %${yz('hici', 18)}. İndeks 2015’in son iki ayında ${Math.round(yilSon(2015))}, 2017’de ${Math.round(yilSon(2017))}, ${yilDa(sonYil())} **${Math.round(yilSon(sonYil()))}**.`;
     },
     () => {
       gunSec('guncel');
@@ -197,9 +200,11 @@ const HIKAYE = [
     },
   ],
   [
-    'Sizin İstanbul’unuz kaç dakika?',
+    cev('Sizin İstanbul’unuz kaç dakika?'),
     () =>
-      'Evinizi ya da işinizi arayın, haritaya dokunun, şehri bükün. İkinci bir yer seçince en iyi saati, hangi köprüden geçileceğini ve ortada nerede buluşulacağını görürsünüz. “Semtler”den işinize yakın oturulacak yerleri bulabilirsiniz.',
+      cev(
+        'Evinizi ya da işinizi arayın, haritaya dokunun, şehri bükün. İkinci bir yer seçince en iyi saati, hangi köprüden geçileceğini ve ortada nerede buluşulacağını görürsünüz. “Semtler”den işinize yakın oturulacak yerleri bulabilirsiniz.',
+      ),
     () => {
       gunSec('hici');
       kipSec('trafik', true);
@@ -237,7 +242,7 @@ export function turGit(i) {
   turGrafik(i === 3);
   $('#turgeri').hidden = i === 0;
   $('#turkapat').hidden = i === HIKAYE.length - 1;
-  $('#turileri').textContent = i === HIKAYE.length - 1 ? 'Kendim deneyeyim' : 'Devam';
+  $('#turileri').textContent = i === HIKAYE.length - 1 ? cev('Kendim deneyeyim') : cev('Devam');
 }
 // cuma ile öteki hafta içi günler, 10–17 arası yavaşlama
 function turGrafik(v) {
@@ -256,9 +261,9 @@ function turGrafik(v) {
   const X = k => 14 + (k / 6) * (w - 150),
     Y = v => h - 24 - ((v - a) / (z - a)) * (h - 38),
     yol = q => q.map((v, k) => (k ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
-  s.setAttribute('aria-label', 'Saat 13’te yalnız cuma günü yavaşlama azalıyor');
+  s.setAttribute('aria-label', cev('Saat 13’te yalnız cuma günü yavaşlama azalıyor'));
   s.innerHTML =
-    `<path d="${yol(o)}" fill="none" stroke="#9aa3a6" stroke-width="2"/><path d="${yol(c)}" fill="none" stroke="#ffd27a" stroke-width="3"/><circle cx="${X(3)}" cy="${Y(c[3])}" r="5" fill="#ffd27a"/><text x="${X(6) + 10}" y="${Y(c[6]) + (c[6] > o[6] ? 0 : 10)}" style="fill:#ffd27a">Cuma</text><text x="${X(6) + 10}" y="${Y(o[6]) + (c[6] > o[6] ? 12 : 0)}">Pazartesi–perşembe</text>` +
+    `<path d="${yol(o)}" fill="none" stroke="#9aa3a6" stroke-width="2"/><path d="${yol(c)}" fill="none" stroke="#ffd27a" stroke-width="3"/><circle cx="${X(3)}" cy="${Y(c[3])}" r="5" fill="#ffd27a"/><text x="${X(6) + 10}" y="${Y(c[6]) + (c[6] > o[6] ? 0 : 10)}" style="fill:#ffd27a">${cev('Cuma')}</text><text x="${X(6) + 10}" y="${Y(o[6]) + (c[6] > o[6] ? 12 : 0)}">${cev('Pazartesi–perşembe')}</text>` +
     S.map((t, k) => `<text x="${X(k)}" y="${h - 4}" text-anchor="middle">${t}</text>`).join('');
 }
 export function turBaslat() {

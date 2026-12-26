@@ -1602,3 +1602,42 @@ dialog a {
     max-width: min(300px, calc(100vw - 112px));
   }
 }
+/* kısa telefon ekranı: kart menünün altına taşmasın, düğmeler yazının üstüne binmesin */
+@media (max-width: 760px) {
+  #kart {
+    max-height: calc(100dvh - 218px);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  #alet {
+    top: auto;
+    bottom: 146px;
+    left: 10px;
+    right: auto;
+    translate: none;
+    flex-direction: row;
+  }
+  #hikaye {
+    order: -1;
+  }
+  #lejant {
+    bottom: 204px;
+  }
+  body:not(.semtte):not(.evde) #altcumle {
+    display: none;
+  }
+  body:has(#kart:not([hidden])) :is(#gunadi, #saat, #cumle) {
+    visibility: hidden;
+  }
+}
+@media (max-width: 760px) and (max-height: 620px) {
+  .semtte :is(#lejant, #semtsoz, #semtliste li:nth-child(n + 3)) {
+    display: none;
+  }
+  #semtkart {
+    max-height: calc(100dvh - 300px);
+    overflow-y: auto;
+  }
+}

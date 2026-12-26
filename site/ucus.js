@@ -1,4 +1,5 @@
 // Yol uçuşu
+import { cev } from './dil.js';
 import * as THREE from 'three';
 import { BUYUT } from './sahne.js';
 import { $, st, ortak } from './durum.js';
@@ -54,7 +55,7 @@ export function ucusBasla() {
   ortak.G.ben.visible = ortak.G.hayalet.visible = true;
   ortak.ucus = null;
   $('#ucusbit').hidden = false;
-  $('#ucusbit').textContent = 'Uçuşu bitir';
+  $('#ucusbit').textContent = cev('Uçuşu bitir');
   $('#gunadi').textContent = `${st.org.ad} – ${st.son.ad}`;
 }
 const V1 = new THREE.Vector3(),
@@ -97,20 +98,20 @@ export function ucusAdim(dt) {
     if (!u.bit) {
       u.bit = true;
       const f = Math.round(u.son) - Math.round(u.r.at(-1)[3]);
-      $('#cumle').replaceChildren('Vardınız: ', B(`${Math.round(u.son)} dakika`));
+      $('#cumle').replaceChildren(cev('Vardınız: '), B(cev`${Math.round(u.son)} dakika`));
       $('#altcumle').textContent =
-        `Saat ${aralik(u.e)} arasında çıkan ${Math.abs(f)} dakika ${f >= 0 ? 'daha erken' : 'daha geç'} varır.`;
-      $('#ucusbit').textContent = 'Haritaya dön';
+        cev`Saat ${aralik(u.e)} arasında çıkan ${Math.abs(f)} dakika ${f >= 0 ? cev('daha erken') : cev('daha geç')} varır.`;
+      $('#ucusbit').textContent = cev('Haritaya dön');
     }
     return;
   }
-  $('#cumle').replaceChildren(B(`${Math.floor(dk) + 1}. dakika`), `, saatte ${Math.round(p[5])} km`);
+  $('#cumle').replaceChildren(B(cev`${Math.floor(dk) + 1}. dakika`), cev`, saatte ${Math.round(p[5])} km`);
   const kal = Math.ceil(u.r.at(-1)[3] - u.t),
     kb = Math.ceil(u.son - u.t);
   $('#altcumle').textContent =
     q[6] && !p[6]
-      ? `Mavi ışık ${aralik(u.e)} arasında çıktı ve çoktan vardı.`
-      : `Mavi ışık ${aralik(u.e)} arasında çıktı: varmasına ${kal} dakika, size ${kb} dakika.`;
+      ? cev`Mavi ışık ${aralik(u.e)} arasında çıktı ve çoktan vardı.`
+      : cev`Mavi ışık ${aralik(u.e)} arasında çıktı: varmasına ${kal} dakika, size ${kb} dakika.`;
 }
 // başlangıç ve varışı birlikte çerçevele
 export function ikisi() {

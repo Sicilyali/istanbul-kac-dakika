@@ -1,4 +1,5 @@
 // Saat saat süreler, kapalı köprü, toplu taşıma, buluşma
+import { cev, dil } from './dil.js';
 import { $, telefon, ortak, st, etiketler, GECIS, WYS, nefes } from './durum.js';
 import { yavasNo, kare, tekGun, dilim, arterBul, MESAI } from './zaman.js';
 import { yukAl } from './cizim.js';
@@ -69,9 +70,9 @@ const kapat = w =>
     : w;
 export const kapaliAd = () =>
   GECIS.filter((_, k) => (st.kapali >> k) & 1)
-    .map((g, _, L) => (L.length > 1 && g[0][0] === 'F' ? 'FSM' : g[0].replace(/ (Köprüsü|Tüneli)$/, '')))
+    .map((g, _, L) => (L.length > 1 && g[0][0] === 'F' ? 'FSM' : cev(g[0]).replace(/ (Köprüsü|Tüneli|Bridge|Tunnel)$/, '')))
     .join(', ')
-    .replace(/, ([^,]*)$/, ' ve $1');
+    .replace(/, ([^,]*)$/, cev(' ve $1'));
 export function kapaliKoy(m) {
   if (m === st.kapali || m === 15) return;
   st.kapali = m;
@@ -88,7 +89,7 @@ export function kapaliKoy(m) {
   for (const q of etiketler)
     if (q.gc !== undefined) {
       q.e.classList.toggle('kapali', !!((m >> q.gc) & 1));
-      q.e.textContent = q.ad + ((m >> q.gc) & 1 ? ' kapalı' : '');
+      q.e.textContent = q.ad + ((m >> q.gc) & 1 ? cev(' kapalı') : '');
       q.en = 0;
     }
 }
@@ -163,19 +164,19 @@ export function topluYaz() {
   const r = topluSimdi(),
     B = document.createElement('b');
   if (!r) {
-    p.textContent = 'Bu saatte toplu taşımayla uygun yol bulunamadı.';
+    p.textContent = cev('Bu saatte toplu taşımayla uygun yol bulunamadı.');
     return;
   }
-  B.textContent = `${Math.round(r.dk)} dk`;
+  B.textContent = cev`${Math.round(r.dk)} dk`;
   if (!r.adim.length) {
-    p.replaceChildren('Yürüyerek ', B);
+    p.replaceChildren(cev('Yürüyerek '), B);
     return;
   }
   p.replaceChildren(
     hatAd(r),
     ' ',
     B,
-    `, ${Math.round(r.yuru)} dakikası yürüyüş `,
+    cev`, ${Math.round(r.yuru)} dakikası yürüyüş `,
     ...r.adim.map(a => {
       const e = document.createElement('i');
       e.textContent = a.hat[0].replace(' vapuru', '').replace(' hattı', '');
@@ -185,6 +186,11 @@ export function topluYaz() {
   );
 }
 export const hatAd = r => {
+  if (dil === 'en') {
+    const EN = { o: 'bus', b: 'metrobüs', v: 'ferry', t: 'tram' },
+      a = [...new Set(r.adim.map(a => EN[a.hat[1]] || (a.hat[0] === 'Marmaray' ? 'Marmaray' : 'metro')))];
+    return 'By ' + (a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0]);
+  }
   const t = new Set(
       r.adim.map(a =>
         a.hat[1] === 'o'
@@ -201,7 +207,7 @@ export const hatAd = r => {
       ),
     ),
     a = [...t],
-    s = a.length > 1 ? a.slice(0, -1).join(', ') + ' ve ' + a.at(-1) : a[0];
+    s = a.length > 1 ? a.slice(0, -1).join(', ') + cev(' ve ') + a.at(-1) : a[0];
   return (
     s[0].toLocaleUpperCase('tr') +
     s.slice(1) +

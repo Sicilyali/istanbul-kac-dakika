@@ -1,4 +1,5 @@
 // Semt sütunları ve ölçüler
+import { cev } from './dil.js';
 import { $, tl, ortak, st } from './durum.js';
 import { kare, dilim, aralik } from './zaman.js';
 import { kapaliAd, kapaliKoy, ekHesap } from './sureler.js';
@@ -8,78 +9,80 @@ import { sade } from './arayuz.js';
 
 export const kat = v => {
   const s = tl(1 + v, 1);
-  return `${s} kat`;
+  return cev`${s} kat`;
 };
 export const semtSira = () => {
   const h = dilim(),
     o = OLCU[st.olcu];
   return [...ortak.semt].sort((p, q) => o.dizi(q)[h] - o.dizi(p)[h]);
 };
-const DK = v => (v < 1 ? '1 dk altı' : `${Math.round(v)} dk`),
+const DK = v => (v < 1 ? cev('1 dk altı') : cev`${Math.round(v)} dk`),
   RMP = ['#33687a', '#f5d699', '#ff7326', '#e61029'];
 export const OLCU = {
   trafik: {
-    ad: 'Trafik',
+    ad: cev('Trafik'),
     dizi: s => s.k,
     boy: v => v,
-    bas: 'Trafik en çok hangi semti uzaklaştırıyor?',
-    soz: 'Sütunun boyu, o semtten çıkan yola geceye göre eklenen süredir. Bir sütuna dokunun ya da semtinizi arayın.',
-    et: v => `+%${Math.round(v * 100)}`,
+    bas: cev('Trafik en çok hangi semti uzaklaştırıyor?'),
+    soz: cev('Sütunun boyu, o semtten çıkan yola geceye göre eklenen süredir. Bir sütuna dokunun ya da semtinizi arayın.'),
+    et: v => cev`+%${Math.round(v * 100)}`,
   },
   hastane: {
-    ad: 'Hastane',
+    ad: cev('Hastane'),
     dizi: s => s.h,
     boy: v => v / 25,
-    bas: 'En yakın kamu hastanesi kaç dakika?',
-    soz: 'Sütun yükseldikçe hastane uzaklaşıyor. Arabayla; ambulans süresi değildir. Acil durumda 112’yi arayın.',
+    bas: cev('En yakın kamu hastanesi kaç dakika?'),
+    soz: cev('Sütun yükseldikçe hastane uzaklaşıyor. Arabayla; ambulans süresi değildir. Acil durumda 112’yi arayın.'),
     et: DK,
-    lej: () => RMP.map((r, i) => [r, ['0', '10', '17', '25 dk'][i]]),
+    lej: () => RMP.map((r, i) => [r, ['0', '10', '17', cev('25 dk')][i]]),
     yaz(c, a, B) {
       const h = dilim(),
         s = st.semt || semtSira()[0];
       c.append(
-        st.semt ? `${s.ad}${den(s.ad)} hastaneye ` : `En uzak ${s.ad}: hastaneye `,
-        B(`${Math.round(s.h[h])} dakika`),
+        st.semt ? cev`${s.ad}${den(s.ad)} hastaneye ` : cev`En uzak ${s.ad}: hastaneye `,
+        B(cev`${Math.round(s.h[h])} dakika`),
         '.',
       );
-      a.textContent = `Saat ${aralik(h)} arası; gece 04’te ${Math.round(s.h[4])} dakika.`;
+      a.textContent = cev`Saat ${aralik(h)} arası; gece 04’te ${Math.round(s.h[4])} dakika.`;
     },
     sec(s, h, B) {
       return [
-        s.L ? `${s.L.length} mahallenin ortalaması. ` : `En yakını ${hastaneAd(s, h)}. `,
+        s.L ? cev`${s.L.length} mahallenin ortalaması. ` : cev`En yakını ${hastaneAd(s, h)}. `,
         B(DK(s.h[h])),
-        `, gece 04’te ${DK(s.h[4])}. Ambulans süresi değildir.`,
+        cev`, gece 04’te ${DK(s.h[4])}. Ambulans süresi değildir.`,
       ];
     },
   },
   kopru: {
-    ad: 'Köprü kapansa',
+    ad: cev('Köprü kapansa'),
     dizi: s => s.ek,
     boy: v => v / st.ekMx,
-    bas: 'Hangi geçiş kapansın?',
-    soz: 'Sütun, karşı yakaya yola eklenen süredir. Kapanan geçişin araçlarının ötekileri tıkaması hesapta yok; gerçekte kayıp çok daha büyük olur.',
-    et: v => `+${Math.round(v)} dk`,
-    lej: () => RMP.map((r, i) => [r, `+${Math.round(st.ekMx * [0, 0.4, 0.7, 1][i])}${i === 3 ? ' dk' : ''}`]),
+    bas: cev('Hangi geçiş kapansın?'),
+    soz: cev(
+      'Sütun, karşı yakaya yola eklenen süredir. Kapanan geçişin araçlarının ötekileri tıkaması hesapta yok; gerçekte kayıp çok daha büyük olur.',
+    ),
+    et: v => cev`+${Math.round(v)} dk`,
+    lej: () => RMP.map((r, i) => [r, `+${Math.round(st.ekMx * [0, 0.4, 0.7, 1][i])}${i === 3 ? cev(' dk') : ''}`]),
     yaz(c, a, B) {
       const h = dilim(),
         s = st.semt,
         o = f => ortak.semt.reduce((t, q) => t + f(q), 0) / ortak.semt.length;
       if (!st.kapali) {
-        c.append('Bütün geçişler açık.');
-        a.textContent = 'Bir geçiş seçip kapatın.';
+        c.append(cev('Bütün geçişler açık.'));
+        a.textContent = cev('Bir geçiş seçip kapatın.');
         return;
       }
       const e = s ? s.ek[h] : o(q => q.ek[h]),
         t = s ? s.tb[h] : o(q => q.tb[h]);
-      c.append(`${kapaliAd()} kapalı: karşıya `, B(`+${tl(e, 1)} dakika`), '.');
-      a.textContent = `${s ? s.ad + den(s.ad) : 'Ortalama'} ${Math.round(t)} yerine ${Math.round(t + e)} dakika, saat ${aralik(h)} arası.`;
+      c.append(cev`${kapaliAd()} kapalı: karşıya `, B(cev`+${tl(e, 1)} dakika`), '.');
+      a.textContent = cev`${s ? s.ad + den(s.ad) : cev('Ortalama')} ${Math.round(t)} yerine ${Math.round(t + e)} dakika, saat ${aralik(h)} arası.`;
     },
     sec(s, h, B) {
       return [
-        s.L ? `${s.L.length} mahallenin ortalaması. ` : '',
-        'Karşı yakaya yol ',
+        s.L ? cev`${s.L.length} mahallenin ortalaması. ` : '',
+        cev('Karşı yakaya yol '),
         B(DK(s.tb[h] + s.ek[h])),
-        `, geçişler açıkken ${DK(s.tb[h])}. Öteki geçişlerin tıkanması hesapta yok.`,
+        cev`, geçişler açıkken ${DK(s.tb[h])}. Öteki geçişlerin tıkanması hesapta yok.`,
       ];
     },
   },
@@ -87,12 +90,12 @@ export const OLCU = {
     ad: '2020–24',
     dizi: s => s.yl,
     boy: v => Math.min(1.3, v / 15),
-    bas: 'Çeperde yoğun saat ağırlaştı',
-    et: v => `%${Math.round(v)}`,
+    bas: cev('Çeperde yoğun saat ağırlaştı'),
+    et: v => cev`%${Math.round(v)}`,
     lej: () => [
-      ['#1f9edb', 'rahatladı'],
-      ['#3d4a52', 'belirsiz'],
-      ['#e61029', 'sıkıştı'],
+      ['#1f9edb', cev('rahatladı')],
+      ['#3d4a52', cev('belirsiz')],
+      ['#e61029', cev('sıkıştı')],
     ],
     get soz() {
       const o = (a, z) => {
@@ -102,34 +105,38 @@ export const OLCU = {
           return L.reduce((t, s) => t + s.yv, 0) / L.length;
         },
         c = o(20, 99);
-      return `Yoğun saatte yollar, gecesine oranla merkezden 20 km ötede ortalama %${tl(Math.abs(c), 0)} yavaşladı. 5–20 km arasında yoğun saat hızı da yaklaşık %3–4 düştü, ama geceler de yavaşladığı için oran bunu az gösteriyor.`;
+      return cev`Yoğun saatte yollar, gecesine oranla merkezden 20 km ötede ortalama %${tl(Math.abs(c), 0)} yavaşladı. 5–20 km arasında yoğun saat hızı da yaklaşık %3–4 düştü, ama geceler de yavaşladığı için oran bunu az gösteriyor.`;
     },
     yaz(c, a, B) {
       const s = st.semt;
       if (!s) {
         c.append(
-          B(`${ortak.semt.filter(q => q.yb && q.yv < 0).length} semt`),
-          ' sıkıştı, ',
+          B(cev`${ortak.semt.filter(q => q.yb && q.yv < 0).length} semt`),
+          cev(' sıkıştı, '),
           B(`${ortak.semt.filter(q => q.yb && q.yv > 0).length}`),
-          ' semt geceye göre rahatladı.',
+          cev(' semt geceye göre rahatladı.'),
         );
-        a.textContent = 'Gri semtlerde belirgin bir değişim yok ya da ölçüm az.';
+        a.textContent = cev('Gri semtlerde belirgin bir değişim yok ya da ölçüm az.');
         return;
       }
       c.append(
         `${s.ad}: `,
-        B(s.yb ? (s.yv < 0 ? 'sıkıştı' : 'rahatladı') : s.yv === null ? 'ölçüm az' : 'belirgin değişim yok'),
+        B(s.yb ? (s.yv < 0 ? cev('sıkıştı') : cev('rahatladı')) : s.yv === null ? cev('ölçüm az') : cev('belirgin değişim yok')),
         '.',
       );
       a.textContent = '';
     },
     sec(s, h, B) {
       return s.yv === null
-        ? ['Çevresinde karşılaştırmaya yetecek ölçüm yok.']
+        ? [cev('Çevresinde karşılaştırmaya yetecek ölçüm yok.')]
         : [
-            s.L ? `${s.L.length} mahallenin ortalaması. ` : '',
-            'Yoğun saatte yollar, gecesine oranla 2020’dekinden ',
-            B(s.yb ? `%${Math.round(Math.abs(s.yv))} ${s.yv < 0 ? 'yavaş' : 'hızlı'}` : 'belirgin biçimde farklı değil'),
+            s.L ? cev`${s.L.length} mahallenin ortalaması. ` : '',
+            cev('Yoğun saatte yollar, gecesine oranla 2020’dekinden '),
+            B(
+              s.yb
+                ? cev`%${Math.round(Math.abs(s.yv))} ${s.yv < 0 ? cev('yavaş') : cev('hızlı')}`
+                : cev('belirgin biçimde farklı değil'),
+            ),
             '.',
           ];
     },
@@ -249,12 +256,12 @@ export function semtSec(s, aranan = '', git2) {
 }
 const dilimSoz = o =>
   o <= 0.05
-    ? 'Yolu en çok uzayan %5 içinde.'
+    ? cev('Yolu en çok uzayan %5 içinde.')
     : o <= 0.25
-      ? 'Yolu en çok uzayan dörtte birin içinde.'
+      ? cev('Yolu en çok uzayan dörtte birin içinde.')
       : o < 0.75
-        ? 'Şehrin ortalarında.'
-        : 'Trafikten en az etkilenen dörtte birin içinde.';
+        ? cev('Şehrin ortalarında.')
+        : cev('Trafikten en az etkilenen dörtte birin içinde.');
 // sütunlar saat dilimleri arasında yumuşak geçer, yazılar dilimin değerini gösterir
 export function semtCiz() {
   const [i, j, f] = kare(),
@@ -305,7 +312,7 @@ export function semtYaz() {
   $('#semtis').hidden = !!s || st.olcu !== 'trafik';
   $('#semtkapat').hidden = $('#semtislem').hidden = !s;
   $('#semtgrafik').toggleAttribute('hidden', !s);
-  const bas = s ? semtAd(s) + (s.L ? ' ilçesi' : '') : o.bas;
+  const bas = s ? semtAd(s) + (s.L ? cev(' ilçesi') : '') : o.bas;
   $('#kopruler').hidden = st.olcu !== 'kopru';
   [...$('#kopruler').children].forEach((x, k) => {
     const z = !!((st.kapali >> k) & 1);
@@ -317,15 +324,15 @@ export function semtYaz() {
     const n = r.filter(q => q.k[h] > s.k[h] + 1e-9).length / ortak.semt.length,
       D = o.dizi(s);
     if (st.olcu !== 'trafik')
-      $('#semtsoz').replaceChildren(...(st.aranan ? [`${st.aranan} için en yakın kayıtlı mahalle. `] : []), ...o.sec(s, h, B));
+      $('#semtsoz').replaceChildren(...(st.aranan ? [cev`${st.aranan} için en yakın kayıtlı mahalle. `] : []), ...o.sec(s, h, B));
     else
       $('#semtsoz').replaceChildren(
-        ...(st.aranan ? [`${st.aranan} için en yakın kayıtlı mahalle. `] : []),
-        s.L ? `${s.L.length} mahallenin ortalaması. ` : '',
-        'Öteki semtlere yol ',
-        B(`${Math.round(s.t[h])} dk`),
-        `, gece 04’te ${Math.round(s.t[4])} dk`,
-        ...(s.k[h] >= 0.05 ? [': ', B(`+${Math.round(s.t[h] - s.t[4])} dk`), `. ${dilimSoz(n)}`] : ['.']),
+        ...(st.aranan ? [cev`${st.aranan} için en yakın kayıtlı mahalle. `] : []),
+        s.L ? cev`${s.L.length} mahallenin ortalaması. ` : '',
+        cev('Öteki semtlere yol '),
+        B(cev`${Math.round(s.t[h])} dk`),
+        cev`, gece 04’te ${Math.round(s.t[4])} dk`,
+        ...(s.k[h] >= 0.05 ? [': ', B(cev`+${Math.round(s.t[h] - s.t[4])} dk`), `. ${dilimSoz(n)}`] : ['.']),
       );
     const w = $('#semtgrafik').clientWidth || 290,
       H = ($('#semtgrafik').clientHeight || 80) - 18,
@@ -365,7 +372,7 @@ export function semtYaz() {
   sat.forEach((q, i) => {
     const x = l.children[i].firstChild;
     x.sem = q;
-    x.firstChild.textContent = (i === 4 && !yl ? 'En az: ' : '') + semtAd(q);
-    x.lastChild.textContent = yl ? `%${Math.round(Math.abs(q.yv))} ${q.yv < 0 ? 'yavaş' : 'hızlı'}` : o.et(V(q));
+    x.firstChild.textContent = (i === 4 && !yl ? cev('En az: ') : '') + semtAd(q);
+    x.lastChild.textContent = yl ? cev`%${Math.round(Math.abs(q.yv))} ${q.yv < 0 ? cev('yavaş') : cev('hızlı')}` : o.et(V(q));
   });
 }

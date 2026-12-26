@@ -2,7 +2,7 @@
 
 [Türkçe](README.md)
 
-Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul built on measured hourly traffic speeds. The interface is in Turkish.
+Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul built on measured hourly traffic speeds. The interface is in English and Turkish.
 
 ![Istanbul redrawn so that distance from Taksim means driving minutes](site/kapak.jpg)
 
@@ -33,7 +33,7 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 - Minutes are estimates and lean optimistic: no junction delay, parking search or turn bans.
 - One speed per cell of about 900 × 600 m, both directions together.
 - The "last four weeks" and "right now" views are estimates, not measurements; they cannot see a change in a single neighbourhood.
-- Bus times have not been checked against real arrivals. No minibuses, no weekend timetable.
+- Bus times have not been checked against real arrivals yet: İETT's archive of completed trips answers only from Turkey. `veri/sefer.py` and `test/otobus-olcum.mjs` run the comparison. No minibuses, no weekend timetable.
 - Accident spots count announcements, not risk.
 
 ## Run it
@@ -42,8 +42,12 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 node sun.mjs
 ```
 
-Then open `http://localhost:8080`. Tests are in `test/`, data scripts in `veri/`.
+Then open `http://localhost:8080`. Tests are in `test/` and run on every push; data scripts are in `veri/`.
 
 ## Sources
 
-Traffic: Istanbul Metropolitan Municipality Open Data, curated by [Mazlum, Y. (2026), Zenodo](https://doi.org/10.5281/zenodo.24531129), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), averaged by cell and hour. Contains public sector information under the Istanbul Metropolitan Municipality Open Data Licence. Index: [hourly feed](https://github.com/mveyseldelibas/ibb-trafik-indeks), [2015–2024 daily copy](https://www.kaggle.com/datasets/fatihardazengin/istanbul-traffic-index). Accidents: [trafik-nabzi](https://github.com/mveyseldelibas/trafik-nabzi). Buses and timetables: [Metro-Istanbul-General-City-Map](https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map), iett.istanbul, metro.istanbul. Roads, buildings, coast: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ([ODbL](https://opendatacommons.org/licenses/odbl/); the derived road and building data in `veri-paket.json` stays under it), [Overture Maps](https://overturemaps.org). Elevation: Terrain Tiles. Snowfall: ERA5, Copernicus Climate Change Service. Idea: [Bangkok, 99 cameras](https://github.com/fournarin/bkk-cctv-dsde) by Narinthon Yangngam; code and calculations written from scratch, together with Claude Code.
+Traffic: Istanbul Metropolitan Municipality Open Data, curated by [Mazlum, Y. (2026), Zenodo](https://doi.org/10.5281/zenodo.24531129), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), averaged by cell and hour. Contains public sector information under the Istanbul Metropolitan Municipality Open Data Licence. Index: [hourly feed](https://github.com/mveyseldelibas/ibb-trafik-indeks), [2015–2024 daily copy](https://www.kaggle.com/datasets/fatihardazengin/istanbul-traffic-index). Accidents: [trafik-nabzi](https://github.com/mveyseldelibas/trafik-nabzi). Buses and timetables: [Metro-Istanbul-General-City-Map](https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map), iett.istanbul, metro.istanbul. Roads, buildings, coast: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ([ODbL](https://opendatacommons.org/licenses/odbl/); the derived road and building data in `veri-paket.json` stays under it), [Overture Maps](https://overturemaps.org). Elevation: Terrain Tiles. Snowfall: ERA5, Copernicus Climate Change Service. Idea: [Bangkok, 99 cameras](https://github.com/fournarin/bkk-cctv-dsde) by Narinthon Yangngam; code and calculations written from scratch.
+
+## Licence
+
+Code: [MIT](LICENSE). Data files keep the licences of their sources, listed above.

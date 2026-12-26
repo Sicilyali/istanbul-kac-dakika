@@ -1,4 +1,5 @@
 // Haritadan ve aramadan yer seçme
+import { cev } from './dil.js';
 import * as THREE from 'three';
 import { $, tl, telefon, ortak, st, etiketler } from './durum.js';
 import { yenidenHesapla } from './sureler.js';
@@ -76,12 +77,12 @@ export function orgKoy(y, sessiz) {
   yenidenHesapla();
   if (!sessiz && st.kip === 'trafik') kipSec('erisim');
   $('#arama').value = '';
-  $('#arama').placeholder = 'Nereye gideceksiniz?';
+  $('#arama').placeholder = cev('Nereye gideceksiniz?');
 }
 export function sonKoy(y, bek) {
   if (y && st.org && ortak.ag.yakin(y.x * 1000, y.y * 1000) === st.org.n) {
     $('#arama').value = '';
-    $('#arama').placeholder = $('#kartipuc').textContent = 'Başka bir yer seçin';
+    $('#arama').placeholder = $('#kartipuc').textContent = cev('Başka bir yer seçin');
     return;
   }
   if (!y) st.bulus = false;
@@ -99,7 +100,7 @@ export function temizle() {
   ortak.sonYol = undefined;
   etiketYaz(st.orgE);
   etiketYaz(st.sonE);
-  $('#arama').placeholder = 'Nereden çıkıyorsunuz?';
+  $('#arama').placeholder = cev('Nereden çıkıyorsunuz?');
   if (st.kip !== 'trafik') kipSec('trafik');
   yenidenHesapla();
 }
@@ -113,7 +114,7 @@ export function adBul(x, y) {
       r = q;
     }
   }
-  return r && en < 2.5 ? r.ad : 'Seçilen nokta';
+  return r && en < 2.5 ? r.ad : cev('Seçilen nokta');
 }
 export function tikla(e) {
   if (st.kip === 'semt') {

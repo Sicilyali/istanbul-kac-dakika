@@ -1,4 +1,5 @@
 // Paylaşım kartı: 1080 × 1350 resim. v: { ad, buyuk, alt, sure[24], saat, toplu, tuval }
+import { cev } from './dil.js';
 export function kartResmi(v) {
   const c = document.createElement('canvas'),
     w = (c.width = 1080),
@@ -60,7 +61,7 @@ export function kartResmi(v) {
     mx = Math.max(...v.sure);
   x.font = `500 30px ${N}`;
   x.fillStyle = '#e5e0d6';
-  x.fillText('Arabayla kaç dakika, saat saat', 64, T - 56);
+  x.fillText(cev('Arabayla kaç dakika, saat saat'), 64, T - 56);
   v.sure.forEach((t, i) => {
     const b = (t / mx) * H;
     x.fillStyle = i === v.saat ? '#ffd27a' : '#75838a';
@@ -78,10 +79,10 @@ export function kartResmi(v) {
   x.textAlign = 'left';
   x.font = `600 38px ${B}`;
   x.fillStyle = '#f4efe6';
-  x.fillText('İstanbul kaç dakika?', 64, 1268);
+  x.fillText(cev('İstanbul kaç dakika?'), 64, 1268);
   x.textAlign = 'right';
   x.font = `500 25px ${N}`;
   x.fillStyle = '#cbc6bc';
-  x.fillText(`Tahmin; İBB hız verisi, ${v.yil}`, w - 64, 1276);
+  x.fillText(cev`Tahmin; İBB hız verisi, ${v.yil}`, w - 64, 1276);
   return new Promise(r => c.toBlob(r, 'image/png'));
 }

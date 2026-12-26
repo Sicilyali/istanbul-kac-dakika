@@ -1,4 +1,5 @@
 // Düğmeler, arama kutusu, klavye
+import { cev } from './dil.js';
 import { $, GUN, st, ortak, GECIS } from './durum.js';
 import { canli, canliOku, tekGun, MESAI } from './zaman.js';
 import { yenidenHesapla, kapaliKoy } from './sureler.js';
@@ -24,7 +25,7 @@ export function arayuz() {
     const x = document.createElement('button');
     x.type = 'button';
     x.dataset.gun = g;
-    x.textContent = g === 'guncel' ? 'Son dört hafta' : GUN[g][0];
+    x.textContent = g === 'guncel' ? cev('Son dört hafta') : GUN[g][0];
     x.setAttribute('aria-pressed', g === st.gun);
     x.onclick = () => gunSec(g);
     gk.append(x);
@@ -70,7 +71,7 @@ export function arayuz() {
   {
     const x = document.createElement('button');
     x.type = 'button';
-    x.textContent = 'Şu an';
+    x.textContent = cev('Şu an');
     x.id = 'simdi';
     x.onclick = () => {
       const p = Object.fromEntries(
@@ -110,7 +111,7 @@ export function arayuz() {
       s = `${String(m).padStart(2, '0')}–${m + 10}`;
     x.type = 'button';
     x.append(document.createElement('b'), document.createElement('i'), s);
-    x.setAttribute('aria-label', `${m} gidiş, ${m + 10} dönüş`);
+    x.setAttribute('aria-label', cev`${m} gidiş, ${m + 10} dönüş`);
     x.onclick = () => {
       ortak.mesai = m;
       mesaiYaz();
@@ -129,8 +130,8 @@ export function arayuz() {
   GECIS.forEach(([ad], k) => {
     const x = document.createElement('button');
     x.type = 'button';
-    x.textContent = ['15 Temmuz', 'FSM', 'Avrasya', 'Yavuz Selim'][k];
-    x.setAttribute('aria-label', ad + ' kapalı');
+    x.textContent = [cev('15 Temmuz'), 'FSM', cev('Avrasya'), 'Yavuz Selim'][k];
+    x.setAttribute('aria-label', ad + cev(' kapalı'));
     x.onclick = () => kapaliKoy(st.kapali ^ (1 << k));
     $('#kopruler').append(x);
   });
@@ -149,14 +150,14 @@ export function arayuz() {
     const u = baglantiYaz();
     try {
       await navigator.clipboard.writeText(u);
-      $('#resimsoz').textContent = 'Bağlantı kopyalandı. Açan kişi aynı yolu ve saati görür.';
+      $('#resimsoz').textContent = cev('Bağlantı kopyalandı. Açan kişi aynı yolu ve saati görür.');
     } catch {
       $('#resimsoz').textContent = u;
     }
   };
   {
     const y = Math.round((ortak.gun.duzey - 1) * 100);
-    $('#duzey').textContent = y ? `%${Math.abs(y)} ${y > 0 ? 'fazla' : 'az'}` : 'aynı';
+    $('#duzey').textContent = y ? (y > 0 ? cev`%${Math.abs(y)} fazla` : cev`%${Math.abs(y)} az`) : cev('aynı');
   }
   addEventListener('hashchange', baglantiAc);
   $('#indeksac').onclick = indeksAc;
@@ -285,7 +286,7 @@ export function arayuz() {
     if (bos && !bul.length) {
       const x = document.createElement('li');
       x.className = 'bos';
-      x.textContent = 'Bulunamadı ya da karayoluyla gidilmiyor.';
+      x.textContent = cev('Bulunamadı ya da karayoluyla gidilmiyor.');
       l.append(x);
     }
     a.setAttribute('aria-expanded', bul.length > 0);
@@ -355,7 +356,7 @@ export function arayuz() {
   });
   $('#kartac').onclick = () => {
     const a = $('#kart').classList.toggle('acik');
-    $('#kartac').textContent = a ? 'Saatleri gizle' : 'Saat saat göster';
+    $('#kartac').textContent = a ? cev('Saatleri gizle') : cev('Saat saat göster');
     $('#kartac').setAttribute('aria-expanded', a);
     kartCiz();
   };

@@ -1,4 +1,5 @@
 // Işık, kalite ayarı ve kare döngüsü
+import { cev } from './dil.js';
 import * as THREE from 'three';
 import { KDK } from './sahne.js';
 import { $, telefon, az, km, GUN, KAR, ortak, st, etiketler } from './durum.js';
@@ -222,13 +223,13 @@ export function etiketKur() {
   for (const y of ortak.yerler) if (y.o === 1) ekle(y.ad, y.x, y.y, 1);
   for (const [a, lo, la] of [
     ['15 Temmuz Şehitler Köprüsü', 29.034, 41.0455],
-    ['Fatih Sultan Mehmet Köprüsü', 29.0612, 41.0912],
-    ['Yavuz Sultan Selim Köprüsü', 29.1115, 41.203],
+    [cev('Fatih Sultan Mehmet Köprüsü'), 29.0612, 41.0912],
+    [cev('Yavuz Sultan Selim Köprüsü'), 29.1115, 41.203],
   ]) {
     const q = ekle(a, ...km(lo, la), 0);
     q.gc = a[0] === '1' ? 0 : a[0] === 'F' ? 1 : 3;
   }
-  for (const t of [15, 30, 45, 60]) ekle(t + ' dakika', 0, 0, 3, 'halka').dk = t;
+  for (const t of [15, 30, 45, 60]) ekle(t + cev(' dakika'), 0, 0, 3, 'halka').dk = t;
   st.orgE = ekle('', 0, 0, 9, 'nokta');
   st.sonE = ekle('', 0, 0, 8, 'nokta varis');
   st.semE = [0, 1, 2, 3].map(i => {

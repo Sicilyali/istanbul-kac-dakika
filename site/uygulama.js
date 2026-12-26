@@ -1,4 +1,5 @@
 // Yükleme ve başlatma
+import { cev } from './dil.js';
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { ac, Ag } from './hesap.js';
@@ -180,7 +181,7 @@ async function basla() {
   {
     const [a, c] = taksim();
     $('#girissoz').textContent =
-      `Taksim’den yarım saatte, sabaha karşı dörtte ${tl(a)} km yola varılır. Akşam altıda ${tl(c)} km kalır.`;
+      cev`Taksim’den yarım saatte, sabaha karşı dörtte ${tl(a)} km yola varılır. Akşam altıda ${tl(c)} km kalır.`;
   }
   st.oynuyor = !az;
   baglantiAc();
@@ -262,6 +263,7 @@ window.__uyg = {
 basla().catch(e => {
   console.error(String((e && e.stack) || e));
   $('#yukle').hidden = true;
-  $('#girissoz').textContent =
-    'Harita açılamadı. Bu sayfa WebGL 2 destekleyen güncel bir tarayıcı istiyor; sayfayı yenilemeyi deneyin.';
+  $('#girissoz').textContent = cev(
+    'Harita açılamadı. Bu sayfa WebGL 2 destekleyen güncel bir tarayıcı istiyor; sayfayı yenilemeyi deneyin.',
+  );
 });

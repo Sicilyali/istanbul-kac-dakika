@@ -1,7 +1,8 @@
 // Değişen durum, yerler ve sabitler
+import { cev, dil } from './dil.js';
 
 export const $ = s => document.querySelector(s),
-  tl = (n, k = 0) => n.toLocaleString('tr-TR', { maximumFractionDigits: k, minimumFractionDigits: k });
+  tl = (n, k = 0) => n.toLocaleString(dil === 'en' ? 'en-GB' : 'tr-TR', { maximumFractionDigits: k, minimumFractionDigits: k });
 export const telefon = matchMedia('(max-width:760px),(pointer:coarse)').matches,
   az = matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const M = [111320 * Math.cos((41.02 * Math.PI) / 180), 111070],
@@ -63,14 +64,14 @@ export const HALK = [
   ['Samandıra', 29.223, 40.988, 'Sancaktepe'],
 ];
 export const GUN = {
-  guncel: ['Güncel', '', [2026, 12, 15]],
-  hici: ['Hafta içi', 'Hafta içi günlerin ortalaması, 2024', [2024, 10, 15]],
-  hsonu: ['Hafta sonu', 'Hafta sonu günlerinin ortalaması, 2024', [2024, 10, 13]],
-  cum: ['Cuma', 'Cuma günlerinin ortalaması, 2024', [2024, 10, 18]],
-  ramazan: ['Ramazan', 'Ramazan’da hafta içi, 2024', [2024, 3, 26]],
-  kar: ['Kar fırtınası', '24 Ocak 2022, Pazartesi', [2022, 1, 24]],
-  yasak: ['Sokağa çıkma yasağı', '12 Nisan 2020, Pazar', [2020, 4, 12]],
-  mart8: ['8 Mart 2024', 'Ramazan’dan önceki son cuma', [2024, 3, 8]],
+  guncel: [cev('Güncel'), '', [2026, 12, 15]],
+  hici: [cev('Hafta içi'), cev('Hafta içi günlerin ortalaması, 2024'), [2024, 10, 15]],
+  hsonu: [cev('Hafta sonu'), cev('Hafta sonu günlerinin ortalaması, 2024'), [2024, 10, 13]],
+  cum: [cev('Cuma'), cev('Cuma günlerinin ortalaması, 2024'), [2024, 10, 18]],
+  ramazan: [cev('Ramazan'), cev('Ramazan’da hafta içi, 2024'), [2024, 3, 26]],
+  kar: [cev('Kar fırtınası'), cev('24 Ocak 2022, Pazartesi'), [2022, 1, 24]],
+  yasak: [cev('Sokağa çıkma yasağı'), cev('12 Nisan 2020, Pazar'), [2020, 4, 12]],
+  mart8: [cev('8 Mart 2024'), cev('Ramazan’dan önceki son cuma'), [2024, 3, 8]],
 };
 export const KAR = [
   0.21, 0.24, 0.21, 0.21, 0.21, 0.14, 0.07, 0.07, 0, 0.07, 0, 0, 0.07, 0.14, 0.07, 0, 0, 0, 0.04, 0.07, 0.07, 0.49, 0.74, 0.74,
@@ -91,10 +92,10 @@ export const st = {
 };
 export const etiketler = [];
 export const GECIS = [
-  ['15 Temmuz Köprüsü', '#ff9152'],
-  ['Fatih Sultan Mehmet Köprüsü', '#5cc8d6'],
-  ['Avrasya Tüneli', '#b99bff'],
-  ['Yavuz Sultan Selim Köprüsü', '#a8cf6a'],
+  [cev('15 Temmuz Köprüsü'), '#ff9152'],
+  [cev('Fatih Sultan Mehmet Köprüsü'), '#5cc8d6'],
+  [cev('Avrasya Tüneli'), '#b99bff'],
+  [cev('Yavuz Sultan Selim Köprüsü'), '#a8cf6a'],
 ];
 export const YAVAS = ['hici', 'cum', 'hsonu', 'ramazan'],
   WYS = []; // yavaş gün hızları (veri: hy)

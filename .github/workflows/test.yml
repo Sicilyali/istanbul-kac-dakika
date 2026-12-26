@@ -1,0 +1,32 @@
+# Her gönderimde hesap ve sayfa testleri
+name: Test
+on:
+  push:
+    paths: ['site/**', 'test/**', 'veri/yenile.py', 'package.json', '.github/workflows/test.yml']
+  workflow_dispatch:
+concurrency: { group: test, cancel-in-progress: true }
+jobs:
+  hesap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node test/yeni.mjs
+      - run: node test/dil.mjs
+      - name: Haftalık yenileme gerçek kaynakla çalışıyor mu
+        run: python3 veri/yenile.py
+  sayfa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        is: ['baglanti.js', 'dil-sayfa.js', 'islev.js 390 844 1 yeni', 'islev.js 1280 800 0 is']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: node test/${{ matrix.is }}

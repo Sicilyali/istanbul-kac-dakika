@@ -1,21 +1,22 @@
 // Günler, güncel indeks, saat dilimi
+import { cev } from './dil.js';
 import { dogrusal } from './hesap.js';
 import { GUN, ortak, st, YAVAS, WYS } from './durum.js';
 
 export let canli = null;
 export const AYLAR = [
-    'Ocak',
-    'Şubat',
-    'Mart',
-    'Nisan',
-    'Mayıs',
-    'Haziran',
-    'Temmuz',
-    'Ağustos',
-    'Eylül',
-    'Ekim',
-    'Kasım',
-    'Aralık',
+    cev('Ocak'),
+    cev('Şubat'),
+    cev('Mart'),
+    cev('Nisan'),
+    cev('Mayıs'),
+    cev('Haziran'),
+    cev('Temmuz'),
+    cev('Ağustos'),
+    cev('Eylül'),
+    cev('Ekim'),
+    cev('Kasım'),
+    cev('Aralık'),
   ],
   gecik = i => ortak.gun.a + ortak.gun.b * i;
 // tur 'ay': son dört haftanın iş günleri; 'anlik': bugünün türü, içinde bulunulan saat canlı indeksle (yoksa son dört haftanın o saatiyle)
@@ -51,11 +52,11 @@ export function guncelKur(tur, an) {
     ara2 = `${g1} ${AYLAR[a1 - 1]} – ${G2} ${AYLAR[A - 1]} ${ortak.gun.bit.slice(0, 4)}`;
   GUN.guncel[1] =
     tur === 'ay'
-      ? `${ara2} iş günleri, tahmin`
+      ? cev`${ara2} iş günleri, tahmin`
       : c
-        ? `Canlı şehir indeksi ${canli.TI}; tahmin`
-        : `Son dört haftanın ${['iş günleri', 'cumaları', 'hafta sonları'][t]}, tahmin`;
-  GUN.guncel[0] = tur === 'ay' ? 'Son dört hafta' : 'Şu an';
+        ? cev`Canlı şehir indeksi ${canli.TI}; tahmin`
+        : cev`Son dört haftanın ${[cev('iş günleri'), cev('cumaları'), cev('hafta sonları')][t]}, tahmin`;
+  GUN.guncel[0] = tur === 'ay' ? cev('Son dört hafta') : cev('Şu an');
   ortak.G?.tazele(ortak.b.gun.indexOf('guncel'));
   ortak.tp?.unut();
 }

@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>İstanbul kaç dakika?</title>
-<meta name="claude:search" content="İstanbul'un ölçülmüş saatlik trafik hızıyla çalışan 3B harita. Bir yerden 30 dakikada nerelere varıldığı saat saat görünür; harita kilometreye değil dakikaya göre bükülür. Araba ile otobüs, metro, metrobüs ve vapur süresi karşılaştırılır. Köprü kapanınca ne olduğu, en yakın kamu hastanesine süre, 2020-2024 trafik değişimi, oturulacak semt ve ortada buluşma yeri bulunur. 2015-2026 trafik indeksi, 2026 tahmini ve kaza noktaları da var. Erişim haritası, kartogram.">
 <meta name="description" content="İstanbul’u kilometreyle değil dakikayla çizen 3B harita: ölçülmüş saatlik trafik, otobüs ve metro, köprü senaryoları.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
@@ -86,7 +85,7 @@
 </nav>
 <div id="lejant"></div>
 
-<div id="alet"><button type="button" id="hikaye">Hikâyeler</button><button type="button" id="yakin" aria-label="Yaklaş">+</button><button type="button" id="uzak" aria-label="Uzaklaş">−</button><button type="button" id="basla" aria-label="Başlangıç görünümü">⌂</button><button type="button" id="hakkinda" aria-label="Veri hakkında">i</button></div>
+<div id="alet"><button type="button" id="dil" lang="en">EN</button><button type="button" id="hikaye">Hikâyeler</button><button type="button" id="yakin" aria-label="Yaklaş">+</button><button type="button" id="uzak" aria-label="Uzaklaş">−</button><button type="button" id="basla" aria-label="Başlangıç görünümü">⌂</button><button type="button" id="hakkinda" aria-label="Veri hakkında">i</button></div>
 
 <footer id="zaman">
   <button id="oynat" type="button" aria-label="Oynat"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></button>
@@ -147,6 +146,7 @@
   <p>Fikir: Narinthon Yangngam’ın <a href="https://github.com/fournarin/bkk-cctv-dsde">Bangkok, 99 cameras</a> projesi. Bu sayfanın kodu ve hesabı baştan yazıldı.</p>
   <button type="button" id="bilgikapat">Kapat</button>
 </dialog>
+<script type="module" src="dil.js"></script>
 <script type="module" src="uygulama.js"></script>
 </body>
 </html>

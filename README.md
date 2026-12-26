@@ -27,6 +27,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 - **Köprü kapansa:** Dört geçişten en çok üçünü kapatın. Kayan araçların ötekileri tıkaması hesapta yok, gerçek kayıp daha büyüktür (`veri/kapali.mjs`).
 - **Hastane:** Her semtten en yakın kamu hastanesine saat saat süre (`veri/hastane.py`).
 - **2020–24:** Yoğun saat nerede ağırlaştı? Çeperde belirgin, merkezde değil (`veri/yil.py`).
+- **İngilizce:** Tarayıcısı Türkçe olmayana sayfa İngilizce açılır; sağdaki TR/EN düğmesiyle değişir.
 - **Paylaş:** Yolunuz resim ya da bağlantı olarak. Bağlantı aynı yolu, günü, saati ve kapalı köprüyü açar.
 
 </details>
@@ -39,7 +40,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 
 ## Güncel kalması
 
-`.github/workflows/indeks.yml` her pazartesi şehir indeksini tazeler (`veri/yenile.py`, ek paket istemez). Kaynak eski, eksik ya da olağan dışıysa hiçbir şeyi değiştirmeden durur. Dinî bayramlar elle girilir; 2028’den önce `TATIL` listesine o yılın bayramlarını ekleyip `SON_YIL` değerini artırın. `sayfa.yml`, GitHub Pages açıldığında siteyi oraya koyar; açılmadıkça çalışmaz.
+`.github/workflows/indeks.yml` her pazartesi şehir indeksini tazeler (`veri/yenile.py`, ek paket istemez). Kaynak eski, eksik ya da olağan dışıysa hiçbir şeyi değiştirmeden durur. Dinî bayramlar 2031 sonuna kadar işlidir; sonrası için `TATIL` listesine yeni bayramları ekleyip `SON_YIL` değerini artırın. `test.yml` her gönderimde testleri çalıştırır. `sayfa.yml`, GitHub Pages açıldığında siteyi oraya koyar; açılmadıkça çalışmaz.
 
 ## Çalıştırma
 
@@ -53,7 +54,7 @@ Sonra tarayıcıda `http://localhost:8080`. Testler: `npm test`; sayfa testleri 
 
 | Klasör | İçinde |
 |:--|:--|
-| `site/` | Sayfa. `hesap.js` süreler ve rotalar, `sahne.js` 3B sahne, `uygulama.js` arayüz |
+| `site/` | Sayfa. `hesap.js` süreler ve rotalar, `toplu.js` toplu taşıma, `sahne.js` 3B sahne; arayüz `uygulama.js`'ten başlayıp konu konu dosyalara ayrılır (`panel`, `semtler`, `ev`, `hikaye` …). `dil.js` ve `en.js` İngilizce |
 | `veri/` | Ham veriden sayfanın verisini üreten Python betikleri |
 | `test/` | Doğruluk ve işlev testleri |
 
@@ -64,7 +65,7 @@ Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-sp
 - Dakikalar tahmindir ve iyimserdir: kavşak beklemesi, park arama, dönüş yasağı, ara sokak ve geçiş ücreti yok.
 - Hız, yaklaşık 900 × 600 metrelik kare başına tek sayıdır; yönler ayrılmaz.
 - Ölçümü hangi araçların ürettiği açıklanmıyor. İBB kare kare hızı Ocak 2025'ten sonra yayımlamadı; sıradan gün 2024 ortalamasıdır, “Son dört hafta” şehir geneli indeksle ölçeklenmiş tahmindir.
-- Otobüsün saatlik gecikmesi, İETT'nin tek süresinin gün ortalaması sayılıp o yolun saatlik hızına oranlanmasıdır; gerçek varış saatleriyle sınanmadı. Minibüs, dolmuş ve hafta sonu tarifesi yok.
+- Otobüsün saatlik gecikmesi, İETT'nin tek süresinin gün ortalaması sayılıp o yolun saatlik hızına oranlanmasıdır; gerçek varış saatleriyle henüz sınanmadı. Sınamak için Türkiye'den bağlanan bir bilgisayarda `python3 veri/sefer.py veri/sefer.json 20261201 20261202 20261203`, ardından `node test/otobus-olcum.mjs`. Minibüs, dolmuş ve hafta sonu tarifesi yok.
 - Bina yüksekliklerinin çoğu tahmindir.
 
 ## Kaynaklar
@@ -76,4 +77,7 @@ Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-sp
 - Yollar, binalar, kıyı: © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright) ([ODbL](https://opendatacommons.org/licenses/odbl/); yol ağı ve bina verisi, yani `veri-paket.json`, bu lisansla paylaşılır) ve [Overture Maps](https://overturemaps.org).
 - Yükseklik: Terrain Tiles. Kar yağışı: ERA5, Copernicus İklim Değişikliği Servisi.
 - Fikir: Narinthon Yangngam, [Bangkok, 99 cameras](https://github.com/fournarin/bkk-cctv-dsde). Kod ve hesap baştan yazıldı.
-- Sayfa, Claude Code ile birlikte geliştirildi.
+
+## Lisans
+
+Kod [MIT](LICENSE) lisanslıdır. Veri dosyaları kendi kaynaklarının lisansını taşır; yukarıdaki listeye bakın.

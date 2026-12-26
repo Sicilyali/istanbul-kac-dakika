@@ -1,4 +1,5 @@
 // Üst yazılar, yol kartı, zaman çizgisi, gün ve görünüm seçimi
+import { cev, dil } from './dil.js';
 import { $, tl, az, GUN, ortak, st, GECIS } from './durum.js';
 import { guncelKur, yavasNo, tekGun, dilim, ara, aralik, arter, MESAI } from './zaman.js';
 import { yenidenHesapla, kapaliAd, kapaliKoy, topluSimdi, topluYaz, hatAd } from './sureler.js';
@@ -11,6 +12,7 @@ import { adresYaz } from './paylas.js';
 import { tur } from './hikaye.js';
 
 export const den = a => {
+  if (dil === 'en') return '';
   const s = a.toLocaleLowerCase('tr'),
     u = [...s].filter(h => 'aıoueiöü'.includes(h)).at(-1) || 'e',
     iy =
@@ -54,51 +56,57 @@ export function yazilar() {
   };
   $('#kazaac').hidden = $('#indeksac').hidden = st.kip !== 'trafik' || !$('#kart').hidden || tur >= 0;
   $('#kapaliyaz').hidden = !st.kapali || st.kip === 'semt';
-  if (st.kapali) $('#kapaliyaz').textContent = `${kapaliAd()} kapalı. Aç`;
+  if (st.kapali) $('#kapaliyaz').textContent = cev`${kapaliAd()} kapalı. Aç`;
   if (st.kip === 'semt' && st.olcu !== 'trafik') OLCU[st.olcu].yaz(c, a, B);
   else if (st.kip === 'semt') {
     const s = st.semt || semtSira()[0],
       v = s.k[dilim()];
     if (v < 0.05) {
-      c.append('Bütün semtler gece hızında.');
-      a.textContent = 'Saati ilerletin, sütunlar yükselsin.';
+      c.append(cev('Bütün semtler gece hızında.'));
+      a.textContent = cev('Saati ilerletin, sütunlar yükselsin.');
     } else {
-      c.append(st.semt ? `${s.ad}${den(s.ad)} yol gecenin ` : `En çok uzayan ${s.ad}: gecenin `, B(kat(v) + 'ı'), '.');
-      a.textContent = `Öteki semtlere yol, gece 04’tekinin ${kat(v)}ı. Saat ${aralik(dilim())} arası.`;
+      c.append(
+        st.semt ? cev`${s.ad}${den(s.ad)} yol gecenin ` : cev`En çok uzayan ${s.ad}: gecenin `,
+        B(kat(v) + cev('ı')),
+        cev('.¦gece'),
+      );
+      a.textContent = cev`Öteki semtlere yol, gece 04’tekinin ${kat(v)}ı. Saat ${aralik(dilim())} arası.`;
     }
   } else if (st.org && ortak.alan.filter(x => x).length === 24 && st.kip !== 'trafik') {
     if (st.bulus) {
       const q = ortak.bulusS[dilim()][0];
-      c.append('Ortada: ', B(q.y.ad));
-      a.textContent = `Saat ${aralik(dilim())} arasında iki taraf da en geç ${Math.round(Math.max(q.a, q.b))} dakikada varır.`;
+      c.append(cev('Ortada: '), B(q.y.ad));
+      a.textContent = cev`Saat ${aralik(dilim())} arasında iki taraf da en geç ${Math.round(Math.max(q.a, q.b))} dakikada varır.`;
     } else if (st.son) {
-      c.append(`${st.org.ad} – ${st.son.ad} `, B(`${Math.round(ara(ortak.sure))} dakika`));
+      c.append(`${st.org.ad} – ${st.son.ad} `, B(cev`${Math.round(ara(ortak.sure))} dakika`));
       const r = topluSimdi();
-      a.textContent = `Saat ${aralik(dilim())} arası. ${r && r.adim.length ? `${hatAd(r)} ${Math.round(r.dk)} dakika.` : `Günün en kısası ${Math.round(Math.min(...ortak.sure))} dakika.`}`;
+      a.textContent = cev`Saat ${aralik(dilim())} arası. ${r && r.adim.length ? cev`${hatAd(r)} ${Math.round(r.dk)} dakika.` : cev`Günün en kısası ${Math.round(Math.min(...ortak.sure))} dakika.`}`;
     } else {
       c.append(
-        `${st.org.ad}${den(st.org.ad)} `,
-        B('30 dakikada'),
-        ' ',
+        cev`${st.org.ad}${den(st.org.ad)} `,
+        B(cev('30 dakikada')),
+        cev(' ¦var'),
         B(`${tl(Math.round(ara(ortak.alan) / 10) * 10)} km`),
-        ' yola ulaşılıyor.',
+        cev(' yola ulaşılıyor.'),
       );
       a.textContent =
         st.kip === 'buk'
-          ? 'Bu haritada uzaklık kilometre değil, dakikadır. Her halka 15 dakika.'
-          : `Saat ${aralik(dilim())} arası. Günün en genişi ${tl(Math.round(Math.max(...ortak.alan) / 10) * 10)} km.`;
+          ? cev('Bu haritada uzaklık kilometre değil, dakikadır. Her halka 15 dakika.')
+          : cev`Saat ${aralik(dilim())} arası. Günün en genişi ${tl(Math.round(Math.max(...ortak.alan) / 10) * 10)} km.`;
     }
   } else if (st.kaza && tur < 0) {
-    c.append('Kaza noktalarındaki duyuruların ', B(`%${Math.round(ortak.kz.d100 * 100)}`), '’i D100’de.');
-    a.textContent = `${y >= 2 ? `Şehir geneli gece hızından %${y} yavaş. ` : ''}Kazalar: Ocak 2024 – Ekim 2026, en az 8 duyuru yapılan 150 metrelik noktalar. Sayılar 1 km çevrededir; risk değil, duyuru sayısıdır.`;
+    c.append(cev('Kaza noktalarındaki duyuruların '), B(cev`%${Math.round(ortak.kz.d100 * 100)}`), cev('’i D100’de.'));
+    a.textContent = cev`${y >= 2 ? cev`Şehir geneli gece hızından %${y} yavaş. ` : ''}Kazalar: Ocak 2024 – Ekim 2026, en az 8 duyuru yapılan 150 metrelik noktalar. Sayılar 1 km çevrededir; risk değil, duyuru sayısıdır.`;
   } else {
-    c.append(...(y >= 2 ? ['Şehir geneli gece hızından ', B(`%${y}`), ' yavaş.'] : ['Yollar gece kadar açık.']));
+    c.append(
+      ...(y >= 2 ? [cev('Şehir geneli gece hızından '), B(cev`%${y}`), cev(' yavaş.')] : [cev('Yollar gece kadar açık.')]),
+    );
     a.textContent =
-      arter[dilim()] >= 2 ? `Otoyol ve ekspres yollarda %${arter[dilim()]}. ${GUN[st.gun][1]}.` : GUN[st.gun][1] + '.';
+      arter[dilim()] >= 2 ? cev`Otoyol ve ekspres yollarda %${arter[dilim()]}. ${GUN[st.gun][1]}.` : GUN[st.gun][1] + '.';
   }
   $('#gunadi').textContent = GUN[st.gun][st.kip === 'trafik' ? 0 : 1];
   if (st.kip === 'semt' && st.olcu === 'yil') {
-    $('#gunadi').textContent = 'Ocak–Şubat, hafta içi yoğun saatler';
+    $('#gunadi').textContent = cev('Ocak–Şubat, hafta içi yoğun saatler');
     $('#saat').textContent = '2020–24';
   }
   const im = $('#egri .im');
@@ -151,14 +159,14 @@ export function kartCiz() {
   $('#islem').hidden = !st.son;
   mesaiYaz();
   $('#ucur').hidden = az || st.bulus;
-  $('#bulus').textContent = st.bulus ? 'Yola dön' : 'Ortada buluş';
+  $('#bulus').textContent = st.bulus ? cev('Yola dön') : cev('Ortada buluş');
   if (a.filter(x => x !== undefined).length < 24) return;
   const w = $('#grafik').clientWidth || 290,
     h = $('#grafik').clientHeight || 96;
   let mx = Math.max(...a);
   const eb = st.son ? a.indexOf(Math.min(...a)) : a.indexOf(mx),
     ek = st.son ? a.indexOf(mx) : a.indexOf(Math.min(...a));
-  $('#kartbas').textContent = st.son ? `${st.org.ad} – ${st.son.ad}` : `${st.org.ad}: yarım saatte neresi?`;
+  $('#kartbas').textContent = st.son ? `${st.org.ad} – ${st.son.ad}` : cev`${st.org.ad}: yarım saatte neresi?`;
   const B = t => {
       const e = document.createElement('b');
       e.textContent = t;
@@ -166,36 +174,36 @@ export function kartCiz() {
     },
     s2 = aralik;
   if (st.bulus && st.son) {
-    $('#kartbas').textContent = 'Ortada nerede buluşmalı?';
+    $('#kartbas').textContent = cev('Ortada nerede buluşmalı?');
     $('#kartsoz').replaceChildren(
-      `Biri ${st.org.ad}${den(st.org.ad)}, öteki ${st.son.ad}${den(st.son.ad)} çıkarsa, geç kalanın en erken vardığı semtler:`,
+      cev`Biri ${st.org.ad}${den(st.org.ad)}, öteki ${st.son.ad}${den(st.son.ad)} çıkarsa, geç kalanın en erken vardığı semtler:`,
     );
-    $('#kartnot').textContent = 'Saat saat, geç varanın süresi';
-    $('#kartipuc').textContent = 'Renkler ikisinin de vardığı dakikayı gösterir.';
+    $('#kartnot').textContent = cev('Saat saat, geç varanın süresi');
+    $('#kartipuc').textContent = cev('Renkler ikisinin de vardığı dakikayı gösterir.');
   } else if (st.son) {
     const g = [...Array(13).keys()].map(i => i + 7),
       en = g.reduce((x, i) => (a[i] < a[x] ? i : x), 7);
     $('#kartsoz').replaceChildren(
-      `En uzun `,
-      B(`${Math.round(mx)} dk`),
-      ` (${s2(ek)}). Gündüz en az `,
-      B(`${Math.round(a[en])} dk`),
+      cev`En uzun `,
+      B(cev`${Math.round(mx)} dk`),
+      cev` (${s2(ek)}). Gündüz en az `,
+      B(cev`${Math.round(a[en])} dk`),
       ` (${s2(en)}).`,
     );
     const L = ortak.yollar[ek] ? ortak.yollar[ek].reduce((t, e) => t + ortak.d.yl[e], 0) / 1000 : 0;
     $('#kartnot').textContent =
-      `Yaklaşık ${tl(L)} km. Dakikalar tahmindir.${ortak.gecisS.length ? ' Geçiş ücretleri hesapta yok.' : ''}`;
-    $('#kartipuc').textContent = 'Başka bir varış için haritaya dokunun.';
+      cev`Yaklaşık ${tl(L)} km. Dakikalar tahmindir.${ortak.gecisS.length ? cev(' Geçiş ücretleri hesapta yok.') : ''}`;
+    $('#kartipuc').textContent = cev('Başka bir varış için haritaya dokunun.');
   } else {
     $('#kartsoz').replaceChildren(
-      'En çok ',
+      cev('En çok '),
       B(`${tl(Math.round(mx / 10) * 10)} km`),
-      ` (${s2(eb)}), en az `,
+      cev` (${s2(eb)}), en az `,
       B(`${tl(Math.round(a[ek] / 10) * 10)} km`),
-      ` (${s2(ek)}).${a[ek] / mx > 0.85 ? ' Gün boyu neredeyse aynı.' : ''}`,
+      ` (${s2(ek)}).${a[ek] / mx > 0.85 ? cev(' Gün boyu neredeyse aynı.') : ''}`,
     );
-    $('#kartnot').textContent = 'Saat saat, 30 dakikada varılan ana yol uzunluğu';
-    $('#kartipuc').textContent = 'Nereye gideceksiniz? Haritaya dokunun.';
+    $('#kartnot').textContent = cev('Saat saat, 30 dakikada varılan ana yol uzunluğu');
+    $('#kartipuc').textContent = cev('Nereye gideceksiniz? Haritaya dokunun.');
   }
   yetisYaz();
   const yg = ortak.yavasS.length === 24 && st.son && !st.bulus;
@@ -223,7 +231,10 @@ export function kartCiz() {
     [0, 6, 12, 18]
       .map(i => `<text x="${(i + 0.5) * bw}" y="${h - 2}" text-anchor="middle">${String(i).padStart(2, '0')}</text>`)
       .join('');
-  $('#grafik').setAttribute('aria-label', st.son ? 'Saate göre yolculuk süresi' : 'Saate göre yarım saatte varılan yol');
+  $('#grafik').setAttribute(
+    'aria-label',
+    st.son ? cev('Saate göre yolculuk süresi') : cev('Saate göre yarım saatte varılan yol'),
+  );
   sonIm = -1;
   kartIm();
 }
@@ -249,12 +260,16 @@ export function mesaiYaz() {
     x.children[1].style.height = `${Math.max(2, (T[k] / mx) * 34)}px`;
   });
   $('#mesaisoz').replaceChildren(
-    `Her iş günü ${ortak.mesai}:00’de gidip ${ortak.mesai + 10}:00’de dönerken trafik yılda `.replace(/\b(\d):/g, '0$1:'),
-    B(`yaklaşık ${T[i]} saat`),
-    ' ekliyor',
+    cev`Her iş günü ${ortak.mesai}:00’de gidip ${ortak.mesai + 10}:00’de dönerken trafik yılda `.replace(/\b(\d):/g, '0$1:'),
+    B(cev`yaklaşık ${T[i]} saat`),
+    cev(' ekliyor'),
     ...(i === 2
       ? ['.']
-      : ['; 08–18’e göre ', B(Math.abs(f) < 3 ? 'belirgin fark yok' : `${Math.abs(f)} saat ${f > 0 ? 'az' : 'çok'}`), '.']),
+      : [
+          cev('; 08–18’e göre '),
+          B(Math.abs(f) < 3 ? cev('belirgin fark yok') : cev`${Math.abs(f)} saat ${f > 0 ? cev('az¦saat') : cev('çok')}`),
+          '.',
+        ]),
   );
 }
 // “şu saatte orada ol”: ortalama güne ve yavaş güne göre en geç çıkış
@@ -283,9 +298,9 @@ export function yetisYaz() {
     k = Math.min(o, ortak.ag.enGecCikis(st.son.n, ortak.yollar, ortak.varis, ortak.d.hy, yi * n).cikis),
     pay = Math.round((o - k) * 60);
   $('#cikis').replaceChildren(
-    'En geç çıkış ',
+    cev('En geç çıkış '),
     B(yaz((k + 24) % 24)),
-    `: yol ${Math.floor((ortak.varis - k) * 60 + 0.999)} dakika${pay ? `, ${pay} dakikası yavaş güne pay` : ''}. On günün dokuzunda yetişirsiniz.`,
+    cev`: yol ${Math.floor((ortak.varis - k) * 60 + 0.999)} dakika${pay ? cev`, ${pay} dakikası yavaş güne pay` : ''}. On günün dokuzunda yetişirsiniz.`,
   );
 }
 let sonIm = -1;
@@ -308,8 +323,8 @@ function dilimYaz() {
     e.hidden = !v;
     if (v) {
       const x = document.createElement('b');
-      x.textContent = f > 0 ? `${f} dakika uzatıyor` : 'uzatmıyor';
-      e.replaceChildren('Kapanma bu yolu ', x, '.');
+      x.textContent = f > 0 ? cev`${f} dakika uzatıyor` : cev('uzatmıyor');
+      e.replaceChildren(cev('Kapanma bu yolu '), x, '.');
     }
   }
   const g = $('#gecis'),
@@ -326,8 +341,8 @@ function dilimYaz() {
       const x = document.createElement('button'),
         z = (st.kapali >> kp) & 1;
       x.type = 'button';
-      x.textContent = z ? 'Aç' : 'Kapat';
-      x.setAttribute('aria-label', `${ad}: ${z ? 'aç' : 'kapat'}`);
+      x.textContent = z ? cev('Aç') : cev('Kapat');
+      x.setAttribute('aria-label', `${ad}: ${z ? cev('aç') : 'kapat'}`);
       x.disabled = !z && (st.kapali | (1 << kp)) === 15;
       x.onclick = () => {
         kapaliKoy(st.kapali ^ (1 << kp));
@@ -340,13 +355,13 @@ function dilimYaz() {
   };
   if (st.bulus && ortak.bulusS[i])
     ortak.bulusS[i].forEach((q, k) =>
-      sat(k ? '#6d7376' : '#fff', q.y.ad + (q.y.il ? `, ${q.y.il}` : ''), `${Math.round(q.a)} + ${Math.round(q.b)} dk`, !k),
+      sat(k ? '#6d7376' : '#fff', q.y.ad + (q.y.il ? `, ${q.y.il}` : ''), cev`${Math.round(q.a)} + ${Math.round(q.b)} dk`, !k),
     );
   else if (ortak.gecisS[i])
     ortak.gecisS[i]
       .map((t, k) => [t, k])
       .sort((p, q) => p[0] - q[0])
-      .forEach(([t, k], s) => sat(GECIS[k][1], GECIS[k][0], t > 1e8 ? 'kapalı' : `${Math.round(t)} dk`, !s, k));
+      .forEach(([t, k], s) => sat(GECIS[k][1], GECIS[k][0], t > 1e8 ? cev('kapalı') : cev`${Math.round(t)} dk`, !s, k));
 }
 export function lejant() {
   $('#lejant').innerHTML =
@@ -357,21 +372,21 @@ export function lejant() {
           .join('')
       : st.kip === 'semt' && !st.ev
         ? [
-            ['#33687a', '+%0'],
-            ['#f5d699', '+%40'],
-            ['#ff7326', '+%70'],
-            ['#e61029', '+%100'],
+            ['#33687a', cev('+%0')],
+            ['#f5d699', cev('+%40')],
+            ['#ff7326', cev('+%70')],
+            ['#e61029', cev('+%100')],
           ]
             .map(([r, y]) => `<div><i style="background:${r}"></i>${y}</div>`)
             .join('')
         : st.kip === 'trafik' && st.kaza
-          ? '<div class="mor"><i></i>Kaza duyurusu: büyük halka, çok duyuru</div>'
+          ? cev('<div class="mor"><i></i>Kaza duyurusu: büyük halka, çok duyuru</div>')
           : st.kip === 'trafik'
             ? [
-                ['#7fb0bd', 'açık'],
+                ['#7fb0bd', cev('açık')],
                 ['#f2dcae', ''],
                 ['#ff7829', ''],
-                ['#ed1b24', 'yavaş'],
+                ['#ed1b24', cev('yavaş¦lejant')],
               ]
                 .map(([r, y]) => `<div><i style="background:${r}"></i>${y || '&nbsp;'}</div>`)
                 .join('')
@@ -379,7 +394,7 @@ export function lejant() {
                 ['#ffb040', '15'],
                 ['#fb5638', '30'],
                 ['#b0388a', '45'],
-                ['#5b4aa3', '60 dk'],
+                ['#5b4aa3', cev('60 dk')],
               ]
                 .map(([r, y]) => `<div><i style="background:${r}"></i>${y}</div>`)
                 .join('');
@@ -393,7 +408,7 @@ export function saatKoy(s) {
 export function oynat(v) {
   st.oynuyor = v;
   st.hedefSaat = null;
-  $('#oynat').setAttribute('aria-label', v ? 'Durdur' : 'Oynat');
+  $('#oynat').setAttribute('aria-label', v ? cev('Durdur') : cev('Oynat'));
   $('#oynat path').setAttribute('d', v ? 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z' : 'M8 5l12 7-12 7z');
 }
 export function gunSec(g, ilk, anlik) {
@@ -426,7 +441,8 @@ export function kipSec(k, ucma) {
   st.kip = k;
   ortak.semtHedef = k === 'semt' ? 1 : 0;
   document.body.classList.toggle('semtte', k === 'semt');
-  $('#arama').placeholder = k === 'semt' ? 'Semtinizi arayın' : st.org ? 'Nereye gideceksiniz?' : 'Nereden çıkıyorsunuz?';
+  $('#arama').placeholder =
+    k === 'semt' ? cev('Semtinizi arayın') : st.org ? cev('Nereye gideceksiniz?') : cev('Nereden çıkıyorsunuz?');
   ortak.erHedef = k === 'erisim' || k === 'buk' ? 1 : 0;
   ortak.morfHedef = k === 'buk' ? 1 : 0;
   for (const x of document.querySelectorAll('#kip button')) x.setAttribute('aria-pressed', x.dataset.kip === k);

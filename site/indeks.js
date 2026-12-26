@@ -1,4 +1,5 @@
 // 2015’ten bugüne trafik indeksi penceresi
+import { cev } from './dil.js';
 import { $, ortak } from './durum.js';
 import { AYLAR } from './zaman.js';
 
@@ -8,7 +9,7 @@ export const yilSon = y => {
   return L.length ? L.reduce((t, p) => t + p[2], 0) / L.length : null;
 }; // Kasım–Aralık
 export const sonYil = () => ortak.gun.seri.filter(p => p[1] > 10).at(-1)[0],
-  yilDa = y => `${y}’${['da', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'][y % 10]}`; // Kasım–Aralık’ı olan son yıl
+  yilDa = y => cev`${y}’${['da', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'][y % 10]}`; // Kasım–Aralık’ı olan son yıl
 function indeksCiz(sec) {
   const s = $('#indekscizim svg'),
     S = ortak.gun.seri,
@@ -41,7 +42,7 @@ function indeksCiz(sec) {
   }
   ns('path', { d: q, class: 'yolu' });
   const nis = S.reduce((m, p) => (p[0] === 2020 && p[2] < m[2] ? p : m), [0, 0, 99]);
-  ns('text', { x: X(nis), y: Y(nis[2]) + 19, 'text-anchor': 'middle', class: 'ad' }, 'Salgın');
+  ns('text', { x: X(nis), y: Y(nis[2]) + 19, 'text-anchor': 'middle', class: 'ad' }, cev('Salgın'));
   const u = $('#indeksucu'),
     p = sec || S.at(-1);
   ns('circle', { cx: X(p), cy: Y(p[2]), r: 5, class: 'nokta' });
@@ -67,9 +68,9 @@ function indeksCiz(sec) {
 export function indeksAc() {
   const f = y => Math.round(yilSon(y)),
     Y = sonYil();
-  $('#indeksbas').textContent = f(Y) > f(2015) + 2 ? 'Trafik 2015’ten daha ağır' : 'Trafik 2015’ten bugüne';
+  $('#indeksbas').textContent = f(Y) > f(2015) + 2 ? cev('Trafik 2015’ten daha ağır') : cev('Trafik 2015’ten bugüne');
   $('#indekssoz').textContent =
-    `Şehir indeksi Kasım–Aralık 2015’te ${f(2015)}, 2017’de ${f(2017)}, ${yilDa(Y)} ${f(Y)}.${yilSon(Y - 1) ? ` Bir yıl önce, ${yilDa(Y - 1)} ${f(Y - 1)} idi.` : ''}`;
+    cev`Şehir indeksi Kasım–Aralık 2015’te ${f(2015)}, 2017’de ${f(2017)}, ${yilDa(Y)} ${f(Y)}.${yilSon(Y - 1) ? cev` Bir yıl önce, ${yilDa(Y - 1)} ${f(Y - 1)} idi.` : ''}`;
   $('#indeks').showModal();
   indeksCiz();
 }

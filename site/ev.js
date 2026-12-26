@@ -1,4 +1,5 @@
 // “Nerede otursam?”
+import { cev } from './dil.js';
 import { $, az, ortak, st, WYS } from './durum.js';
 import { uc } from './cizim.js';
 import { kartCiz, lejant, saatKoy, oynat, kipSec } from './panel.js';
@@ -34,14 +35,14 @@ export function evBirak() {
   document.body.classList.remove('evde');
   ortak.G.semtS.array.fill(0);
   ortak.G.semtS.needsUpdate = true;
-  $('#arama').placeholder = 'Semtinizi arayın';
+  $('#arama').placeholder = cev('Semtinizi arayın');
   st.semtDilim = -1;
   olcuRenk();
 }
 export function evIs(y) {
   const e = st.ev,
     q = noktaYap(y);
-  if (y.o === 1 || y.L) q.ad += ' merkezi';
+  if (y.o === 1 || y.L) q.ad += cev(' merkezi');
   if (e.is.some(i => i.n === q.n)) return;
   if (e.is.length === 2) e.is.pop();
   e.is.push(q);
@@ -93,9 +94,11 @@ export function evHesap() {
   }
   for (const x of $('#evarac').children) x.setAttribute('aria-pressed', x.dataset.a === e.arac);
   $('#evnot').textContent = tu
-    ? 'Yürüme, bekleme ve aktarma dahil. Sabah yolu, işten eve doğru hesaplanır. Minibüs ve dolmuş yok.'
-    : 'Arabayla, hafta içi ortalaması: 08’de gidiş, 18’de dönüş. Park ve kavşak yok.'; // boş haritayla açılmasın
-  $('#arama').placeholder = ['İş yerinizi arayın', 'İkinci iş yeri ekleyin', 'İkinci iş yerini değiştirin'][I.length];
+    ? cev('Yürüme, bekleme ve aktarma dahil. Sabah yolu, işten eve doğru hesaplanır. Minibüs ve dolmuş yok.')
+    : cev('Arabayla, hafta içi ortalaması: 08’de gidiş, 18’de dönüş. Park ve kavşak yok.'); // boş haritayla açılmasın
+  $('#arama').placeholder = [cev('İş yerinizi arayın'), cev('İkinci iş yeri ekleyin'), cev('İkinci iş yerini değiştirin')][
+    I.length
+  ];
   $('#evis').replaceChildren(
     ...I.map((q, i) => {
       const l = document.createElement('li'),
@@ -103,7 +106,7 @@ export function evHesap() {
       l.append(document.createElement('i'), q.ad);
       x.type = 'button';
       x.textContent = '×';
-      x.setAttribute('aria-label', q.ad + ' iş yerini kaldır');
+      x.setAttribute('aria-label', q.ad + cev(' iş yerini kaldır'));
       x.onclick = () => {
         I.splice(i, 1);
         e.sec = null;
@@ -135,8 +138,8 @@ export function evYaz() {
     ortak.G.semtS.array[i] = s === e.sec ? 1 : 0;
   });
   ortak.G.semtR.needsUpdate = ortak.G.semtS.needsUpdate = true;
-  $('#evsure').textContent = `${e.sinir} dakika`;
-  $('#evsinir').setAttribute('aria-valuetext', `${e.sinir} dakika`);
+  $('#evsure').textContent = cev`${e.sinir} dakika`;
+  $('#evsinir').setAttribute('aria-valuetext', cev`${e.sinir} dakika`);
   $('#evarac').hidden = $('#evsinir').hidden = $('#evetiket').hidden = $('#evnot').hidden = bos;
   const L = [],
     ilce = new Set();
@@ -150,23 +153,32 @@ export function evYaz() {
     fazla = s ? Math.round(s.em) - e.sinir : 0,
     yv = r.filter(q => q.ey <= e.sinir).length;
   if (bos)
-    $('#evsoz').textContent =
-      'İş yerinizi arayın ya da haritada dokunun. Sabah gidişi ve akşam dönüşü istediğiniz süreye sığan semtler yükselir.';
+    $('#evsoz').textContent = cev(
+      'İş yerinizi arayın ya da haritada dokunun. Sabah gidişi ve akşam dönüşü istediğiniz süreye sığan semtler yükselir.',
+    );
   else if (s)
     $('#evsoz').replaceChildren(
       B(semtAd(s)),
       s.em > 1e8
-        ? ': toplu taşımayla uygun yol yok.'
+        ? cev(': toplu taşımayla uygun yol yok.')
         : ': ' +
             s.ev
-              .map((v, i) => `${cift ? I[i].ad + ' ' : ''}${tu ? '' : `sabah ${Math.round(v[0])}, akşam `}${Math.round(v[1])} dk`)
+              .map(
+                (v, i) =>
+                  cev`${cift ? I[i].ad + ' ' : ''}${tu ? '' : cev`sabah ${Math.round(v[0])}, akşam `}${Math.round(v[1])} dk`,
+              )
               .join('; ') +
-            `.${tu ? '' : ` Kötü günde ${Math.round(s.ey)} dk.`}${fazla > 0 ? ` Sınırınızı ${fazla} dk aşıyor.` : ''}`,
+            `.${tu ? '' : cev` Kötü günde ${Math.round(s.ey)} dk.`}${fazla > 0 ? cev` Sınırınızı ${fazla} dk aşıyor.` : ''}`,
     );
-  else if (!r.length) $('#evsoz').textContent = 'Bu süreye sığan semt yok. Süreyi uzatın.';
-  else if (tu) $('#evsoz').replaceChildren(B(`${r.length} semt`), ' sığıyor. İlçe ilçe en yakınları:');
+  else if (!r.length) $('#evsoz').textContent = cev('Bu süreye sığan semt yok. Süreyi uzatın.');
+  else if (tu) $('#evsoz').replaceChildren(B(cev`${r.length} semt`), cev(' sığıyor. İlçe ilçe en yakınları:'));
   else
-    $('#evsoz').replaceChildren(B(`${r.length} semt`), ' sığıyor; kötü günde de sığan ', B(`${yv}`), '. İlçe ilçe en yakınları:');
+    $('#evsoz').replaceChildren(
+      B(cev`${r.length} semt`),
+      cev(' sığıyor; kötü günde de sığan '),
+      B(`${yv}`),
+      cev('. İlçe ilçe en yakınları:'),
+    );
   $('#evyol').hidden = !s;
   $('#evliste').hidden = !!s || !L.length;
   $('#evliste').replaceChildren(
@@ -176,7 +188,7 @@ export function evYaz() {
         n = document.createElement('span');
       x.type = 'button';
       n.textContent = semtAd(q);
-      x.append(n, B(q.ev.map(dk).join(' ve ') + ' dk'));
+      x.append(n, B(q.ev.map(dk).join(cev(' ve ')) + cev(' dk')));
       x.onclick = () => {
         evSec(q);
         $('#evyol').focus({ preventScroll: true });
@@ -231,10 +243,12 @@ export function evYazi() {
   const e = st.ev,
     bos = !e.is.length,
     x = document.createElement('b');
-  $('#gunadi').textContent = 'İşe tek yön en çok';
-  $('#saat').textContent = `${e.sinir} dk`;
-  x.textContent = `${sigan().length} semt`;
-  $('#cumle').replaceChildren(...(bos ? ['İş yeriniz nerede?'] : [`${ortak.semt.length} semtin içinde `, x, ' sığıyor.']));
+  $('#gunadi').textContent = cev('İşe tek yön en çok');
+  $('#saat').textContent = cev`${e.sinir} dk`;
+  x.textContent = cev`${sigan().length} semt`;
+  $('#cumle').replaceChildren(
+    ...(bos ? [cev('İş yeriniz nerede?')] : [cev`${ortak.semt.length} semtin içinde `, x, cev(' sığıyor.')]),
+  );
   $('#altcumle').textContent = '';
 }
 // sığan semtler yükselir: en yakın semt hep aynı boyda, sınırdakiler en kısa
