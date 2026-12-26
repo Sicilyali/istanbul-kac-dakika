@@ -1,7 +1,8 @@
 // Kapalı köprüden hiçbir araç geçmez; süreler tutarlıdır; yürüme sınırı tutar; hastane süresi komşu semtlerden kopmaz
-import { a, t, S, ol } from './yuk.mjs';
+import { a, t, S, ol, nufus } from './yuk.mjs';
 import { ENCOK } from '../site/toplu.js';
 const W = a.sureler(0);
+a.nufusKur(nufus);
 const gecer = (r, g) =>
   r.adim.some(q =>
     t.H.some(
@@ -125,4 +126,13 @@ console.log(
   kopuk.length,
   kopuk.slice(0, 9).map(q => q.slice(1).join(' ')),
 );
-if (kap || yy || gz || uz || gn || uz1) process.exit(1);
+// nüfus: harita dışı yaklaşık %4; dakika arttıkça azalmaz; merkezden gece, akşamdan çok kişiye ulaşılır
+const kt = a.kisiD.reduce((m, x) => m + x, 0),
+  tk = a.yakin(-1259, 1888),
+  kn = [4, 18].map(s => [15, 30, 45, 600].map(d => a.kisi(a.ulas(tk, W[s]).T, d))),
+  kh =
+    Math.abs(kt / 15754053 - 0.963) > 0.01 ||
+    kn.some(k => k[0] > k[1] || k[1] > k[2] || k[3] < kt * 0.99) ||
+    kn[0][1] < kn[1][1] * 2;
+console.log('nüfus', kt, 'Taksim 04 / 18, 15-30-45 dk', kn.map(k => k.slice(0, 3).join(' ')).join(' | '), kh ? 'KALDI' : 'GEÇTİ');
+if (kh || kap || yy || gz || uz || gn || uz1) process.exit(1);

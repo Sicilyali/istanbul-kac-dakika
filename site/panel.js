@@ -1,6 +1,6 @@
 // Üst yazılar, yol kartı, zaman çizgisi, gün ve görünüm seçimi
 import { cev, dil } from './dil.js';
-import { $, tl, az, GUN, ortak, st, GECIS } from './durum.js';
+import { $, tl, nufusYaz, az, GUN, ortak, st, GECIS } from './durum.js';
 import { guncelKur, yavasNo, tekGun, dilim, ara, aralik, arter, MESAI } from './zaman.js';
 import { yenidenHesapla, kapaliAd, kapaliKoy, topluSimdi, topluYaz, hatAd } from './sureler.js';
 import { ucusBitir } from './ucus.js';
@@ -86,13 +86,13 @@ export function yazilar() {
         cev`${st.org.ad}${den(st.org.ad)} `,
         B(cev('30 dakikada')),
         cev(' ¦var'),
-        B(`${tl(Math.round(ara(ortak.alan) / 10) * 10)} km`),
-        cev(' yola ulaşılıyor.'),
+        B(nufusYaz(ara(ortak.kisi))),
+        cev(' kişiye ulaşılıyor.'),
       );
       a.textContent =
         st.kip === 'buk'
           ? cev('Bu haritada uzaklık kilometre değil, dakikadır. Her halka 15 dakika.')
-          : cev`Saat ${aralik(dilim())} arası. Günün en genişi ${tl(Math.round(Math.max(...ortak.alan) / 10) * 10)} km.`;
+          : cev`Saat ${aralik(dilim())} arası. Günün en çoğu ${nufusYaz(Math.max(...ortak.kisi))} kişi. Varılan ana yol ${tl(Math.round(ara(ortak.alan) / 10) * 10)} km.`;
     }
   } else if (st.kaza && tur < 0) {
     c.append(cev('Kaza noktalarındaki duyuruların '), B(cev`%${Math.round(ortak.kz.d100 * 100)}`), cev('’i D100’de.'));
@@ -109,10 +109,10 @@ export function yazilar() {
     $('#gunadi').textContent = cev('Ocak–Şubat, hafta içi yoğun saatler');
     $('#saat').textContent = '2020–24';
   }
-  const im = $('#egri .im');
-  if (im) im.setAttribute('transform', `translate(${(st.saat / 24) * $('#cizelge').clientWidth},0)`);
+  imKoy();
   kartIm();
 }
+const imKoy = () => $('#egri .im')?.setAttribute('transform', `translate(${(st.saat / 24) * $('#cizelge').clientWidth},0)`);
 export function egriCiz() {
   if (!ortak.b) return;
   const s = $('#egri'),
@@ -135,6 +135,7 @@ export function egriCiz() {
       .map(k => `<text x="${(k / 24) * w}" y="${h + 16}"${k ? ' text-anchor="middle"' : ''}>${String(k).padStart(2, '0')}</text>`)
       .join('') +
     `<g class="im"><path d="M0 -4V${h}" stroke="#fff" stroke-width="2"/><circle cy="${h}" r="6" fill="#fff"/></g>`;
+  imKoy();
 }
 export function kartCiz() {
   const k = $('#kart');
@@ -155,7 +156,7 @@ export function kartCiz() {
   k.hidden = false;
   $('#hizli').hidden = true;
   document.body.classList.toggle('rotali', !!st.son);
-  const a = st.bulus && st.son ? ortak.bulusS.map(q => Math.max(q[0].a, q[0].b)) : st.son ? ortak.sure : ortak.alan;
+  const a = st.bulus && st.son ? ortak.bulusS.map(q => Math.max(q[0].a, q[0].b)) : st.son ? ortak.sure : ortak.kisi;
   $('#islem').hidden = !st.son;
   mesaiYaz();
   $('#ucur').hidden = az || st.bulus;
@@ -197,12 +198,12 @@ export function kartCiz() {
   } else {
     $('#kartsoz').replaceChildren(
       cev('En çok '),
-      B(`${tl(Math.round(mx / 10) * 10)} km`),
+      B(cev`${nufusYaz(mx)} kişi`),
       cev` (${s2(eb)}), en az `,
-      B(`${tl(Math.round(a[ek] / 10) * 10)} km`),
+      B(cev`${nufusYaz(a[ek])} kişi`),
       ` (${s2(ek)}).${a[ek] / mx > 0.85 ? cev(' Gün boyu neredeyse aynı.') : ''}`,
     );
-    $('#kartnot').textContent = cev('Saat saat, 30 dakikada varılan ana yol uzunluğu');
+    $('#kartnot').textContent = cev('Saat saat, arabayla 30 dakikada varılan yerlerde oturan kişi sayısı');
     $('#kartipuc').textContent = cev('Nereye gideceksiniz? Haritaya dokunun.');
   }
   yetisYaz();
@@ -233,7 +234,7 @@ export function kartCiz() {
       .join('');
   $('#grafik').setAttribute(
     'aria-label',
-    st.son ? cev('Saate göre yolculuk süresi') : cev('Saate göre yarım saatte varılan yol'),
+    st.son ? cev('Saate göre yolculuk süresi') : cev('Saate göre yarım saatte varılan yerlerde oturan kişi'),
   );
   sonIm = -1;
   kartIm();

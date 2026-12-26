@@ -6,7 +6,7 @@ import { ac, Ag } from './hesap.js';
 import { sahneKur, BUYUT } from './sahne.js';
 import { Toplu } from './toplu.js';
 import { kartResmi } from './resim.js';
-import { $, tl, telefon, az, km, YER, HALK, GUN, ortak, st, nefes } from './durum.js';
+import { $, tl, nufusYaz, telefon, az, km, YER, HALK, GUN, ortak, st, nefes } from './durum.js';
 import { guncelKur } from './zaman.js';
 import { kapaliKoy, yavasla } from './sureler.js';
 import { dongu, boyut, uc, bakis, etiketKur } from './cizim.js';
@@ -63,9 +63,9 @@ async function basla() {
   let n = 0;
   const il = k => {
     n += k;
-    $('#dolu').style.width = Math.min(96, n / 98400) + '%';
+    $('#dolu').style.width = Math.min(96, n / 99500) + '%';
   };
-  const [v, j, z, y, sm, om, hm, gm, om2, km2] = await Promise.all(
+  const [v, j, z, y, sm, om, hm, gm, om2, km2, nm] = await Promise.all(
     [
       'veri-paket.json',
       'veri.json',
@@ -77,6 +77,7 @@ async function basla() {
       'guncel.json',
       'otobus.json',
       'kaza.json',
+      'nufus.json',
     ].map(u => indir(u, il)),
   );
   ortak.b = JSON.parse(new TextDecoder().decode(j));
@@ -117,6 +118,7 @@ async function basla() {
     });
     ortak.tp = new Toplu(J(hm), J(om2), yavasla);
     ortak.kz = J(km2);
+    ortak.ag.nufusKur(J(nm));
   }
   const zi = await resim(z),
     yi = await resim(y);
@@ -181,7 +183,7 @@ async function basla() {
   {
     const [a, c] = taksim();
     $('#girissoz').textContent =
-      cev`Taksim’den yarım saatte, sabaha karşı dörtte ${tl(a)} km yola varılır. Akşam altıda ${tl(c)} km kalır.`;
+      cev`Taksim’den yarım saatte, sabaha karşı dörtte ${nufusYaz(a)} kişinin oturduğu yere varılır. Akşam altıda bu sayı ${nufusYaz(c)}.`;
   }
   st.oynuyor = !az;
   baglantiAc();
@@ -252,6 +254,9 @@ window.__uyg = {
   },
   get alan() {
     return ortak.alan;
+  },
+  get kisi() {
+    return ortak.kisi;
   },
   get sure() {
     return ortak.sure;

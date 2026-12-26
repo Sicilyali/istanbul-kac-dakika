@@ -109,9 +109,28 @@ require('./cek.js')(
     if (kapak) {
       await p.evaluate(() => {
         __uyg.saatKoy(18.5);
-        __uyg.uc(-22, -4, 88, 0.42, 0, 0);
+        __uyg.uc(-20, -4, 88, 0.42, 0, 0);
       });
       await N(4);
+      // halkaların kaç dakika olduğu küçük önizlemede de okunsun
+      await p.evaluate(() => {
+        const { halka, C } = __uyg.G,
+          en = document.documentElement.lang === 'en';
+        document.querySelectorAll('#etiketler .halka').forEach(e => (e.style.visibility = 'hidden'));
+        [15, 30, 45].forEach((t, i) => {
+          const l = halka.children[i],
+            a = l.geometry.attributes.position,
+            v = halka.position
+              .clone()
+              .fromBufferAttribute(a, Math.round(a.count * 0.3))
+              .add(halka.position)
+              .project(C),
+            e = document.createElement('b');
+          e.textContent = t + (en ? ' min' : ' dk');
+          e.style.cssText = `position:fixed;z-index:9;left:${((v.x + 1) / 2) * innerWidth}px;top:${((1 - v.y) / 2) * innerHeight}px;transform:translate(-50%,-50%);font:600 25px/1 var(--bas);color:#ffd27a;background:#0f171c;padding:3px 9px;border-radius:6px`;
+          document.body.append(e);
+        });
+      });
       await p.screenshot({ path: dir + '/kapak.jpg', type: 'jpeg', quality: 88 });
       return;
     }

@@ -1,4 +1,5 @@
 // Düğmeler, arama kutusu, klavye
+import { kiyasCiz } from './kiyas.js';
 import { cev } from './dil.js';
 import { $, GUN, st, ortak, GECIS } from './durum.js';
 import { canli, canliOku, tekGun, MESAI } from './zaman.js';
@@ -219,7 +220,10 @@ export function arayuz() {
   $('#yakin').onclick = () => yakinlas(0.62);
   $('#uzak').onclick = () => yakinlas(1.6);
   $('#basla').onclick = () => (st.kip === 'buk' ? buk(1.4) : bakis('ana', 1.6));
-  $('#hakkinda').onclick = () => $('#bilgi').showModal();
+  $('#hakkinda').onclick = () => {
+    $('#bilgi').showModal();
+    kiyasCiz();
+  };
   $('#bilgikapat').onclick = () => $('#bilgi').close();
   $('#bilgi').onclick = e => {
     if (e.target === $('#bilgi')) $('#bilgi').close();

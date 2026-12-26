@@ -411,6 +411,18 @@ export class Ag {
     }
     return r.reverse();
   }
+  // verilen dakikada ulaşılan yerlerde yaşayan kişi (nufus.json: düğüm başına kişi ve ara sokak payı, 0,1 dk)
+  nufusKur(n) {
+    const c = t => Uint8Array.from(atob(t), h => h.charCodeAt(0));
+    this.kisiD = new Uint16Array(c(n.kisi).buffer);
+    this.kisiA = c(n.ara);
+    if (this.kisiD.length !== this.N) throw Error('nufus.json bu yol ağına ait değil');
+  }
+  kisi(T, dk) {
+    let t = 0;
+    for (let i = 0; i < this.N; i++) if (this.kisiD[i] && T[i] + this.kisiA[i] / 10 <= dk) t += this.kisiD[i];
+    return t;
+  }
   // verilen dakikada ulaşılan yol uzunluğu (km)
   alan(T, w, dk) {
     let m = 0;

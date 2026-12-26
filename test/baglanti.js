@@ -17,6 +17,42 @@ console.log = (...a) => {
   kayit(...a);
 };
 (async () => {
+  // /en/ adresi aynı yolla haritaya varır; kopyalanan bağlantı yalnız İngilizce sayfada en/ taşır; kapatılan yolun çizgisi kalmaz
+  if (!process.argv[2])
+    for (const dil of ['en', 'tr'])
+      await cek(
+        async p => {
+          const yaz = (d, ad, x) => console.log(d ? 'GEÇTİ' : 'KALDI', ad, x),
+            kok = new URL(p.url()).origin,
+            yol = '#a=1.64,-3.00&z=1.20,6.70&s=8.50&g=cum';
+          if (dil === 'en') {
+            await p.goto(kok + '/en/?kalite=dusuk&dil=en' + yol);
+            await p.waitForURL(u => u.pathname === '/');
+            await p.waitForFunction(() => document.body.dataset.hazir, { timeout: 50000 });
+            yaz((await p.evaluate(() => location.hash)).startsWith('#a=1.64,-3.00'), 'en/ yönlenir', p.url());
+          }
+          await p.waitForFunction(() => __uyg.sure.filter(x => x).length === 24);
+          await p.evaluate(() => {
+            Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => void (window.__k = t) } });
+            document.querySelector('#resimyap').click();
+          });
+          await p.waitForSelector('#resim[open]');
+          await p.evaluate(() => document.querySelector('#baglanti').click());
+          await p.waitForFunction(() => window.__k);
+          const k = await p.evaluate(() => window.__k);
+          yaz(k.startsWith(kok + (dil === 'en' ? '/en/#a=' : '/#a=')), 'kopya ' + dil, k);
+          if (dil === 'tr') {
+            const say = () => p.evaluate(() => __uyg.G.ken.image.data.reduce((t, v, i) => t + (i % 2 === 1 && v > 0), 0));
+            await p.waitForTimeout(3000);
+            const x = await say();
+            await p.evaluate(() => (document.querySelector('#resim').close(), __uyg.sonKoy(null)));
+            await p.waitForTimeout(3000);
+            const y = await say();
+            yaz(x > 0 && y === 0, 'kapanan yolun çizgisi', x + ' → ' + y);
+          }
+        },
+        { w: 1280, h: 760, hash: '#a=1.64,-3.00&z=1.20,6.70&s=8.50&g=cum', kalite: 'dusuk', dil },
+      );
   for (const [ad, hash, den] of K.slice(+process.argv[2] || 0, +process.argv[3] || 9))
     await cek(
       async (p, h) => {
@@ -60,10 +96,16 @@ console.log = (...a) => {
           const w = await git('#a=1.64,-3.00&s=9.00&g=ramazan');
           console.log(w === 'Kadıköy İskele||erisim|0|ramazan|false' ? 'GEÇTİ' : 'KALDI', 'Semtler’den', w);
           await git('#a=-1.25,1.89&s=9.00&g=simdi');
-          const adres = await p.evaluate(() => location.hash);
+          const adres = await p.evaluate(() => location.hash),
+            // adresteki saat İstanbul'un saati mi (gece yarısı 0.00 da doğrudur)
+            yakin = a => {
+              const n = new Date(Date.now() + 3 * 36e5),
+                f = Math.abs(+a.match(/s=([\d.]+)/)?.[1] - n.getUTCHours() - n.getUTCMinutes() / 60);
+              return Math.min(f, 24 - f) < 0.1;
+            };
           console.log(x === 'Kadıköy İskele|Levent|buk|3|cum|false' ? 'GEÇTİ' : 'KALDI', 'köprülü', x);
           console.log(
-            y === 'Taksim||erisim|0|guncel|true' && /g=simdi/.test(adres) && !/s=0.00/.test(adres) ? 'GEÇTİ' : 'KALDI',
+            y === 'Taksim||erisim|0|guncel|true' && /g=simdi/.test(adres) && yakin(adres) ? 'GEÇTİ' : 'KALDI',
             'temizlenir',
             y,
             adres,

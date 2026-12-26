@@ -1652,3 +1652,72 @@ dialog a {
     box-shadow: 0 -12px 12px #10191e;
   }
 }
+/* bilgi penceresi: TomTom karşılaştırması */
+#kiyas {
+  margin-top: 12px;
+  touch-action: pan-y;
+}
+#kiyas svg {
+  display: block;
+}
+#kiyas text {
+  fill: var(--sol);
+  font:
+    13px 'Sofia Sans',
+    sans-serif;
+}
+.kiyasad i {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin: 0 7px 4px 0;
+}
+.kiyasad i + i,
+.kiyasad i:nth-of-type(2) {
+  margin-left: 18px;
+}
+/* 720 piksellik dizüstünde yol kartının bütün satırları sığsın; başlık zaten üstte yazıyor */
+@media (max-height: 760px) and (min-width: 761px) {
+  .rotali #grafik {
+    height: 42px;
+    margin: 4px 0 2px;
+  }
+  .rotali #kart {
+    padding-top: 10px;
+  }
+  .rotali #kartsoz,
+  .rotali #kartbas + p {
+    margin-top: 2px;
+  }
+  .rotali #yetis {
+    margin-top: 4px;
+  }
+  .rotali #kart #islem {
+    margin-top: 6px;
+    padding: 4px 18px 10px;
+  }
+  #kart {
+    scrollbar-width: thin;
+    scrollbar-color: #52626b transparent;
+  }
+}
+/* varılan kişi: saat saat grafik, altında ne olduğu */
+@media (min-width: 761px) and (min-height: 701px) {
+  body:not(.rotali) #kart #grafik {
+    height: 78px;
+  }
+  body:not(.rotali) #kart #kartnot {
+    display: block;
+  }
+  body:not(.rotali) #kartev {
+    order: 3;
+  }
+  body:not(.rotali) #kartipuc {
+    order: 4;
+  }
+}
+@media (max-height: 860px) and (min-width: 761px) {
+  body:not(.rotali) #kart #kartipuc {
+    display: none; /* arama kutusu aynı şeyi soruyor */
+  }
+}

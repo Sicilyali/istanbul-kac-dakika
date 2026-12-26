@@ -1,6 +1,6 @@
 // Hikâyeler
 import { cev } from './dil.js';
-import { $, tl, az, ortak, st } from './durum.js';
+import { $, nufusYaz, az, ortak, st } from './durum.js';
 import { kapaliKoy } from './sureler.js';
 import { ucusBasla, ucusBitir } from './ucus.js';
 import { uc, bakis, buk } from './cizim.js';
@@ -21,7 +21,7 @@ export const yz = (g, s) => Math.round((1 - ortak.b.ozet[g][s][0]) * 100),
 export const taksim = () => {
   const n = noktaYap(ortak.yerler[0]).n,
     w = ortak.ag.sureler(0),
-    f = s => Math.round(ortak.ag.alan(ortak.ag.ulas(n, w[s]).T, w[s], 30) / 10) * 10;
+    f = s => ortak.ag.kisi(ortak.ag.ulas(n, w[s]).T, 30);
   return [f(4), f(18)];
 };
 const HIKAYE = [
@@ -29,7 +29,7 @@ const HIKAYE = [
     cev('Aynı şehir, iki ayrı büyüklük'),
     () => {
       const [a, c] = taksim();
-      return cev`Taksim’den çıkıp yarım saat gidin. Saat 04’te önünüzde **${tl(a)} km** ana yol var, 18’de yalnız **${tl(c)} km**. Renkler kaç dakikada varıldığını gösteriyor.`;
+      return cev`Taksim’den çıkıp yarım saat gidin. Saat 04’te **${nufusYaz(a)}** kişinin oturduğu yere varırsınız, 18’de yalnız **${nufusYaz(c)}** kişinin. Renkler kaç dakikada varıldığını gösteriyor.`;
     },
     () => {
       gunSec('hici');

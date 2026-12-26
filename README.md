@@ -10,7 +10,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 
 ## Neler sorabilirsiniz?
 
-- **30 dakikada nereye varırım?** Her saat için 15, 30, 45 ve 60 dakikalık alan. “Şehri bük” haritayı dakikaya göre yeniden çizer.
+- **30 dakikada nereye varırım?** Her saat için 15, 30, 45 ve 60 dakikalık alan ve yarım saatte kaç kişinin oturduğu yere ulaşıldığı: Taksim’den 04’te 9,7 milyon, 18’de 2,2 milyon. “Şehri bük” haritayı dakikaya göre yeniden çizer.
 - **Araba mı, toplu taşıma mı?** 1.223 İETT hat yönü ile 27 raylı, metrobüs ve vapur hattında kapıdan kapıya süre.
 - **Kaçta çıkmalıyım? Hangi köprü? Nerede buluşalım? Nerede otursam?**
 
@@ -34,6 +34,8 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 
 ## Ne kadar doğru?
 
+- **TomTom’la karşılaştırma:** Merkezde 10 kilometrenin süresi, hafta içi saat saat [TomTom Traffic Index 2025](https://www.tomtom.com/traffic-index/city/istanbul/) ile karşılaştırıldı. Günün gidişi aynı (korelasyon 0,98), 24 saatin ortalaması %3 kısa. **16–19 arasında bu harita %16 kısa**: akşam yoğunluğunu hafif gösteriyor. TomTom’un “şehir” sınırı bilinmiyor; alan genişletilince fark büyüyor (`test/tomtom.mjs`).
+- **Nüfus:** WorldPop 2025 kareleri her ilçede TÜİK toplamına oranlandı; oranlamadan önce en büyük fark %15’ti (`veri/nufus.py`). Oturanları sayar, o saatte orada bulunanları değil.
 - **Çıkış saati:** 146 yolda gerçek günlerle sınandı. Önerilen saatte çıkan, hafta içi günlerin yaklaşık %4’ünde geç kalır; en kötü yolda %18. Bu pay 2024’ten ayarlandığı için ayrıca 2023 ile de denendi: ortalama yine yaklaşık %4, en kötü yolda %25 (`test/yavas-gun.py`).
 - **Bugüne taşıma:** 2022–23 ile kuruldu, 2024’ün 220 gününde günlük ve şehir geneli yolculuk süresini ortalama %1,3 hatayla bildi. Tek tek saat ve semtler için sınanamadı.
 - **Toplu taşıma:** Süreler gerçek varış saatleriyle sınanmadı.
@@ -58,7 +60,7 @@ Sonra tarayıcıda `http://localhost:8080`. Testler: `npm test`; sayfa testleri 
 | `veri/` | Ham veriden sayfanın verisini üreten Python betikleri |
 | `test/` | Doğruluk ve işlev testleri |
 
-Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-speed/` altına, Overture katmanları `ov/` altına indirilir (`overturemaps download`, yollar için kutu 28.4,40.78,29.5,41.32). Betikler sırayla çalışır: `kup`, `ag`, `zemin`, `hiz`, `paket`, `paketle`; ardından `semt.mjs`, `hat`, `otobus`, `guncel`, `kaza`, `hastane`, `yil`, `kapali.mjs`, `olcu`.
+Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-speed/` altına, Overture katmanları `ov/` altına indirilir (`overturemaps download`, yollar için kutu 28.4,40.78,29.5,41.32). Betikler sırayla çalışır: `kup`, `ag`, `zemin`, `hiz`, `paket`, `paketle`; ardından `semt.mjs`, `hat`, `otobus`, `guncel`, `kaza`, `hastane`, `yil`, `kapali.mjs`, `olcu`, `nufus`, `nufus.mjs`.
 
 ## Sınırlar
 
@@ -75,6 +77,8 @@ Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-sp
 - Kaza duyuruları: İBB Açık Veri Portalı; derleme [trafik-nabzi](https://github.com/mveyseldelibas/trafik-nabzi).
 - Otobüs: İETT GTFS, İBB Açık Veri Portalı; [Metro-Istanbul-General-City-Map](https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map) derlemesi. Tek yön süreler: iett.istanbul, metro.istanbul, uab.gov.tr.
 - Yollar, binalar, kıyı: © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright) ([ODbL](https://opendatacommons.org/licenses/odbl/); yol ağı ve bina verisi, yani `veri-paket.json`, bu lisansla paylaşılır) ve [Overture Maps](https://overturemaps.org).
+- Nüfus: [WorldPop](https://www.worldpop.org) R2025A (2025), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.tr), değiştirildi; ilçe toplamları TÜİK ADNKS 2025 ([derleme](https://www.nufusu.com/il/istanbul-nufusu)); ilçe sınırları [geoBoundaries](https://www.geoboundaries.org), © OpenStreetMap katkıcıları, ODbL.
+- Karşılaştırma: TomTom Traffic Index, Aralık 2026’da okundu.
 - Yükseklik: Terrain Tiles. Kar yağışı: ERA5, Copernicus İklim Değişikliği Servisi.
 - Fikir: Narinthon Yangngam, [Bangkok, 99 cameras](https://github.com/fournarin/bkk-cctv-dsde). Kod ve hesap baştan yazıldı.
 

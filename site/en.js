@@ -19,8 +19,10 @@ export const METIN = {
   'Fatih Sultan Mehmet Köprüsü': 'Fatih Sultan Mehmet Bridge',
   'Avrasya Tüneli': 'Eurasia Tunnel',
   'Yavuz Sultan Selim Köprüsü': 'Yavuz Sultan Selim Bridge',
-  'Taksim’den yarım saatte, sabaha karşı dörtte {0} km yola varılır. Akşam altıda {1} km kalır.':
-    'At four in the morning, half an hour from Taksim gets you to {0} km of road. At six in the evening, {1} km is left.',
+  'Taksim’den yarım saatte, sabaha karşı dörtte {0} kişinin oturduğu yere varılır. Akşam altıda bu sayı {1}.':
+    'At four in the morning, {0} people live within a half-hour drive of Taksim. At six in the evening, {1} do.',
+  '{0} milyon': '{0} million',
+  '{0} kişi': '{0} people',
   Ocak: 'January',
   Şubat: 'February',
   Mart: 'March',
@@ -73,10 +75,11 @@ export const METIN = {
   '{0} {1} dakika.': '{0}, {1} minutes.',
   'Günün en kısası {0} dakika.': 'Shortest time of the day: {0} minutes.',
   '30 dakikada': '30 minutes',
-  ' yola ulaşılıyor.': ' of road.',
+  ' kişiye ulaşılıyor.': ' people.',
   'Bu haritada uzaklık kilometre değil, dakikadır. Her halka 15 dakika.':
     'Distance on this map is minutes, not kilometres. Each ring is 15 minutes.',
-  'Saat {0} arası. Günün en genişi {1} km.': '{0}. Widest reach of the day: {1} km.',
+  'Saat {0} arası. Günün en çoğu {1} kişi. Varılan ana yol {2} km.':
+    '{0}. Highest of the day: {1} people. Main road within reach: {2} km.',
   'Kaza noktalarındaki duyuruların ': 'The D100 highway has ',
   '’i D100’de.': ' of the reports at crash hotspots.',
   '{0}Kazalar: Ocak 2024 – Ekim 2026, en az 8 duyuru yapılan 150 metrelik noktalar. Sayılar 1 km çevrededir; risk değil, duyuru sayısıdır.':
@@ -103,10 +106,10 @@ export const METIN = {
   'En çok ': 'Most: ',
   ' ({0}), en az ': ' ({0}). Least: ',
   ' Gün boyu neredeyse aynı.': ' Almost the same all day.',
-  'Saat saat, 30 dakikada varılan ana yol uzunluğu': 'Length of main road within 30 minutes, hour by hour',
+  'Saat saat, arabayla 30 dakikada varılan yerlerde oturan kişi sayısı': 'People living within a 30-minute drive, hour by hour',
   'Nereye gideceksiniz? Haritaya dokunun.': 'Where are you going? Tap the map.',
   'Saate göre yolculuk süresi': 'Travel time by hour',
-  'Saate göre yarım saatte varılan yol': 'Road reached in half an hour, by hour',
+  'Saate göre yarım saatte varılan yerlerde oturan kişi': 'People living within half an hour, by hour',
   'Her iş günü {0}:00’de gidip {1}:00’de dönerken trafik yılda ':
     'If you leave at {0}:00 and return at {1}:00 every workday, traffic adds ',
   'yaklaşık {0} saat': 'about {0} hours',
@@ -245,8 +248,12 @@ export const METIN = {
   'Kaydedilmedi. Resme basılı tutun ya da sağ tıklayıp kaydedin.':
     'Not saved. Press and hold, or right-click the image to save it.',
   'Aynı şehir, iki ayrı büyüklük': 'One city, two sizes',
-  'Taksim’den çıkıp yarım saat gidin. Saat 04’te önünüzde **{0} km** ana yol var, 18’de yalnız **{1} km**. Renkler kaç dakikada varıldığını gösteriyor.':
-    'Drive for half an hour from Taksim. At 4 am, **{0} km** of main road is within reach; at 6 pm only **{1} km**. Colours show how many minutes it takes.',
+  'Taksim’den çıkıp yarım saat gidin. Saat 04’te **{0}** kişinin oturduğu yere varırsınız, 18’de yalnız **{1}** kişinin. Renkler kaç dakikada varıldığını gösteriyor.':
+    'Drive for half an hour from Taksim. At 4 am, **{0}** people live within reach; at 6 pm, only **{1}**. Colours show how many minutes it takes.',
+  'Bu harita, 2024': 'This map, 2024',
+  'Merkezde 10 kilometrenin saat saat süresi: 04’te iki kaynakta da yaklaşık 15, 18’de bu haritada 27, TomTom’da 33 dakika':
+    'Minutes per 10 kilometres in the centre, hour by hour: about 15 in both sources at 4 am; 27 on this map and 33 at TomTom at 6 pm',
+  'Saat {0}: bu haritada {1}, TomTom’da {2} dakika.': '{0}:00: {1} minutes on this map, {2} at TomTom.',
   'Şimdi haritayı dakikayla çizelim': 'Now let’s draw the map in minutes',
   'Her yer, Taksim’e kaç dakika uzaksa o kadar uzağa taşındı. Gece şehir büzülüyor, akşam şişiyor. ':
     'Every place has moved as far from Taksim as the minutes it takes. The city shrinks at night and swells in the evening. ',
@@ -390,6 +397,10 @@ export const BILGI = `
 <h2>Where do these numbers come from?</h2>
 <p>Istanbul Metropolitan Municipality (İBB) divides the city into cells of about 900 × 600 metres and publishes the average speed of the vehicles in each one, every hour, as open data. This page uses the records from January 2020 to January 2025. A cell’s “night speed” is its median speed between 02:00 and 05:00 in 2024.</p>
 <p><b>How up to date is it?</b> İBB has not published cell-level speeds since January 2025; days such as “Weekdays” and “Friday” are 2024 averages. The city-wide Traffic Index is still published. “Last four weeks” and “Right now” scale the delay measured in each cell in 2024 by that index: they are <b>estimates, not measurements</b>, and cannot see a recent change in a single neighbourhood. The conversion was built on 2022–2023; over 220 days of 2024 it predicted the <i>daily, city-wide</i> travel time with an average error of 1.3% (3.2% when the index is ignored). It could not be tested for single hours or neighbourhoods. According to the index, delay over the past year is about <span id="duzey">5% more</span> than in 2024. “Right now” uses the live index if the page can reach it, otherwise the same hour of the last four weeks.</p>
+<h3>How close are they to an independent source?</h3>
+<p>Minutes for 10 kilometres in the centre, weekdays: this map against the TomTom Traffic Index, which uses its own drivers’ trips.</p>
+<div id="kiyas"></div>
+<p>The shape of the day matches. Averaged over 24 hours this map is 3% shorter, but <b>between 16:00 and 19:00 it is 16% shorter</b>: evening rush hour is probably worse than shown here, and fewer people are within reach than it says. Two caveats: the years differ, and TomTom does not say where its “city” ends. We took trips of 3–12 km within 8 km of Taksim; a wider area makes this map look faster.</p>
 <p>In a separate measurement, <a href="https://www.tomtom.com/traffic-index/city/istanbul/">TomTom</a> found that 10 kilometres in Istanbul took 22 minutes 54 seconds in 2025, 55 seconds or about 4% longer than in 2024.</p>
 <h3>How are the minutes calculated?</h3>
 <p>Every segment of a main road network of about 8,000 kilometres was given a night speed, then multiplied by the slowdown of its cell at that hour. The clock does not advance during the trip.</p>
@@ -397,6 +408,8 @@ export const BILGI = `
 <p>A “slow day” is the kind of bad day that comes about once in ten. The departure advice is computed backwards from arrival, using the speed at the hour each part of the road is passed. It was tested on 146 routes with the real days of 2024: leaving at the suggested time you would have been late on about 4% of weekdays; trusting the average alone, on half of them. On the worst route it was 18%. Add your own margin for parking and junctions.</p>
 <p>In “Areas”, each column is the average of the trips from that neighbourhood to all the others; its height is the percentage added compared with 4 am. If a district is selected, the average of its neighbourhoods is shown. All neighbourhoods count equally; population is not considered. Differences between neighbours in the ranking are very small.</p>
 <p>“Where to live?” computes the trip to work at 08:00 and back at 18:00 for every neighbourhood and shows the longer one. With two workplaces, the later arrival counts. With public transport, both trips are computed from work to home. Rent and parking are not included.</p>
+<h3>How many people are within reach?</h3>
+<p>The WorldPop 2025 estimate on a 100-metre grid was scaled so that each district matches its official population of 31 December 2025 (TÜİK, 15.75 million in total). Before scaling, WorldPop was within 15% of the official figure in every district. Each grid square is attached to the nearest main road, plus a side-street drive at 20 km/h. The count is of residents, not of people who happen to be there at that hour. About 4% of the province lives outside the map, and people in Kocaeli are not counted.</p>
 <h3>Public transport</h3>
 <p>Times are door to door: walking (at most 40 minutes in total), waiting for half the headway (at most 12 minutes for the first vehicle, 20 for a transfer), getting in and out of stations, and at most three transfers. Minibuses, the Princes’ Islands and small Bosphorus piers are missing. The suggested route is the fastest; fares and crowding are not considered.</p>
 <p><b>Buses:</b> İETT lines with at least eight weekday trips a day. Stops, headways and first and last trips come from İETT’s open data. One-way times were read from the line pages on iett.istanbul in December 2026; they cover the 256 busiest lines, and the rest are estimated from length and number of stops (average error 10%). İETT gives one time per line. We treat it as the average of 06–22; at each hour it stretches, or shrinks by at most 30%, with the measured speed of that road at that hour. This is an assumption and has not been tested against real arrival times. Trip times follow the weekday timetable even if a weekend, snow or lockdown day is selected. On loop lines the return time is approximate.</p>
@@ -412,6 +425,7 @@ export const BILGI = `
 <h3>What not to trust</h3>
 <ul><li>The minutes are estimates, not navigation. Junction delays, parking, turn bans and side streets are missing; real trips usually take longer.</li><li>The map reaches Istanbul Airport in the north, Büyükçekmece in the west and Tuzla in the east; Silivri, Çatalca and Şile are not on it.</li><li>There is one speed per cell: both directions, or a motorway and its side road, are not separated. One-way queues on the bridges in the morning and evening are therefore invisible.</li><li>In the flight, the whole trip uses the speed of the departure hour.</li><li>It is not disclosed which vehicles produce the data. The vehicle count is not all traffic.</li><li>The density of the moving lights is measured; the position of each vehicle is animation. Most building heights are estimates; terrain and buildings are exaggerated for legibility.</li></ul>
 <h3>Sources</h3>
+<p>Population: <a href="https://www.worldpop.org">WorldPop</a> R2025A (2025), CC BY 4.0, modified; district totals from TÜİK, Address Based Population Registration System 2025; district boundaries from <a href="https://www.geoboundaries.org">geoBoundaries</a>, © OpenStreetMap contributors, ODbL. Comparison: <a href="https://www.tomtom.com/traffic-index/city/istanbul/">TomTom Traffic Index</a>, read in December 2026.</p>
 <p>Traffic: İBB Open Data Portal, Hourly Traffic Density Data Set; curated by <a href="https://doi.org/10.5281/zenodo.24531129">Mazlum, Y. (2026), Zenodo</a>, CC BY 4.0. Contains public sector information licensed under the Istanbul Metropolitan Municipality Open Data Licence. Buses: İETT GTFS, İBB Open Data Portal; processed version and rail timetables compiled by <a href="https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map">M. Younis, TurkMaps</a>. Traffic index: İBB Open Data Portal; hourly values from <a href="https://github.com/mveyseldelibas/ibb-trafik-indeks">M. V. Delibaş’s feed</a>, daily values for 2015–2024 from a <a href="https://www.kaggle.com/datasets/fatihardazengin/istanbul-traffic-index">Kaggle copy</a>. Roads, buildings, coastline: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and <a href="https://overturemaps.org">Overture Maps</a>. Elevation: Terrain Tiles. Snowfall: ERA5; contains modified Copernicus Climate Change Service information (2022). Neither the European Commission nor ECMWF is responsible for this use.</p>
 <p>Idea: <a href="https://github.com/fournarin/bkk-cctv-dsde">Bangkok, 99 cameras</a> by Narinthon Yangngam. The code and calculations here were written from scratch.</p>
 `;

@@ -19,4 +19,5 @@ const hucre = (x, y) => {
 export const a = new Ag(d, b),
   t = new Toplu(J('hat.json'), J('otobus.json'), yavas),
   S = J('semt.json'),
-  ol = J('olcu.json');
+  ol = J('olcu.json'),
+  nufus = J('nufus.json');

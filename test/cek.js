@@ -13,7 +13,7 @@ const K = require('path').join(__dirname, '..', 'site'),
   };
 module.exports = async (is, o = {}) => {
   const s = http.createServer((q, r) => {
-    const f = path.join(K, q.url.split('?')[0] === '/' ? 'index.html' : q.url.split('?')[0]);
+    const f = path.join(K, q.url.split('?')[0].replace(/\/$/, '/index.html'));
     fs.readFile(f, (e, d) => {
       r.writeHead(e ? 404 : 200, { 'content-type': T[f.split('.').pop()] || 'text/plain' });
       r.end(d);

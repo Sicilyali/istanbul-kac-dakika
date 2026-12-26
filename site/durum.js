@@ -3,6 +3,8 @@ import { cev, dil } from './dil.js';
 
 export const $ = s => document.querySelector(s),
   tl = (n, k = 0) => n.toLocaleString(dil === 'en' ? 'en-GB' : 'tr-TR', { maximumFractionDigits: k, minimumFractionDigits: k });
+// yuvarlak kişi sayısı: 3,4 milyon ya da 850.000
+export const nufusYaz = n => (n >= 1e6 ? cev`${tl(n / 1e6, 1)} milyon` : tl(Math.round(n / 1e4) * 1e4));
 export const telefon = matchMedia('(max-width:760px),(pointer:coarse)').matches,
   az = matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const M = [111320 * Math.cos((41.02 * Math.PI) / 180), 111070],
@@ -119,6 +121,7 @@ export const ortak = {
   yw: undefined,
   yh: undefined,
   alan: [],
+  kisi: [],
   sure: [],
   yollar: [],
   morfHedef: 0,

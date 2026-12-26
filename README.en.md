@@ -10,7 +10,7 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 
 ## What it does
 
-- **Isochrones by hour:** how far you get in 15, 30, 45 and 60 minutes, for each hour of the day.
+- **Isochrones by hour:** how far you get in 15, 30, 45 and 60 minutes, for each hour of the day, and how many people live within half an hour: from Taksim, 9.7 million at 4 am and 2.2 million at 6 pm.
 - **Bend the city:** a live cartogram where distance means minutes, not kilometres. The city shrinks at night and swells at rush hour.
 - **Car vs. public transport:** door-to-door times over 1,223 bus route directions and 27 rail, metrobus and ferry lines, with up to four rides.
 - **When to leave:** the latest departure that typically still arrives on time on nine days out of ten. Late on about 4% of real weekdays across 146 test routes; on the worst route 18% in 2024 and 25% in 2023, which was not used for tuning.
@@ -26,7 +26,12 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 | Driving times | Shortest paths in the browser over the road graph, one speed set per hour |
 | Public transport | Round-based search (RAPTOR style) with a walking limit |
 | Index to speed | Linear fit on 2022–23, checked on 220 days of 2024: 1.3% mean error for daily, city-wide travel time |
+| Population | WorldPop 2025 at 100 m, scaled to official district totals (largest gap before scaling: 15%), attached to the nearest road node |
 | Build step | None. Python scripts prepare the data, the site is static files |
+
+## How accurate?
+
+Minutes per 10 km in the centre, weekdays, hour by hour, against the [TomTom Traffic Index 2025](https://www.tomtom.com/traffic-index/city/istanbul/): the shape of the day matches (correlation 0.98) and the 24-hour average is 3% shorter. **Between 16:00 and 19:00 this map is 16% shorter**, so it understates the evening rush. TomTom does not define its “city” boundary, and the gap grows when a wider area is used (`test/tomtom.mjs`).
 
 ## Limits
 
@@ -46,7 +51,7 @@ Then open `http://localhost:8080`. Run `npm test` for the calculation tests; for
 
 ## Sources
 
-Traffic: Istanbul Metropolitan Municipality Open Data, curated by [Mazlum, Y. (2026), Zenodo](https://doi.org/10.5281/zenodo.24531129), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), averaged by cell and hour. Contains public sector information under the Istanbul Metropolitan Municipality Open Data Licence. Index: [hourly feed](https://github.com/mveyseldelibas/ibb-trafik-indeks), [2015–2024 daily copy](https://www.kaggle.com/datasets/fatihardazengin/istanbul-traffic-index). Accidents: [trafik-nabzi](https://github.com/mveyseldelibas/trafik-nabzi). Buses and timetables: [Metro-Istanbul-General-City-Map](https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map), iett.istanbul, metro.istanbul. Roads, buildings, coast: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ([ODbL](https://opendatacommons.org/licenses/odbl/); the derived road and building data in `veri-paket.json` stays under it), [Overture Maps](https://overturemaps.org). Elevation: Terrain Tiles. Snowfall: ERA5, Copernicus Climate Change Service. Idea: [Bangkok, 99 cameras](https://github.com/fournarin/bkk-cctv-dsde) by Narinthon Yangngam; code and calculations written from scratch.
+Traffic: Istanbul Metropolitan Municipality Open Data, curated by [Mazlum, Y. (2026), Zenodo](https://doi.org/10.5281/zenodo.24531129), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), averaged by cell and hour. Contains public sector information under the Istanbul Metropolitan Municipality Open Data Licence. Index: [hourly feed](https://github.com/mveyseldelibas/ibb-trafik-indeks), [2015–2024 daily copy](https://www.kaggle.com/datasets/fatihardazengin/istanbul-traffic-index). Accidents: [trafik-nabzi](https://github.com/mveyseldelibas/trafik-nabzi). Buses and timetables: [Metro-Istanbul-General-City-Map](https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map), iett.istanbul, metro.istanbul. Roads, buildings, coast: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ([ODbL](https://opendatacommons.org/licenses/odbl/); the derived road and building data in `veri-paket.json` stays under it), [Overture Maps](https://overturemaps.org). Population: [WorldPop](https://www.worldpop.org) R2025A (2025), CC BY 4.0, modified; district totals from TÜİK (Turkish Statistical Institute) 2025, [compiled here](https://www.nufusu.com/il/istanbul-nufusu); district boundaries from [geoBoundaries](https://www.geoboundaries.org), ODbL. Elevation: Terrain Tiles. Snowfall: ERA5, Copernicus Climate Change Service. Idea: [Bangkok, 99 cameras](https://github.com/fournarin/bkk-cctv-dsde) by Narinthon Yangngam; code and calculations written from scratch.
 
 ## Licence
 
