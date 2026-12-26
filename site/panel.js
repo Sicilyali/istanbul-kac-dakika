@@ -92,7 +92,7 @@ export function yazilar() {
       a.textContent =
         st.kip === 'buk'
           ? cev('Bu haritada uzaklık kilometre değil, dakikadır. Her halka 15 dakika.')
-          : cev`Saat ${aralik(dilim())} arası. Günün en çoğu ${nufusYaz(Math.max(...ortak.kisi))} kişi. ${dilim() > 15 && dilim() < 19 ? cev('Akşam trafiği gerçekte daha ağır; bu sayı iyimser.') : cev`Varılan ana yol ${tl(Math.round(ara(ortak.alan) / 10) * 10)} km.`}`;
+          : cev`Saat ${aralik(dilim())} arası. Günün en çoğu ${nufusYaz(Math.max(...ortak.kisi))} kişi. ${cev`Varılan ana yol ${tl(Math.round(ara(ortak.alan) / 10) * 10)} km.`}`;
     }
   } else if (st.kaza && tur < 0) {
     c.append(cev('Kaza noktalarındaki duyuruların '), B(cev`%${Math.round(ortak.kz.d100 * 100)}`), cev('’i D100’de.'));
@@ -201,7 +201,7 @@ export function kartCiz() {
       B(cev`${nufusYaz(mx)} kişi`),
       cev` (${s2(eb)}), en az `,
       B(cev`${nufusYaz(a[ek])} kişi`),
-      ` (${s2(ek)}).${a[ek] / mx > 0.85 ? cev(' Gün boyu neredeyse aynı.') : ''}`,
+      ` (${s2(ek)}${ek > 15 && ek < 19 && !['yasak', 'kar'].includes(st.gun) ? cev('; iyimser') : ''}).${a[ek] / mx > 0.85 ? cev(' Gün boyu neredeyse aynı.') : ''}`,
     );
     $('#kartnot').textContent = cev('Saat saat, arabayla 30 dakikada varılan yerlerde oturan kişi sayısı');
     $('#kartipuc').textContent = cev('Nereye gideceksiniz? Haritaya dokunun.');

@@ -29,7 +29,7 @@ const HIKAYE = [
     cev('Aynı şehir, iki ayrı büyüklük'),
     () => {
       const [a, c] = taksim();
-      return cev`Taksim’den çıkıp yarım saat gidin. Saat 04’te **${nufusYaz(a)}** kişinin oturduğu yere varırsınız, 18’de yalnız **${nufusYaz(c)}** kişinin. Renkler kaç dakikada varıldığını gösteriyor.`;
+      return cev`Taksim’den çıkıp yarım saat gidin. Saat 04’te **${nufusYaz(a)}** kişinin oturduğu yere varırsınız, 18’de bu haritaya göre yalnız **${nufusYaz(c)}** kişinin. Renkler kaç dakikada varıldığını gösteriyor.`;
     },
     () => {
       gunSec('hici');

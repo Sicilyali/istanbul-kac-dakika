@@ -31,7 +31,7 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 
 ## How accurate?
 
-Minutes per 10 km in the centre, weekdays, hour by hour, against the [TomTom Traffic Index 2025](https://www.tomtom.com/traffic-index/city/istanbul/): the shape of the day matches (correlation 0.98), but this map is **16–29% shorter between 16:00 and 19:00**, depending on the area compared, and 3–20% shorter over 24 hours. The gap is smallest within 8 km of Taksim and largest over the whole map. At TomTom’s evening speed, about 1.6 million people would live within half an hour of Taksim at 6 pm, not 2.7 million. TomTom does not publish the exact boundary of its city area (`test/tomtom.mjs`). Read in December 2026.
+Weekday minutes per 10 km, hour by hour, in three areas from the centre to the whole map, against the [TomTom Traffic Index 2025](https://www.tomtom.com/traffic-index/city/istanbul/): the shape of the day matches (correlation 0.98), but this map is **16–29% shorter between 16:00 and 19:00**, depending on the area compared, and 3–20% shorter over 24 hours. The gap is smallest within 8 km of Taksim and largest over the whole map. At TomTom’s evening speed, about 1.6 million people would live within half an hour of Taksim at 6 pm, not 2.7 million. TomTom does not publish the exact boundary of its city area (`test/tomtom.mjs`). Read in December 2026.
 
 ## Limits
 

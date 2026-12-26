@@ -183,7 +183,7 @@ async function basla() {
   {
     const [a, c] = taksim();
     $('#girissoz').textContent =
-      cev`Taksim’den yarım saatte, sabaha karşı dörtte ${nufusYaz(a)} kişinin oturduğu yere varılır. Akşam altıda bu sayı ${nufusYaz(c)}.`;
+      cev`Taksim’den yarım saatte, sabaha karşı dörtte ${nufusYaz(a)} kişinin oturduğu yere varılır. Akşam altıda bu haritaya göre ${nufusYaz(c)}.`;
   }
   st.oynuyor = !az;
   baglantiAc();
