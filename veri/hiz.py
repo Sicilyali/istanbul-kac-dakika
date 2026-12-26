@@ -33,13 +33,16 @@ for k,m in S.items():
         guv=np.nansum(np.where(np.isfinite(x),w,0),0); r=np.where(np.isfinite(r),(r*guv+glob*25)/(guv+25),np.nan) # az araçlı hücreyi şehre yaklaştır
         R.append(izgara(np.clip(r,.12,1.25),glob)); G=np.zeros((NY,NX)); G[cj,ci]=cn; Cn.append(G); oz.append([round(float(np.nanmean(r)),4),int(cn.sum())])
     out[k]=(np.round(np.stack(R)*200).astype('u1'),np.stack(Cn)); ozet[k]=oz; print(k,[o[0] for o in oz])
-# yavaş gün: her saat için şehri en yavaş %85–95 dilimindeki gerçek hafta içi günlerin ortalaması
-# AYAR: 90 rotanın gerçek günlerdeki %90'lık süresine göre bulundu (test/yavas-gun.py); tek yolun oynaklığı şehir ortalamasından büyüktür
-AYAR=.95; R=[]
-for h in range(24):
-    x=v[S['hici']&(hr==h)]; w=c[S['hici']&(hr==h)]; o=np.nanmean(x/base,1); a,z=np.nanpercentile(o,[5,15]); q=(o>=a)&(o<=z); r=np.nanmean(x[q],0)/base; glob=np.nanmean(r); guv=np.nansum(np.where(np.isfinite(x[q]),w[q],0),0)
-    r=np.where(np.isfinite(r),(r*guv+glob*25)/(guv+25),np.nan); R.append(izgara(np.clip(r*AYAR,.12,1.25),glob*AYAR)); print(h,'gün',q.sum(),'ortanca',round(float(np.nanmedian(o)),3),'yavaş',round(float(glob),3))
-yavas=np.round(np.stack(R)*200).astype('u1')
+# yavaş gün: o gün türünden, her saat için şehri en yavaş %5–15 dilimindeki gerçek günlerin ortalaması
+# AYAR: rotaların gerçek günlerdeki geç kalma payına göre bulundu (test/yavas-gun.py); tek yolun oynaklığı şehir ortalamasından büyüktür
+AYAR=dict(hici=.95,cum=.95,hsonu=.95,ramazan=.95); Yv=[]
+for k in AYAR:
+    R=[]
+    for h in range(24):
+        q=S[k]&(hr==h); x=v[q]; w=c[q]; o=np.nanmean(x/base,1); a,z=np.nanpercentile(o,[5,15]) if len(o)>60 else np.nanpercentile(o,[0,20]); q=(o>=a)&(o<=z); r=np.nanmean(x[q],0)/base; glob=np.nanmean(r); guv=np.nansum(np.where(np.isfinite(x[q]),w[q],0),0)
+        r=np.where(np.isfinite(r),(r*guv+glob*25)/(guv+25),np.nan); R.append(izgara(np.clip(r*AYAR[k],.12,1.25),glob*AYAR[k]))
+    Yv.append(np.stack(R))
+yavas=np.round(np.stack(Yv)*200).astype('u1')
 # serbest akış: hücre gece hızı ~ sınıf payları
 NB=izgara(base,np.nanmedian(base)); A=np.zeros((NY*NX,5)); 
 P=[];

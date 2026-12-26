@@ -9,7 +9,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un beş y�
 - **Şehri bük:** Uzaklık kilometre değil dakika olunca şehir gece büzülür, akşam şişer.
 - **Yolu uç:** Rotada ölçülen hızla uçuş, yanında günün en açık saatinde çıkan ikinci ışık.
 - **Hangi köprü?** ve **Ortada buluşalım:** Boğaz geçişlerinin karşılaştırması, iki kişi için en uygun semt.
-- **Kaçta çıkmalı?:** Varış saatini seçin, on günün dokuzunda yetiştiren çıkış saatini söyler. Öneri, 90 yolun 2024'teki gerçek günlerine göre ayarlandı (`test/yavas-gun.py`): önerilen saatte çıkan günlerin %8'inde, ortalamaya güvenen %61'inde geç kalırdı.
+- **Kaçta çıkmalı?:** Varış saatini seçin, on günün dokuzunda yetiştiren çıkış saatini söyler. 146 yolda gerçek günlerle sınandı: hafta içi günlerin yaklaşık %4’ünde geç kalır, en kötü yolda %18; varış saatine göre sonuçlar için `test/yavas-gun.mjs` ve `test/yavas-gun.py`.
 
 ## Çalıştırma
 
@@ -33,7 +33,7 @@ Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-sp
 
 - Dakikalar tahmindir ve iyimserdir: kavşak beklemesi, park arama, dönüş yasağı, ara sokak ve geçiş ücreti yok.
 - Hız, yaklaşık 900 × 600 metrelik kare başına tek sayıdır; yönler ayrılmaz.
-- Ölçümü hangi araçların ürettiği açıklanmıyor. Veri Ocak 2025'te bitiyor.
+- Ölçümü hangi araçların ürettiği açıklanmıyor. İBB veri setini Ocak 2025'ten sonra güncellemedi; sıradan gün 2024 ortalamasıdır.
 - Bina yüksekliklerinin çoğu tahmindir.
 
 ## Kaynaklar

@@ -67,14 +67,19 @@ export class Ag {
     for (const e of yol) { const duz = yd[e * 2] === n, a = this.bas[e], z = this.bas[e + 1] - 1; for (let i = 0; i <= z - a; i++) { const k = duz ? a + i : z - i; if (i || !r.length) { if (i) { const p = duz ? k - 1 : k, v = yv[e] * hiz[o + this.ph[p]] / 200; t += this.pb[p] / v * .06; m += this.pb[p] / 1000; r.push([yp[k * 3] * .00125, yp[k * 3 + 1] * .00125, yp[k * 3 + 2], t, m, v]); } else r.push([yp[k * 3] * .00125, yp[k * 3 + 1] * .00125, yp[k * 3 + 2], 0, 0, 0]); } } n = duz ? yd[e * 2 + 1] : yd[e * 2]; }
     return r;
   }
+  // Varıştan geriye yürür: her yol parçası, oradan geçilen andaki hızla gidilir. Sonuç: çıkış saati (varıştan küçük olabilir, gerekirse eksi)
+  geriYuru(son, yol, varis, dizi, kay) {
+    const { yp, yd, yv } = this.d; let t = varis, n = son;
+    for (let q = yol.length - 1; q >= 0; q--) { const e = yol[q], duz = yd[e * 2 + 1] === n, a = this.bas[e], z = this.bas[e + 1] - 1;
+      for (let i = 0; i < z - a; i++) { const p = duz ? z - 1 - i : a + i, [g, h, f] = dogrusal((t + 48) % 24), c = this.ph[p], v = yv[e] * (dizi[kay + g * this.hucre + c] * (1 - f) + dizi[kay + h * this.hucre + c] * f) / 200; t -= this.pb[p] / 1000 / v; }
+      n = duz ? yd[e * 2] : yd[e * 2 + 1]; }
+    return t;
+  }
+  // o saatte varmak için en geç çıkış; yollar: her saatin en kısa yolu
+  enGecCikis(son, yollar, varis, dizi, kay) { let en = -99, sec = null; const gor = new Set(); for (let s = Math.floor(varis); s > varis - 4; s--) { const y = yollar[(s + 24) % 24]; if (gor.has(y.join())) continue; gor.add(y.join()); const t = this.geriYuru(son, y, varis, dizi, kay); if (t > en) { en = t; sec = y; } if (s < en) break; } return { cikis: en, yol: sec }; }
   yol(bas, son, Y) { const r = []; let n = son; while (n !== bas && Y[n] >= 0) { const e = Y[n] >> 1; r.push(e); n = this.d.yd[e * 2 + (Y[n] & 1)]; } return r.reverse(); }
   // verilen dakikada ulaşılan yol uzunluğu (km)
   alan(T, w, dk) { let m = 0; const t = this.d.yt, yd = this.d.yd, L = this.d.yl; for (let e = 0; e < this.E; e++) { const a = T[yd[e * 2]], z = T[yd[e * 2 + 1]]; let p = 0; if (t[e] & 16) p += Math.min(1, Math.max(0, (dk - a) / w[e])); if (t[e] & 32) p += Math.min(1, Math.max(0, (dk - z) / w[e])); m += L[e] * Math.min(1, p); } return m / 1000; }
 }
 // tek: tek tarihli gün; gece yarısında aynı günün başına bağlanmaz
-// hedef saatte (ondalık) varmak için en geç çıkış; süreler dakika, saat ortalarına (HH:30) yazılı
-export function enGecCikis(sureler, varis) {
-  const sur = t => { const [i, j, f] = dogrusal((t + 24) % 24); return sureler[i] * (1 - f) + sureler[j] * f; };
-  for (let t = varis; t > varis - 5; t -= 1 / 60) if (t + sur(t) / 60 <= varis + 1e-9) return { cikis: (t + 24) % 24, dakika: sur(t) }; return null;
-}
 export const dogrusal = (s, tek) => { if (tek) s = Math.min(23.4999, Math.max(.5, s)); const x = (s - .5 + 24) % 24, i = Math.floor(x), f = x - i; return [i, (i + 1) % 24, f]; };

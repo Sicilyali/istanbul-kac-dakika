@@ -1,7 +1,7 @@
 // İstanbul kaç dakika? — durum, arayüz ve hikâyeler
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
-import { ac, Ag, dogrusal, enGecCikis } from './hesap.js';
+import { ac, Ag, dogrusal } from './hesap.js';
 import { sahneKur, KDK, BUYUT } from './sahne.js';
 
 const $ = s => document.querySelector(s), tl = (n, k = 0) => n.toLocaleString('tr-TR', { maximumFractionDigits: k, minimumFractionDigits: k });
@@ -13,11 +13,12 @@ const GUN = {
   ramazan: ['Ramazan', 'Ramazan’da hafta içi, 2024', [2024, 3, 26]], kar: ['Kar fırtınası', '24 Ocak 2022, Pazartesi', [2022, 1, 24]], yasak: ['Sokağa çıkma yasağı', '12 Nisan 2020, Pazar', [2020, 4, 12]], mart8: ['8 Mart 2024', 'Ramazan’dan önceki son cuma', [2024, 3, 8]] };
 const KAR = [.21, .24, .21, .21, .21, .14, .07, .07, 0, .07, 0, 0, .07, .14, .07, 0, 0, 0, .04, .07, .07, .49, .74, .74]; // ERA5, cm/saat
 
-const st = { gun: 'hici', saat: 18, kip: 'trafik', oynuyor: false, org: null, son: null, hedefSaat: null };
+const st = { gun: 'hici', saat: 18, kip: 'trafik', oynuyor: false, org: null, son: null, hedefSaat: null, simdi: null };
 let d, b, ag, G, K, W, SO = null, yerler, yuk, yw, yh, alan = [], sure = [], yollar = [], morfHedef = 0, erHedef = 0, karHedef = 0, ucus = null, kirli = true;
 const etiketler = [];
 const GECIS = [['15 Temmuz Köprüsü', '#ff9152'], ['Fatih Sultan Mehmet Köprüsü', '#5cc8d6'], ['Avrasya Tüneli', '#b99bff'], ['Yavuz Sultan Selim Köprüsü', '#a8cf6a']];
-let yavasS = [], WY = null, varis = 9;
+const YAVAS = ['hici', 'cum', 'hsonu', 'ramazan'], WYS = []; // yavaş gün hızları (veri: hy)
+let yavasS = [], varis = 9;
 let gecisS = [], SB = null, bulusS = [], ucak = null;
 
 // ---------- yükleme
@@ -54,7 +55,7 @@ let arter = []; // otoyol ve ekspres yolların saat saat yavaşlaması (%)
 function arterBul() { const { yt, yl, yv } = d; arter = W.map(w => { let g = 0, s = 0; for (let e = 0; e < ag.E; e++) if ((yt[e] & 7) < 2) { g += yl[e] / yv[e] * .06; s += w[e]; } return Math.round((1 - g / s) * 100); }); }
 let sira = 0, W0 = null, yil = null; // yil: 230 iş günü 08’de gidiş, 18’de dönüşün gece hızına göre fazlası (saat)
 async function yenidenHesapla() {
-  W = ag.sureler(b.gun.indexOf(st.gun)); arterBul(); alan = []; sure = []; yollar = []; gecisS = []; bulusS = []; yavasS = []; const yv = st.gun === 'hici' && st.son && !st.bulus; if (yv) WY ||= ag.sureler(0, d.hy); SB = st.bulus && st.son ? [] : null; ag.bogaz(); const kars = st.org && st.son && ag.kita[st.org.n] !== ag.kita[st.son.n]; const no = ++sira;
+  W = ag.sureler(b.gun.indexOf(st.gun)); arterBul(); alan = []; sure = []; yollar = []; gecisS = []; bulusS = []; yavasS = []; const yi = YAVAS.indexOf(st.gun), yv = yi >= 0 && st.son && !st.bulus, WY = yv && (WYS[yi] ||= ag.sureler(yi, d.hy)); SB = st.bulus && st.son ? [] : null; ag.bogaz(); const kars = st.org && st.son && ag.kita[st.org.n] !== ag.kita[st.son.n]; const no = ++sira;
   if (st.org) { SO = []; const [i, j] = kare(), hepsi = [i, j, ...Array.from({ length: 24 }, (_, k) => k).filter(k => k !== i && k !== j)];
     for (const s of hepsi) { const q = ag.ulas(st.org.n, W[s], true); SO[s] = q.T; alan[s] = ag.alan(q.T, W[s], 30); if (st.son) { sure[s] = q.T[st.son.n]; if (yv) yavasS[s] = Math.max(sure[s], ag.ulas(st.org.n, WY[s]).T[st.son.n]); yollar[s] = ag.yol(st.org.n, st.son.n, q.Y); if (kars) gecisS[s] = ag.gecisler(q.T, ag.ulasTers(st.son.n, W[s]), W[s]); if (SB) { SB[s] = ag.ulas(st.son.n, W[s]).T; bulusS[s] = bulusBul(s); } } if (telefon && s % 6 === 0) { await nefes(); if (no !== sira) return; } } } else SO = null;
   yil = null; if (st.org && st.son) { const w = W0 ||= ag.sureler(0), A = st.org.n, Z = st.son.n, git1 = s => ag.ulas(A, w[s]).T[Z], don = s => ag.ulas(Z, w[s]).T[A]; yil = (git1(8) - git1(4) + don(18) - don(4)) * 230 / 60; }
@@ -121,7 +122,7 @@ function ucusAdim(dt) {
   $('#cumle').replaceChildren(B(`${Math.floor(dk) + 1}. dakika`), `, saatte ${Math.round(p[5])} km`); const kal = Math.ceil(u.r.at(-1)[3] - u.t), kb = Math.ceil(u.son - u.t); $('#altcumle').textContent = q[6] && !p[6] ? `Mavi ışık ${aralik(u.e)} arasında çıktı ve çoktan vardı.` : `Mavi ışık ${aralik(u.e)} arasında çıktı: varmasına ${kal} dakika, size ${kb} dakika.`;
 }
 // başlangıç ve varışı birlikte çerçevele
-function ikisi() { const A = st.org, Z = st.son || A, m = Math.hypot(A.x - Z.x, A.y - Z.y); uc((A.x + Z.x) / 2, (A.y + Z.y) / 2, Math.min(70, Math.max(16, m * (innerWidth < 760 ? 3.5 : 2))), .75, .2, 2); }
+function ikisi() { const A = st.org, Z = st.son || A, m = Math.hypot(A.x - Z.x, A.y - Z.y); uc((A.x + Z.x) / 2, (A.y + Z.y) / 2, Math.min(70, Math.max(16, m * (innerWidth < 760 ? 3.9 : 2))), .75, .2, 2); }
 function ucusBitir(sessiz) { if (!ucak) return; ucak = null; document.body.classList.remove('ucusta'); $('#ucusbit').hidden = true; G.U.uVar.value = 0; G.ben.visible = G.hayalet.visible = false; erHedef = st.kip === 'trafik' ? 0 : 1; if (!sessiz || tur < 0) ikisi(); yazilar(); }
 function boyut() { const w = innerWidth, h = innerHeight; G.R.setPixelRatio(oranP || Math.min(devicePixelRatio, telefon ? 1.6 : 2)); G.R.setSize(w, h, false); G.C.aspect = w / h; G.C.fov = w < h ? 52 : 38; G.C.updateProjectionMatrix(); G.U.uPx.value = Math.tan(G.C.fov * Math.PI / 360) / h * 2 * .62; kartCiz(); egriCiz(); }
 // haritanın ortasını panellerin açık bıraktığı alana kaydır
@@ -185,13 +186,17 @@ function kartCiz() {
   if (st.bulus && st.son) { $('#kartbas').textContent = 'Ortada nerede buluşmalı?'; $('#kartsoz').replaceChildren(`Biri ${st.org.ad}${den(st.org.ad)}, öteki ${st.son.ad}${den(st.son.ad)} çıkarsa, geç kalanın en erken vardığı semtler:`); $('#kartnot').textContent = 'Saat saat, geç varanın süresi'; $('#kartipuc').textContent = 'Renkler ikisinin de vardığı dakikayı gösterir.'; }
   else if (st.son) { const g = [...Array(13).keys()].map(i => i + 7), en = g.reduce((x, i) => a[i] < a[x] ? i : x, 7); $('#kartsoz').replaceChildren(`En uzun `, B(`${Math.round(mx)} dk`), ` (${s2(ek)}). Gündüz en az `, B(`${Math.round(a[en])} dk`), ` (${s2(en)}).`); const L = yollar[ek] ? yollar[ek].reduce((t, e) => t + d.yl[e], 0) / 1000 : 0; $('#kartnot').textContent = `Yaklaşık ${tl(L)} km. Dakikalar tahmindir.${gecisS.length ? ' Geçiş ücretleri hesapta yok.' : ''}`; $('#kartipuc').textContent = 'Başka bir varış için haritaya dokunun.'; }
   else { $('#kartsoz').replaceChildren('En çok ', B(`${tl(Math.round(mx / 10) * 10)} km`), ` (${s2(eb)}), en az `, B(`${tl(Math.round(a[ek] / 10) * 10)} km`), ` (${s2(ek)}).${a[ek] / mx > .85 ? ' Gün boyu neredeyse aynı.' : ''}`); $('#kartnot').textContent = 'Saat saat, 30 dakikada varılan ana yol uzunluğu'; $('#kartipuc').textContent = 'Nereye gideceksiniz? Haritaya dokunun.'; }
-  yetisYaz(); const yg = yavasS.length === 24 && st.son && !st.bulus; if (yg) { mx = Math.max(...yavasS); $('#kartnot').textContent = 'Soluk uçlar yavaş gün. ' + $('#kartnot').textContent; }
+  yetisYaz(); const yg = yavasS.length === 24 && st.son && !st.bulus; if (yg) { mx = Math.max(...yavasS); }
+  $('#grafikad').hidden = !yg;
   const bw = w / 24, H = h - 18; $('#grafik').innerHTML = (yg ? yavasS.map((v, i) => `<path d="M${(i * bw + 1).toFixed(1)} ${H}v${(-v / mx * (H - 4)).toFixed(1)}h${(bw - 2).toFixed(1)}V${H}z" fill="#f4efe6" fill-opacity=".2"/>`).join('') : '') + a.map((v, i) => `<rect data-i="${i}" x="${(i * bw + 1).toFixed(1)}" y="${(H - v / mx * (H - 4)).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${(v / mx * (H - 4)).toFixed(1)}" rx="2" fill="#6d7376"${gecisS[i] && !st.bulus ? ` data-r="${GECIS[gecisS[i].indexOf(Math.min(...gecisS[i]))][1]}"` : ''}/>`).join('') + [0, 6, 12, 18].map(i => `<text x="${(i + .5) * bw}" y="${h - 2}" text-anchor="middle">${String(i).padStart(2, '0')}</text>`).join(''); $('#grafik').setAttribute('aria-label', st.son ? 'Saate göre yolculuk süresi' : 'Saate göre yarım saatte varılan yol'); sonIm = -1; kartIm();
 }
 // “şu saatte orada ol”: ortalama güne ve yavaş güne göre en geç çıkış
 function yetisYaz() {
   const v = !!st.son && !st.bulus && !tekGun() && sure.filter(x => x).length === 24; $('#yetis').hidden = !v; if (!v) return; const yaz = c => { const m = Math.floor(c * 60 + 1e-6) % 1440; return String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }, B = t => { const e = document.createElement('b'); e.textContent = t; return e; };
-  const o = enGecCikis(sure, varis), k = yavasS.length === 24 ? enGecCikis(yavasS, varis) : null; if (!o) return; $('#cikis').replaceChildren('için çıkış: ', B(yaz((k || o).cikis)), k ? '. On günün dokuzunda yetişir.' : '.');
+  const n = 24 * ag.hucre, gi = b.gun.indexOf(st.gun), yi = YAVAS.indexOf(st.gun);
+  if (st.simdi !== null) { varis = Math.ceil((st.simdi + (yavasS[dilim()] || sure[dilim()]) / 60) * 2) / 2 % 24; $('#varis').value = varis; st.simdi = null; }
+  const o = ag.enGecCikis(st.son.n, yollar, varis, d.hiz, gi * n).cikis, k = Math.min(o, ag.enGecCikis(st.son.n, yollar, varis, d.hy, yi * n).cikis), pay = Math.round((o - k) * 60);
+  $('#cikis').replaceChildren('En geç çıkış ', B(yaz((k + 24) % 24)), `: yol ${Math.floor((varis - k) * 60 + .999)} dakika${pay ? `, ${pay} dakikası yavaş güne pay` : ''}. On günün dokuzunda yetişirsiniz.`);
 }
 let sonIm = -1; function kartIm() { const i = Math.floor(st.saat); for (const r of $('#grafik').querySelectorAll('rect')) r.setAttribute('fill', +r.dataset.i === i ? (r.dataset.r || '#ffd27a') : r.dataset.r ? r.dataset.r + '66' : '#6d7376'); if (i !== sonIm) { sonIm = i; dilimYaz(); } }
 // kartın o saate göre değişen kısmı: geçiş karşılaştırması ya da buluşma yerleri
@@ -230,8 +235,8 @@ function arayuz() {
   for (const x of document.querySelectorAll('#kip button')) x.onclick = () => kipSec(x.dataset.kip);
   $('#oynat').onclick = () => { ucusBitir(); if (!st.oynuyor && tekGun() && st.saat > 23.9) saatKoy(0); oynat(!st.oynuyor); }; $('#surgu').oninput = e => { ucusBitir(); oynat(false); saatKoy(+e.target.value / 60); };
   $('#grafik').onclick = e => { const r = $('#grafik').getBoundingClientRect(); git(Math.min(23, Math.max(0, Math.floor((e.clientX - r.left) / r.width * 24))) + .5); };
-  { const s = $('#varis'); for (let t = 6; t < 24; t += .5) s.add(new Option(`${String(Math.floor(t)).padStart(2, '0')}:${t % 1 ? '30' : '00'}`, t)); s.value = varis; s.onchange = () => { varis = +s.value; yetisYaz(); }; }
-  { const x = document.createElement('button'); x.type = 'button'; x.textContent = 'Şu an'; x.id = 'simdi'; x.onclick = () => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(q => [q.type, q.value])); ucusBitir(true); gunSec({ Fri: 'cum', Sat: 'hsonu', Sun: 'hsonu' }[p.weekday] || 'hici'); git(+p.hour + p.minute / 60, 12); }; gk.prepend(x); }
+  { const s = $('#varis'); for (let t = 0; t < 24; t += .5) s.add(new Option(`${String(Math.floor(t)).padStart(2, '0')}:${t % 1 ? '30' : '00'}`, t)); s.value = varis; s.onchange = () => { varis = +s.value; st.simdi = null; yetisYaz(); }; }
+  { const x = document.createElement('button'); x.type = 'button'; x.textContent = 'Şu an'; x.id = 'simdi'; x.onclick = () => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(q => [q.type, q.value])); ucusBitir(true); gunSec({ Fri: 'cum', Sat: 'hsonu', Sun: 'hsonu' }[p.weekday] || 'hici'); st.simdi = +p.hour + p.minute / 60; saatKoy(st.simdi); oynat(false); yetisYaz(); }; gk.prepend(x); }
   $('#ucur').onclick = ucusBasla; $('#ucusbit').onclick = () => ucusBitir(); $('#bulus').onclick = () => { st.bulus = !st.bulus; st.bulE.ad = null; sonYol = undefined; yenidenHesapla(); };
   $('#kartkapat').onclick = () => { if (st.bulus) { $('#bulus').click(); return; } if (st.son) sonKoy(null); else temizle(); };
   $('#yakin').onclick = () => yakinlas(.62); $('#uzak').onclick = () => yakinlas(1.6); $('#basla').onclick = () => st.kip === 'buk' ? buk(1.4) : bakis('ana', 1.6);
