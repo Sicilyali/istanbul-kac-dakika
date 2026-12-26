@@ -1,6 +1,7 @@
 {
   "name": "istanbul-kac-dakika",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "start": "node sun.mjs",
     "test": "node test/yeni.mjs",

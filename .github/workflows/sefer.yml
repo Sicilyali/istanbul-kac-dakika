@@ -1,0 +1,29 @@
+# Elle çalışır: verilen günlerin gerçekleşen İETT seferlerinden saat saat ortanca süreleri çıkarır.
+name: Sefer süreleri
+on:
+  workflow_dispatch:
+    inputs:
+      gunler:
+        description: 'Günler (YYYYAAGG, boşlukla)'
+        required: true
+        default: '20261124 20261125 20261126 20261201 20261202 20261203 20261208 20261209 20261210 20261215'
+permissions:
+  contents: write
+jobs:
+  olc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 veri/sefer.py veri/sefer.json $GUNLER
+        env:
+          GUNLER: ${{ inputs.gunler }}
+      - name: Kaydet
+        run: |
+          git add veri/sefer.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Gerçekleşen sefer süreleri'
+          git pull --rebase
+          git push

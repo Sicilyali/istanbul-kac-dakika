@@ -4,9 +4,14 @@ import csv, io, json, pathlib, sys, urllib.request
 from datetime import date, datetime, timedelta, timezone
 G = pathlib.Path(__file__).resolve().parent.parent / 'site' / 'guncel.json'; K = 'https://raw.githubusercontent.com/mveyseldelibas/ibb-trafik-indeks/main/'
 ara = lambda a, z: [a + timedelta(i) for i in range((z - a).days + 1)]
-# resmî tatiller; dinî bayramlar her yıl elle eklenir
-SON_YIL = 2027
-TATIL = {date(y, a, g) for y in range(2025, SON_YIL + 1) for a, g in ((1, 1), (4, 23), (5, 1), (5, 19), (7, 15), (8, 30), (10, 28), (10, 29))} | set(ara(date(2026, 3, 19), date(2026, 3, 22)) + ara(date(2026, 5, 26), date(2026, 5, 30)) + ara(date(2027, 3, 8), date(2027, 3, 11)) + ara(date(2027, 5, 15), date(2027, 5, 19)))
+# resmî tatiller; dinî bayramlar 2031 sonuna kadar işlendi
+SON_YIL = 2031
+TATIL = {date(y, a, g) for y in range(2025, SON_YIL + 1) for a, g in ((1, 1), (4, 23), (5, 1), (5, 19), (7, 15), (8, 30), (10, 28), (10, 29))} | {g for a, z in (
+    # Ramazan ve Kurban bayramları, arifeden son güne
+    ((2026, 3, 19), (2026, 3, 22)), ((2026, 5, 26), (2026, 5, 30)), ((2027, 3, 8), (2027, 3, 11)), ((2027, 5, 15), (2027, 5, 19)),
+    ((2028, 2, 25), (2028, 2, 28)), ((2028, 5, 4), (2028, 5, 8)), ((2029, 2, 13), (2029, 2, 16)), ((2029, 4, 23), (2029, 4, 27)),
+    ((2030, 2, 3), (2030, 2, 6)), ((2030, 4, 12), (2030, 4, 16)), ((2031, 1, 23), (2031, 1, 26)), ((2031, 4, 1), (2031, 4, 5)),
+) for g in ara(date(*a), date(*z))}
 def oku(ad):
     if len(sys.argv) > 1: p = pathlib.Path(sys.argv[1]) / ad; return p.read_text('utf-8') if p.exists() else None
     try:

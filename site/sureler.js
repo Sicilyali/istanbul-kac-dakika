@@ -1,0 +1,252 @@
+// Saat saat süreler, kapalı köprü, toplu taşıma, buluşma
+import { $, telefon, ortak, st, etiketler, GECIS, WYS, nefes } from './durum.js';
+import { yavasNo, kare, tekGun, dilim, arterBul, MESAI } from './zaman.js';
+import { yukAl } from './cizim.js';
+import { yazilar, egriCiz, kartCiz, lejant } from './panel.js';
+import { topla, semtYaz } from './semtler.js';
+
+export async function yenidenHesapla() {
+  ortak.W = ortak.ag.sureler(ortak.b.gun.indexOf(st.gun));
+  arterBul();
+  ortak.ag.bogaz();
+  const WA = ortak.W;
+  ortak.W = kapat(ortak.W);
+  ortak.sureA = [];
+  topluHesap();
+  ortak.alan = [];
+  ortak.sure = [];
+  ortak.yollar = [];
+  ortak.gecisS = [];
+  ortak.bulusS = [];
+  ortak.yavasS = [];
+  const yi = yavasNo(),
+    yv = yi >= 0 && st.son && !st.bulus,
+    WY = yv && kapat((WYS[yi] ||= ortak.ag.sureler(yi, ortak.d.hy)));
+  ortak.SB = st.bulus && st.son ? [] : null;
+  const kars = st.org && st.son && ortak.ag.kita[st.org.n] !== ortak.ag.kita[st.son.n];
+  const no = ++ortak.sira;
+  if (st.org) {
+    ortak.SO = [];
+    const [i, j] = kare(),
+      hepsi = [i, j, ...Array.from({ length: 24 }, (_, k) => k).filter(k => k !== i && k !== j)];
+    let son = performance.now();
+    for (const s of hepsi) {
+      const q = ortak.ag.ulas(st.org.n, ortak.W[s], true);
+      ortak.SO[s] = q.T;
+      ortak.alan[s] = ortak.ag.alan(q.T, ortak.W[s], 30);
+      if (st.son) {
+        ortak.sure[s] = q.T[st.son.n];
+        if (st.kapali) ortak.sureA[s] = ortak.ag.ulas(st.org.n, WA[s]).T[st.son.n];
+        if (yv) ortak.yavasS[s] = Math.max(ortak.sure[s], ortak.ag.ulas(st.org.n, WY[s]).T[st.son.n]);
+        ortak.yollar[s] = ortak.ag.yol(st.org.n, st.son.n, q.Y);
+        if (kars) ortak.gecisS[s] = ortak.ag.gecisler(q.T, ortak.ag.ulasTers(st.son.n, ortak.W[s]), ortak.W[s]);
+        if (ortak.SB) {
+          ortak.SB[s] = ortak.ag.ulas(st.son.n, ortak.W[s]).T;
+          ortak.bulusS[s] = bulusBul(s);
+        }
+      }
+      if (telefon && performance.now() - son > 150) {
+        await nefes();
+        if (no !== ortak.sira) return;
+        son = performance.now();
+      }
+    }
+  } else ortak.SO = null;
+  ortak.yil =
+    st.org && st.son && !st.kapali ? ortak.ag.yillik(st.org.n, st.son.n, (ortak.W0 ||= ortak.ag.sureler(0)), MESAI) : null;
+  ortak.kirli = true;
+  kartCiz();
+  egriCiz();
+  yazilar();
+}
+const kapat = w =>
+  st.kapali
+    ? w.map(a => {
+        const c = a.slice();
+        for (const [e, g] of ortak.ag.gecis) if ((st.kapali >> g) & 1) c[e] = 1e9;
+        return c;
+      })
+    : w;
+export const kapaliAd = () =>
+  GECIS.filter((_, k) => (st.kapali >> k) & 1)
+    .map((g, _, L) => (L.length > 1 && g[0][0] === 'F' ? 'FSM' : g[0].replace(/ (Köprüsü|Tüneli)$/, '')))
+    .join(', ')
+    .replace(/, ([^,]*)$/, ' ve $1');
+export function kapaliKoy(m) {
+  if (m === st.kapali || m === 15) return;
+  st.kapali = m;
+  ekHesap();
+  yenidenHesapla();
+  st.semtDilim = -1;
+  if (st.semt?.L) st.semt = topla(st.semt);
+  document.body.classList.toggle('kapanmis', !!m);
+  if (st.kip === 'semt') {
+    semtYaz();
+    lejant();
+    yazilar();
+  }
+  for (const q of etiketler)
+    if (q.gc !== undefined) {
+      q.e.classList.toggle('kapali', !!((m >> q.gc) & 1));
+      q.e.textContent = q.ad + ((m >> q.gc) & 1 ? ' kapalı' : '');
+      q.en = 0;
+    }
+}
+export function ekHesap() {
+  const n = ortak.semt.length,
+    m = st.kapali,
+    K = ortak.ol.kap;
+  ortak.semt.forEach((s, i) => {
+    s.tb = Array.from({ length: 24 }, (_, h) => K[h * n + i] / 2);
+    s.ek = Array.from({ length: 24 }, (_, h) => (m ? K[(m * 24 + h) * n + i] / 3 : 0));
+  });
+  st.ekMx = Math.max(8, ...ortak.semt.flatMap(s => s.ek));
+}
+export const hucre = (x, y) => {
+    const i = Math.min(ortak.b.NX - 1, Math.max(0, Math.floor((x - ortak.b.x0) / ortak.b.dx))),
+      j = Math.min(ortak.b.NY - 1, Math.max(0, Math.floor((y - ortak.b.y0) / ortak.b.dy)));
+    return j * ortak.b.NX + i;
+  },
+  yavasla = Object.assign(
+    (x, y, h, g = 0) => Math.max(1, 200 / Math.max(40, ortak.d.hiz[(g * 24 + h) * ortak.b.NY * ortak.b.NX + hucre(x, y)])),
+    {
+      hucre,
+    },
+  );
+const topluYol = (A, Z, h, kapali = 0) =>
+  ortak.tp.yol(
+    ortak.tp.ulas(A.x * 1000, A.y * 1000, { saat: h, kapali, gun: ortak.b.gun.indexOf(st.gun) }),
+    Z.x * 1000,
+    Z.y * 1000,
+  );
+function topluHesap() {
+  ortak.topY = !st.org || !st.son || st.bulus || tekGun() ? null : { s: [], son: null };
+  if (!ortak.topY) ortak.G.topluCiz([]);
+}
+export function topluSimdi() {
+  if (!ortak.topY) return null;
+  const h = dilim();
+  return ortak.topY.s[h] !== undefined ? ortak.topY.s[h] : (ortak.topY.s[h] = topluYol(st.org, st.son, h, st.kapali));
+}
+function topluSerit() {
+  const r = topluSimdi();
+  if (ortak.topY.son === r) return;
+  ortak.topY.son = r;
+  if (!r || !r.adim.length) return ortak.G.topluCiz([]);
+  const N = (a, z) => {
+      const n = Math.max(1, Math.ceil(Math.hypot(a[0] - z[0], a[1] - z[1]) / 0.3)),
+        q = [];
+      for (let i = 0; i <= n; i++) {
+        const x = a[0] + ((z[0] - a[0]) * i) / n,
+          y = a[1] + ((z[1] - a[1]) * i) / n;
+        q.push([x, y, yukAl(x, y) + 0.05]);
+      }
+      return q;
+    },
+    I = i => [ortak.tp.X[i] / 1000, ortak.tp.Y[i] / 1000],
+    P = [];
+  let o = [st.org.x, st.org.y];
+  for (const a of r.adim) {
+    P.push({ renk: '#f4efe6', yaya: true, nok: N(o, I(a.ist[0])) });
+    P.push({ renk: a.hat[2], nok: a.ist.slice(1).flatMap((k, i) => N(I(a.ist[i]), I(k))) });
+    o = I(a.ist.at(-1));
+  }
+  P.push({ renk: '#f4efe6', yaya: true, nok: N(o, [st.son.x, st.son.y]) });
+  ortak.G.topluCiz(P);
+}
+export function topluYaz() {
+  const p = $('#toplu'),
+    v = !!ortak.topY;
+  p.hidden = !v;
+  if (!v) return;
+  topluSerit();
+  const r = topluSimdi(),
+    B = document.createElement('b');
+  if (!r) {
+    p.textContent = 'Bu saatte toplu taşımayla uygun yol bulunamadı.';
+    return;
+  }
+  B.textContent = `${Math.round(r.dk)} dk`;
+  if (!r.adim.length) {
+    p.replaceChildren('Yürüyerek ', B);
+    return;
+  }
+  p.replaceChildren(
+    hatAd(r),
+    ' ',
+    B,
+    `, ${Math.round(r.yuru)} dakikası yürüyüş `,
+    ...r.adim.map(a => {
+      const e = document.createElement('i');
+      e.textContent = a.hat[0].replace(' vapuru', '').replace(' hattı', '');
+      e.style.borderColor = a.hat[2];
+      return e;
+    }),
+  );
+}
+export const hatAd = r => {
+  const t = new Set(
+      r.adim.map(a =>
+        a.hat[1] === 'o'
+          ? 'otobüs'
+          : a.hat[1] === 'b'
+            ? 'metrobüs'
+            : a.hat[1] === 'v'
+              ? 'vapur'
+              : a.hat[1] === 't'
+                ? 'tramvay'
+                : a.hat[0] === 'Marmaray'
+                  ? 'Marmaray'
+                  : 'metro',
+      ),
+    ),
+    a = [...t],
+    s = a.length > 1 ? a.slice(0, -1).join(', ') + ' ve ' + a.at(-1) : a[0];
+  return (
+    s[0].toLocaleUpperCase('tr') +
+    s.slice(1) +
+    { metro: 'yla', otobüs: 'le', metrobüs: 'le', vapur: 'la', tramvay: 'la', Marmaray: '’la' }[a.at(-1)]
+  );
+};
+// iki yerden de en geç kalanın en erken vardığı semtler
+function bulusBul(s) {
+  const A = ortak.SO[s],
+    B = ortak.SB[s],
+    r = ortak.yerler
+      .filter(y => !/Havalimanı/.test(y.ad) && [st.org, st.son].every(u => Math.hypot(u.x - y.x, u.y - y.y) > 1))
+      .map(y => {
+        y.n ??= ortak.ag.yakin(y.x * 1000, y.y * 1000);
+        return { y, a: A[y.n], b: B[y.n] };
+      })
+      .sort((p, q) => Math.max(p.a, p.b) + (p.a + p.b) * 0.12 - Math.max(q.a, q.b) - (q.a + q.b) * 0.12),
+    sec = [];
+  for (const q of r) {
+    if (sec.every(k => Math.hypot(k.y.x - q.y.x, k.y.y - q.y.y) > 1.6)) sec.push(q);
+    if (sec.length === 3) break;
+  }
+  return sec;
+}
+export function dokular() {
+  if (!ortak.SO || !ortak.SO[23]) return;
+  const [i, j, f] = kare(),
+    a = ortak.SO[i],
+    c = ortak.SO[j];
+  if (!a || !c) return;
+  const D = ortak.G.dug.image.data;
+  for (let n = 0; n < ortak.ag.N; n++) {
+    D[n] = a[n] * (1 - f) + c[n] * f;
+    if (ortak.SB && ortak.SB[i] && ortak.SB[j]) D[n] = Math.max(D[n], ortak.SB[i][n] * (1 - f) + ortak.SB[j][n] * f);
+  }
+  ortak.G.dug.needsUpdate = true;
+  const e = ortak.G.ken.image.data,
+    wa = ortak.W[i],
+    wc = ortak.W[j];
+  for (let n = 0; n < ortak.ag.E; n++) e[n * 2] = Math.min(999, wa[n] * (1 - f) + wc[n] * f);
+  const y = st.son && !st.bulus ? ortak.yollar[f < 0.5 ? i : j] : null;
+  if (y !== ortak.sonYol) {
+    for (let n = 0; n < ortak.ag.E; n++) e[n * 2 + 1] = 0;
+    if (y) for (const n of y) e[n * 2 + 1] = 1;
+    ortak.sonYol = y;
+  }
+  ortak.G.ken.needsUpdate = true;
+}
