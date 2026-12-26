@@ -35,6 +35,14 @@
   <p id="kartnot"></p>
   <p id="kartipuc"></p>
 </section>
+<section id="semtkart" hidden aria-live="polite">
+  <button id="semtkapat" type="button" aria-label="Semt seçimini kaldır">×</button>
+  <h2 id="semtbas"></h2>
+  <p id="semtsoz"></p>
+  <svg id="semtgrafik" role="img" aria-label="Seçilen semtin saat saat kaybettiği dakika"></svg>
+  <ol id="semtliste"></ol>
+  <button id="semtgit" type="button">Buradan kaç dakika?</button>
+</section>
 <button id="ucusbit" type="button" hidden>Uçuşu bitir</button>
 </header>
 
@@ -42,6 +50,7 @@
   <button type="button" data-kip="trafik" aria-pressed="true">Trafik</button>
   <button type="button" data-kip="erisim" aria-pressed="false">Kaç dakika?</button>
   <button type="button" data-kip="buk" aria-pressed="false">Şehri bük</button>
+  <button type="button" data-kip="semt" aria-pressed="false">Semtler</button>
 </nav>
 <div id="lejant"></div>
 
@@ -73,6 +82,7 @@
   <p>Yaklaşık 8.000 kilometrelik ana yol ağında her parçaya bir gece hızı verildi, sonra o karenin o saatteki yavaşlamasıyla çarpıldı. Yolculuk boyunca saatin ilerlemesi hesaba katılmıyor.</p>
   <p>Yıllık kayıp, 230 iş günü boyunca 08’de gidiş ve 18’de dönüşün, 2024’ün ortalama hafta içi hızlarıyla, gece 04’teki en kısa süreden fazlasıdır. Her saat kendi en kısa yolunu izler. Köprü ve tünel ücretleri hesaba katılmaz.</p>
   <p>“Yavaş gün”, on günde yaklaşık bir yaşanan kötü gündür. Çıkış önerisi varıştan geriye doğru, yolun her parçası oradan geçilen saatin hızıyla hesaplanır. 146 yolda, 2024’ün gerçek günleriyle sınandı: önerilen saatte çıkan, hafta içi günlerin yaklaşık %4’ünde geç kalırdı; yalnız ortalamaya güvenen ise yarısında. En kötü çıkan yolda bu oran %18’di. Park ve kavşak payını siz ekleyin.</p>
+  <p>“Semtler” görünümünde her sütun, o semtten öteki bütün semtlere giden yolların ortalamasıdır; yükseklik bu sürenin gece 04’tekinin kaç katına çıktığıdır. Bütün semtler eşit sayıldı, nüfus hesaba katılmadı. Yakın sıralardaki semtlerin farkı küçüktür; tam sıraya değil, genel yere bakın.</p>
   <h3>Neye güvenmemeli?</h3>
   <ul><li>Dakikalar tahmindir, navigasyon yerine geçmez. Kavşak beklemesi, park arama, dönüş yasakları ve ara sokaklar yok; gerçek yolculuk genelde daha uzun sürer.</li><li>Harita kuzeyde İstanbul Havalimanı’na, batıda Büyükçekmece’ye, doğuda Tuzla’ya kadar uzanır; Silivri, Çatalca ve Şile yok.</li><li>Hız kare başına tek sayı: aynı karedeki iki yön ya da yan yol ile otoyol ayrılmıyor. Sabah ve akşam köprüde oluşan tek yönlü kuyruk bu yüzden görünmez.</li><li>Uçuşta bütün yolculuk, çıkış saatinin hızıyla gidilir.</li><li>Veriyi hangi araçların ürettiği açıklanmıyor. Araç sayısı trafiğin tamamı değildir.</li><li>Akan ışıkların yoğunluğu ölçümden, tek tek araçların yeri canlandırmadan gelir. Binaların çoğunun yüksekliği tahminidir; arazi ve binalar okunsun diye yükseltildi.</li></ul>
   <h3>Kaynaklar</h3>

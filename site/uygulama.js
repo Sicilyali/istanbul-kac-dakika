@@ -8,13 +8,16 @@ const $ = s => document.querySelector(s), tl = (n, k = 0) => n.toLocaleString('t
 const telefon = matchMedia('(max-width:760px),(pointer:coarse)').matches, az = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const M = [111320 * Math.cos(41.02 * Math.PI / 180), 111070], km = (lo, la) => [(lo - 29) * M[0] / 1000, (la - 41.02) * M[1] / 1000];
 const YER = [['Taksim', 28.9850, 41.0370], ['Kadıköy İskele', 29.0235, 40.9925], ['Levent', 29.0110, 41.0790], ['Eminönü', 28.9710, 41.0170], ['Üsküdar İskele', 29.0150, 41.0270], ['Beşiktaş İskele', 29.0070, 41.0415], ['Mecidiyeköy', 28.9950, 41.0670], ['Maslak', 29.0200, 41.1110], ['Sabiha Gökçen Havalimanı', 29.3095, 40.9060], ['İstanbul Havalimanı', 28.7420, 41.2600], ['Bostancı', 29.0940, 40.9530], ['Yenikapı', 28.9510, 41.0050], ['Bakırköy Meydan', 28.8720, 40.9800], ['Ümraniye Meydan', 29.0980, 41.0260], ['Beylikdüzü Meydan', 28.6420, 41.0010], ['Sultanahmet', 28.9760, 41.0060], ['Galata Kulesi', 28.9741, 41.0256], ['Eski Atatürk Havalimanı', 28.8160, 40.9790], ['Haydarpaşa', 29.0190, 40.9965], ['Zincirlikuyu', 29.0130, 41.0670], ['Kozyatağı', 29.0980, 40.9760], ['Mahmutbey', 28.8080, 41.0560]].filter(y => y[2] < 41.29);
+// halkın kullandığı, resmî mahalle listesinde olmayan semt adları (yaklaşık orta nokta)
+const HALK = [['Moda', 29.0255, 40.981, 'Kadıköy'], ['Bahariye', 29.029, 40.9855, 'Kadıköy'], ['Kalamış', 29.037, 40.9775, 'Kadıköy'], ['Nişantaşı', 28.9925, 41.051, 'Şişli'], ['Maçka', 28.9945, 41.045, 'Şişli'], ['Osmanbey', 28.987, 41.0525, 'Şişli'], ['Kurtuluş', 28.9815, 41.049, 'Şişli'], ['Bomonti', 28.98, 41.058, 'Şişli'], ['Okmeydanı', 28.966, 41.059, 'Şişli'], ['Karaköy', 28.977, 41.024, 'Beyoğlu'], ['Şişhane', 28.9735, 41.0285, 'Beyoğlu'], ['Akatlar', 29.027, 41.084, 'Beşiktaş'], ['4. Levent', 29.007, 41.086, 'Beşiktaş'], ['Fener', 28.951, 41.0295, 'Fatih'], ['Edirnekapı', 28.936, 41.029, 'Fatih'], ['Laleli', 28.956, 41.01, 'Fatih'], ['Çemberlitaş', 28.9715, 41.0085, 'Fatih'], ['Kapalıçarşı', 28.968, 41.0107, 'Fatih'], ['Sirkeci', 28.977, 41.0145, 'Fatih'], ['Unkapanı', 28.962, 41.0185, 'Fatih'], ['Merter', 28.887, 41.008, 'Güngören'], ['Florya', 28.79, 40.975, 'Bakırköy'], ['İkitelli', 28.798, 41.062, 'Başakşehir'], ['Kemerburgaz', 28.913, 41.16, 'Eyüpsultan'], ['Eyüp Sultan Camii', 28.934, 41.048, 'Eyüpsultan'], ['Çamlıca', 29.069, 41.028, 'Üsküdar'], ['Küçükyalı', 29.122, 40.948, 'Maltepe'], ['Dragos', 29.151, 40.906, 'Kartal'], ['Samandıra', 29.223, 40.988, 'Sancaktepe']];
 const GUN = {
   hici: ['Hafta içi', 'Hafta içi günlerin ortalaması, 2024', [2024, 10, 15]], hsonu: ['Hafta sonu', 'Hafta sonu günlerinin ortalaması, 2024', [2024, 10, 13]], cum: ['Cuma', 'Cuma günlerinin ortalaması, 2024', [2024, 10, 18]],
   ramazan: ['Ramazan', 'Ramazan’da hafta içi, 2024', [2024, 3, 26]], kar: ['Kar fırtınası', '24 Ocak 2022, Pazartesi', [2022, 1, 24]], yasak: ['Sokağa çıkma yasağı', '12 Nisan 2020, Pazar', [2020, 4, 12]], mart8: ['8 Mart 2024', 'Ramazan’dan önceki son cuma', [2024, 3, 8]] };
 const KAR = [.21, .24, .21, .21, .21, .14, .07, .07, 0, .07, 0, 0, .07, .14, .07, 0, 0, 0, .04, .07, .07, .49, .74, .74]; // ERA5, cm/saat
 
-const st = { gun: 'hici', saat: 18, kip: 'trafik', oynuyor: false, org: null, son: null, hedefSaat: null, simdi: null };
-let d, b, ag, G, K, W, SO = null, yerler, yuk, yw, yh, alan = [], sure = [], yollar = [], morfHedef = 0, erHedef = 0, karHedef = 0, ucus = null, kirli = true;
+let semt = [];
+const st = { semt: null, gun: 'hici', saat: 18, kip: 'trafik', oynuyor: false, org: null, son: null, hedefSaat: null, simdi: null };
+let d, b, ag, G, K, W, SO = null, yerler, yuk, yw, yh, alan = [], sure = [], yollar = [], morfHedef = 0, erHedef = 0, semtHedef = 0, karHedef = 0, ucus = null, kirli = true;
 const etiketler = [];
 const GECIS = [['15 Temmuz Köprüsü', '#ff9152'], ['Fatih Sultan Mehmet Köprüsü', '#5cc8d6'], ['Avrasya Tüneli', '#b99bff'], ['Yavuz Sultan Selim Köprüsü', '#a8cf6a']];
 const YAVAS = ['hici', 'cum', 'hsonu', 'ramazan'], WYS = []; // yavaş gün hızları (veri: hy)
@@ -33,14 +36,15 @@ async function resim(a) { const i = await createImageBitmap(new Blob([a], { type
 const nefes = () => new Promise(r => setTimeout(r));
 async function basla() {
   let n = 0; const il = k => { n += k; $('#dolu').style.width = Math.min(96, n / 96283) + '%'; };
-  const [v, j, z, y] = await Promise.all(['veri-paket.json', 'veri.json', 'zemin.png', 'yukselti.png'].map(u => indir(u, il)));
+  const [v, j, z, y, sm] = await Promise.all(['veri-paket.json', 'veri.json', 'zemin.png', 'yukselti.png', 'semt.json'].map(u => indir(u, il)));
   b = JSON.parse(new TextDecoder().decode(j)); d = ac(await ac_gz(v), b); await nefes(); ag = new Ag(d, b); await nefes();
+  semt = JSON.parse(new TextDecoder().decode(sm)).map(([ad, il, x, y, ...t]) => ({ ad, il, x: x / 1000, y: y / 1000, t, k: t.map(v => Math.max(0, v / t[4] - 1)) }));
   const zi = await resim(z), yi = await resim(y); yw = yi.width; yh = yi.height; const hf = new Uint16Array(yw * yh); yuk = new Float32Array(yw * yh);
   for (let i = 0; i < yuk.length; i++) { yuk[i] = (yi.data[i * 4] * 256 + yi.data[i * 4 + 1]) / 64000 * BUYUT; hf[i] = THREE.DataUtils.toHalfFloat(yuk[i]); }
-  await nefes(); G = sahneKur($('#sahne'), d, b, ag, { yuk: hf, yw, yh, zem: zi.data, zw: zi.width, zh: zi.height }, telefon);
+  await nefes(); G = sahneKur($('#sahne'), d, b, ag, { yuk: hf, yw, yh, semt, zem: zi.data, zw: zi.width, zh: zi.height }, telefon);
   K = new MapControls(G.C, G.R.domElement); K.enableDamping = true; K.dampingFactor = .09; K.minDistance = 1.2; K.maxDistance = 85; K.maxPolarAngle = 1.32; K.zoomToCursor = true;
   K.addEventListener('start', () => { ucus = null; });
-  yerler = [...YER.map(([a, lo, la]) => { const [x, y] = km(lo, la); return { ad: a, il: '', x, y, o: 2 }; }), ...b.yer.map(([a, il, x, y, o]) => ({ ad: a, il, x: x / 1000, y: y / 1000, o }))];
+  yerler = [...YER.map(([a, lo, la]) => { const [x, y] = km(lo, la); return { ad: a, il: '', x, y, o: 2 }; }), ...HALK.map(([a, lo, la, il]) => { const [x, y] = km(lo, la); return { ad: a, il, x, y, o: 1.5 }; }), ...b.yer.map(([a, il, x, y, o]) => ({ ad: a, il, x: x / 1000, y: y / 1000, o }))];
   { const q = yerler.find(y => y.ad === 'Beykoz' && y.o === 1); if (q) [q.x, q.y] = km(29.0985, 41.1235); } // merkez: ilçe ortası ormana düşüyor
   for (const y of yerler) { y.n = ag.yakin(y.x * 1000, y.y * 1000); const c = ag.dugum(y.n); y.uzak = Math.hypot(c[0] / 1000 - y.x, c[1] / 1000 - y.y) > 1.5; }
   etiketKur(); yerler = yerler.filter(y => !y.uzak); W = ag.sureler(0); boyut(); bakis('ana', 0); gunSec('hici', true); arayuz(); $('#dolu').style.width = '100%';
@@ -95,7 +99,7 @@ function dongu(z) {
   requestAnimationFrame(dongu); const dt = Math.min(.1, (z - once) / 1000 || 0); once = z; kalite(dt); const U = G.U; U.uT.value += az ? 0 : dt;
   if (st.oynuyor) { const s = st.saat + dt * 1.15; if (tekGun() && s >= 23.95) { saatKoy(23.95); oynat(false); } else saatKoy(s % 24); } else if (st.hedefSaat !== null && z > st.bekle) { const f = st.hedefSaat - st.saat, m = az ? 99 : dt * st.hiz; if (Math.abs(f) < m) { saatKoy(st.hedefSaat); st.hedefSaat = null; } else saatKoy(st.saat + Math.sign(f) * m); }
   const yak = (u, h, v) => { const f = h - u.value; if (Math.abs(f) < .002) { if (u.value !== h) u.value = h; } else u.value += f * Math.min(1, dt * v); };
-  yak(U.uMorf, morfHedef, az ? 99 : 2.1); yak(U.uErisim, erHedef, az ? 99 : 4); yak(U.uKar, karHedef, 2); U.uGecis.value = Math.min(1, U.uGecis.value + dt * 2);
+  yak(U.uMorf, morfHedef, az ? 99 : 2.1); yak(U.uErisim, erHedef, az ? 99 : 4); yak(U.uKar, karHedef, 2); yak(U.uSemt, semtHedef, az ? 99 : 2.2); G.sutun.visible = U.uSemt.value > .002; U.uGecis.value = Math.min(1, U.uGecis.value + dt * 2);
   if (kirli) { dokular(); kirli = false; }
   if (ucus) { ucus.t = Math.min(1, ucus.t + dt / ucus.s); const e = ucus.t < .5 ? 4 * ucus.t ** 3 : 1 - (-2 * ucus.t + 2) ** 3 / 2; G.C.position.lerpVectors(ucus.a, ucus.b, e); K.target.lerpVectors(ucus.c, ucus.d, e); if (ucus.t === 1) ucus = null; }
   if (ucak) ucusAdim(dt); K.update(); const T = K.target; T.x = Math.max(G.bb[0], Math.min(G.bb[2], T.x)); T.z = Math.max(-G.bb[3], Math.min(-G.bb[1], T.z));
@@ -129,7 +133,7 @@ function boyut() { const w = innerWidth, h = innerHeight; G.R.setPixelRatio(oran
 let kx = 0, ky = 0;
 function kaydir(dt) {
   const w = innerWidth, h = innerHeight, tu = document.body.classList.contains('turda'), ac = document.body.classList.contains('acilis'); let x = 0, y = 0;
-  if (!ac) { if (w > 760) x = -Math.min(w * .13, 190); else { const u = $('#ust').getBoundingClientRect().bottom, k = tu ? $('#tur') : $('#kart'), a = k.hidden || (ucak && !tu) ? h - 140 : k.getBoundingClientRect().top; y = h / 2 - (u + a) / 2; } }
+  if (!ac) { if (w > 760) x = -Math.min(w * .13, 190); else { const u = $('#ust').getBoundingClientRect().bottom, k = tu ? $('#tur') : st.kip === 'semt' ? $('#semtkart') : $('#kart'), a = k.hidden || (ucak && !tu) ? h - 140 : k.getBoundingClientRect().top; y = h / 2 - (u + a) / 2; } }
   const e = az ? 1 : Math.min(1, dt * 3); kx += (x - kx) * e; ky += (y - ky) * e; G.C.setViewOffset(w, h, kx, ky, w, h);
 }
 const BAKIS = { ana: [1.5, 1.5, 30, .92, .28], bogaz: [2.2, 3, 13, 1.12, -.45], bukuk: null, genis: [2, 1, 58, .62, 0] };
@@ -143,7 +147,7 @@ function etiketKur() {
   for (const y of yerler) if (y.o === 1) ekle(y.ad, y.x, y.y, 1);
   for (const [a, lo, la] of [['15 Temmuz Şehitler Köprüsü', 29.0340, 41.0455], ['Fatih Sultan Mehmet Köprüsü', 29.0612, 41.0912], ['Yavuz Sultan Selim Köprüsü', 29.1115, 41.2030]]) ekle(a, ...km(lo, la), 0);
   for (const t of [15, 30, 45, 60]) ekle(t + ' dakika', 0, 0, 3, 'halka').dk = t;
-  st.orgE = ekle('', 0, 0, 9, 'nokta'); st.sonE = ekle('', 0, 0, 8, 'nokta varis'); st.bulE = ekle('', 0, 0, 8.5, 'nokta bulus'); 
+  st.orgE = ekle('', 0, 0, 9, 'nokta'); st.sonE = ekle('', 0, 0, 8, 'nokta varis'); st.semE = [0, 1, 2, 3].map(i => { const q = ekle('', 0, 0, i ? 7 - i * .1 : 8.6, i ? 'sut' : 'sut secili'); q.ad = ''; q.s = 1; return q; }); st.bulE = ekle('', 0, 0, 8.5, 'nokta bulus'); 
 }
 const yukAl = (x, y) => { const u = (x - G.bb[0]) / (G.bb[2] - G.bb[0]) * (yw - 1), v = (G.bb[3] - y) / (G.bb[3] - G.bb[1]) * (yh - 1); return u < 0 || v < 0 || u >= yw || v >= yh ? 0 : yuk[Math.round(v) * yw + Math.round(u)]; };
 const dugT = n => G.dug.image.data[n];
@@ -153,11 +157,11 @@ function etiketYerles() {
   const w = innerWidth, h = innerHeight, m = G.U.uMorf.value, uz = G.C.position.distanceTo(K.target), kutu = [], hesapla = sayac++ % 6 === 0;
   for (const q of [...etiketler].sort((a, c) => c.o - a.o)) {
     let x = q.x, y = q.y, gor = true;
-    if (q.dk) { gor = m > .5 && st.org; if (gor) { x = st.org.x + Math.sin(.6) * q.dk * KDK; y = st.org.y + Math.cos(.6) * q.dk * KDK; } } else if (q.o >= 8) { gor = !!(q.o === 9 ? st.org : q.o === 8 ? st.son : st.bulus && q.x) && st.kip !== 'trafik'; if (gor) [x, y] = bukNokta(q.x, q.y, q.n); } else { [x, y] = bukNokta(q.x, q.y, q.n); if (q.o === 0) gor = uz < 24 && m < .1; else gor = uz < 95 && !(m > .3 && q.ad === 'Adalar'); }
+    if (q.s) { gor = st.kip === 'semt' && !!q.ad; } else if (q.dk) { gor = m > .5 && st.org; if (gor) { x = st.org.x + Math.sin(.6) * q.dk * KDK; y = st.org.y + Math.cos(.6) * q.dk * KDK; } } else if (q.o >= 8) { gor = !!(q.o === 9 ? st.org : q.o === 8 ? st.son : st.bulus && q.x) && st.kip !== 'trafik' && st.kip !== 'semt'; if (gor) [x, y] = bukNokta(q.x, q.y, q.n); } else { [x, y] = bukNokta(q.x, q.y, q.n); if (q.o === 0) gor = uz < 24 && m < .1; else gor = uz < 95 && !(m > .3 && q.ad === 'Adalar'); }
     if (!gor) { q.e.style.opacity = 0; q.g = 0; continue; }
-    V3.set(x, (q.o === 0 ? .1 : yukAl(q.x, q.y)) * (1 - m) + .03, -y).project(G.C); const sx = (V3.x + 1) / 2 * w, sy = (1 - V3.y) / 2 * h; if (!q.en) q.en = q.e.offsetWidth || 60;
+    V3.set(x, (q.s ? q.kh * G.U.uSemt.value : 0) + (q.o === 0 ? .1 : yukAl(q.x, q.y)) * (1 - m) + .03, -y).project(G.C); const sx = (V3.x + 1) / 2 * w, sy = (1 - V3.y) / 2 * h; if (!q.en) q.en = q.e.offsetWidth || 60;
     const X = Math.round((sx - q.en / 2) * 2) / 2, Y = Math.round((sy - (q.o >= 8 ? 32 : 8)) * 2) / 2; q.e.style.transform = `translate(${X}px,${Y}px)`;
-    if (hesapla) { const r = [X - 8, Y - 6, X + q.en + 8, Y + (q.o >= 8 ? 46 : 22)]; gor = !(q.o < 8 && w > 760 && X + q.en > w - 290 && Y < 120) && V3.z < 1 && X > 4 && X + q.en < w - (w > 760 ? 128 : 4) && Y > 0 && Y < h - 130 && !(q.o < 8 && X < 370 && Y < 320 && w > 760) && !(q.o < 8 && w <= 760 && Y < 250) && !kutu.some(k => r[0] < k[2] && r[2] > k[0] && r[1] < k[3] && r[3] > k[1]); if (gor) kutu.push(r); q.e.style.opacity = gor ? (q.o === 1 || q.o === 0 ? .85 : 1) : 0; }
+    if (hesapla) { const r = [X - 8, Y - 6, X + q.en + 8, Y + (q.o >= 8 ? 46 : 22)]; gor = !(q.o < 8 && w > 760 && X + q.en > w - 290 && Y < 120) && V3.z < 1 && X > 4 && X + q.en < w - (w > 760 ? 128 : 4) && Y > 0 && Y < h - 130 && !(q.o < 8 && X < 370 && Y < 320 && w > 760) && !(q.o < 8 && w <= 760 && Y < (q.s ? 262 : 250)) && !kutu.some(k => r[0] < k[2] && r[2] > k[0] && r[1] < k[3] && r[3] > k[1]); if (gor) kutu.push(r); q.e.style.opacity = gor ? (q.o === 1 || q.o === 0 ? .85 : 1) : 0; }
   }
 }
 
@@ -167,9 +171,11 @@ const ss = s => { const m = Math.round(s * 60 / 5) * 5 % 1440; return String(m /
 const oz = () => b.ozet[st.gun].map(a => a[0]);
 function yazilar() {
   if (ucak) return; if (st.bulus && bulusS.length === 24) { const q = bulusS[dilim()][0]; if (st.bulE.ad !== q.y.ad) { etiketYaz(st.bulE, noktaYap(q.y)); st.bulE.ad = q.y.ad; } }
+  if (st.kip === 'semt') semtCiz();
   $('#saat').textContent = ss(st.saat); $('#surgu').value = Math.round(st.saat * 60) % 1440; $('#surgu').setAttribute('aria-valuetext', ss(st.saat)); const o = ara(oz()), y = Math.round((1 - o) * 100);
   const c = $('#cumle'), a = $('#altcumle'); c.replaceChildren(); const B = t => { const e = document.createElement('b'); e.textContent = t; return e; };
-  if (st.org && alan.filter(x => x).length === 24 && st.kip !== 'trafik') { if (st.bulus) { const q = bulusS[dilim()][0]; c.append('Ortada: ', B(q.y.ad)); a.textContent = `Saat ${aralik(dilim())} arasında iki taraf da en geç ${Math.round(Math.max(q.a, q.b))} dakikada varır.`; } else if (st.son) { c.append(`${st.org.ad} – ${st.son.ad} `, B(`${Math.round(ara(sure))} dakika`)); a.textContent = `Saat ${aralik(dilim())} arası. Günün en kısası ${Math.round(Math.min(...sure))} dakika.`; } else { c.append(`${st.org.ad}${den(st.org.ad)} `, B('30 dakikada'), ' ', B(`${tl(Math.round(ara(alan) / 10) * 10)} km`), ' yola ulaşılıyor.'); a.textContent = st.kip === 'buk' ? 'Bu haritada uzaklık kilometre değil, dakikadır. Her halka 15 dakika.' : `Saat ${aralik(dilim())} arası. Günün en genişi ${tl(Math.round(Math.max(...alan) / 10) * 10)} km.`; } }
+  if (st.kip === 'semt') { const s = st.semt || semtSira()[0], v = s.k[dilim()]; if (v < .05) { c.append('Bütün semtler gece hızında.'); a.textContent = 'Saati ilerletin, sütunlar yükselsin.'; } else { c.append(`${s.ad} geceye göre `, B(kat(v)), ' uzak.'); a.textContent = `Öteki semtlere yol, gece 04’tekinin ${kat(v)}ı. Saat ${aralik(dilim())} arası${st.semt ? '' : ', en çok uzaklaşan semt'}.`; } }
+  else if (st.org && alan.filter(x => x).length === 24 && st.kip !== 'trafik') { if (st.bulus) { const q = bulusS[dilim()][0]; c.append('Ortada: ', B(q.y.ad)); a.textContent = `Saat ${aralik(dilim())} arasında iki taraf da en geç ${Math.round(Math.max(q.a, q.b))} dakikada varır.`; } else if (st.son) { c.append(`${st.org.ad} – ${st.son.ad} `, B(`${Math.round(ara(sure))} dakika`)); a.textContent = `Saat ${aralik(dilim())} arası. Günün en kısası ${Math.round(Math.min(...sure))} dakika.`; } else { c.append(`${st.org.ad}${den(st.org.ad)} `, B('30 dakikada'), ' ', B(`${tl(Math.round(ara(alan) / 10) * 10)} km`), ' yola ulaşılıyor.'); a.textContent = st.kip === 'buk' ? 'Bu haritada uzaklık kilometre değil, dakikadır. Her halka 15 dakika.' : `Saat ${aralik(dilim())} arası. Günün en genişi ${tl(Math.round(Math.max(...alan) / 10) * 10)} km.`; } }
   else { c.append(...(y >= 2 ? ['Şehir geneli gece hızından ', B(`%${y}`), ' yavaş.'] : ['Yollar gece kadar açık.'])); a.textContent = arter[dilim()] >= 2 ? `Otoyol ve ekspres yollarda %${arter[dilim()]}. ${GUN[st.gun][1]}.` : GUN[st.gun][1] + '.'; }
   $('#gunadi').textContent = GUN[st.gun][st.kip === 'trafik' ? 0 : 1]; const im = $('#egri .im'); if (im) im.setAttribute('transform', `translate(${st.saat / 24 * $('#cizelge').clientWidth},0)`); kartIm();
 }
@@ -180,7 +186,7 @@ function egriCiz() {
   s.innerHTML = `<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y(.7)}" y2="${y(1)}"><stop offset="0" stop-color="#ed1b24"/><stop offset=".4" stop-color="#ff7a2e"/><stop offset=".72" stop-color="#f2dcae"/><stop offset="1" stop-color="#8fc2cc"/></linearGradient><clipPath id="k"><rect width="${w}" height="${h}"/></clipPath></defs><g clip-path="url(#k)">${st.gun !== 'hici' ? `<path d="${ters(n)}" fill="none" stroke="#f4efe6" stroke-opacity=".35" stroke-dasharray="3 4"/>` : ''}<path d="${ters(a)}L${w * 1.03} ${h}L${-w * .03} ${h}Z" fill="url(#g)" opacity=".22"/><path d="${ters(a)}" fill="none" stroke="url(#g)" stroke-width="2.5"/></g>` + [0, 3, 6, 9, 12, 15, 18, 21].map(k => `<text x="${k / 24 * w}" y="${h + 16}"${k ? ' text-anchor="middle"' : ''}>${String(k).padStart(2, '0')}</text>`).join('') + `<g class="im"><path d="M0 -4V${h}" stroke="#fff" stroke-width="2"/><circle cy="${h}" r="6" fill="#fff"/></g>`;
 }
 function kartCiz() {
-  const k = $('#kart'); if (!st.org || st.kip === 'trafik' || document.body.classList.contains('turda')) { k.hidden = true; $('#hizli').hidden = false; return; }
+  const k = $('#kart'); $('#semtkart').hidden = st.kip !== 'semt' || document.body.classList.contains('turda'); if (st.kip === 'semt') { k.hidden = $('#hizli').hidden = true; semtYaz(); return; } if (!st.org || st.kip === 'trafik' || document.body.classList.contains('turda')) { k.hidden = true; $('#hizli').hidden = false; return; }
   k.hidden = false; $('#hizli').hidden = true; document.body.classList.toggle('rotali', !!st.son); const a = st.bulus && st.son ? bulusS.map(q => Math.max(q[0].a, q[0].b)) : st.son ? sure : alan; $('#islem').hidden = !st.son; { const v = st.son && !st.bulus && st.gun === 'hici' && yil > 4; $('#yillik').hidden = !v; if (v) { const e = document.createElement('b'); e.textContent = `yaklaşık ${Math.round(yil)} saat`; $('#yillik').replaceChildren('Her iş günü 08’de gidip 18’de dönen, yılda ', e, ' trafiğe veriyor.'); } } $('#ucur').hidden = az || st.bulus; $('#bulus').textContent = st.bulus ? 'Yola dön' : 'Ortada buluşalım'; if (a.filter(x => x !== undefined).length < 24) return; const w = $('#grafik').clientWidth || 290, h = $('#grafik').clientHeight || 96; let mx = Math.max(...a); const eb = st.son ? a.indexOf(Math.min(...a)) : a.indexOf(mx), ek = st.son ? a.indexOf(mx) : a.indexOf(Math.min(...a));
   $('#kartbas').textContent = st.son ? `${st.org.ad} – ${st.son.ad}` : `${st.org.ad}: yarım saatte neresi?`; const B = t => { const e = document.createElement('b'); e.textContent = t; return e; }, s2 = aralik;
   if (st.bulus && st.son) { $('#kartbas').textContent = 'Ortada nerede buluşmalı?'; $('#kartsoz').replaceChildren(`Biri ${st.org.ad}${den(st.org.ad)}, öteki ${st.son.ad}${den(st.son.ad)} çıkarsa, geç kalanın en erken vardığı semtler:`); $('#kartnot').textContent = 'Saat saat, geç varanın süresi'; $('#kartipuc').textContent = 'Renkler ikisinin de vardığı dakikayı gösterir.'; }
@@ -205,15 +211,41 @@ function dilimYaz() {
   if (st.bulus && bulusS[i]) bulusS[i].forEach((q, k) => sat(k ? '#6d7376' : '#fff', q.y.ad + (q.y.il ? `, ${q.y.il}` : ''), `${Math.round(q.a)} + ${Math.round(q.b)} dk`, !k));
   else if (gecisS[i]) gecisS[i].map((t, k) => [t, k]).sort((p, q) => p[0] - q[0]).forEach(([t, k], s) => sat(GECIS[k][1], GECIS[k][0], `${Math.round(t)} dk`, !s));
 }
-function lejant() { $('#lejant').innerHTML = st.kip === 'trafik' ? [['#7fb0bd', 'açık'], ['#f2dcae', ''], ['#ff7829', ''], ['#ed1b24', 'yavaş']].map(([r, y]) => `<div><i style="background:${r}"></i>${y || '&nbsp;'}</div>`).join('') : [['#ffd77f', '15'], ['#ff7a33', '30'], ['#c93a5e', '45'], ['#5a3f9a', '60 dk']].map(([r, y]) => `<div><i style="background:${r}"></i>${y}</div>`).join(''); }
+function lejant() { $('#lejant').innerHTML = st.kip === 'semt' ? [['#33687a', '1'], ['#f5d699', '1,4'], ['#ff7326', '1,8'], ['#e61029', '2,2 kat']].map(([r, y]) => `<div><i style="background:${r}"></i>${y}</div>`).join('') : st.kip === 'trafik' ? [['#7fb0bd', 'açık'], ['#f2dcae', ''], ['#ff7829', ''], ['#ed1b24', 'yavaş']].map(([r, y]) => `<div><i style="background:${r}"></i>${y || '&nbsp;'}</div>`).join('') : [['#ffd77f', '15'], ['#ff7a33', '30'], ['#c93a5e', '45'], ['#5a3f9a', '60 dk']].map(([r, y]) => `<div><i style="background:${r}"></i>${y}</div>`).join(''); }
 
 // ---------- eylemler
 function saatKoy(s) { st.saat = (s + 24) % 24; G.U.uSaat.value = st.saat; if (SO) kirli = true; yazilar(); }
 function oynat(v) { st.oynuyor = v; st.hedefSaat = null; $('#oynat').setAttribute('aria-label', v ? 'Durdur' : 'Oynat'); $('#oynat path').setAttribute('d', v ? 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z' : 'M8 5l12 7-12 7z'); }
 function gunSec(g, ilk) { ucusBitir(true); if (!ilk && g === st.gun) return; st.gun = g; if (!ilk) G.gun(b.gun.indexOf(g)); karHedef = g === 'kar' ? 1 : 0; for (const x of document.querySelectorAll('#gunler button')) x.setAttribute('aria-pressed', x.dataset.gun === g); yenidenHesapla(); }
 function kipSec(k, ucma) { ucusBitir(true);
-  if (k !== 'trafik' && !st.org) orgKoy(yerler[0], true); const es = st.kip; st.kip = k; erHedef = k === 'trafik' ? 0 : 1; morfHedef = k === 'buk' ? 1 : 0; for (const x of document.querySelectorAll('#kip button')) x.setAttribute('aria-pressed', x.dataset.kip === k);
-  if (!ucma) { if (k === 'buk') buk(2.4); else if (es === 'buk') uc(st.org.x, st.org.y, 34, .8, .2, 2.2); } lejant(); kartCiz(); yazilar();
+  if (k === 'semt') gunSec('hici'); else if (k !== 'trafik' && !st.org) orgKoy(st.kip === 'semt' && st.semt || yerler[0], true); const es = st.kip; st.kip = k; semtHedef = k === 'semt' ? 1 : 0; document.body.classList.toggle('semtte', k === 'semt'); $('#arama').placeholder = k === 'semt' ? 'Semtinizi arayın' : st.org ? 'Nereye gideceksiniz?' : 'Nereden çıkıyorsunuz?'; erHedef = k === 'erisim' || k === 'buk' ? 1 : 0; morfHedef = k === 'buk' ? 1 : 0; for (const x of document.querySelectorAll('#kip button')) x.setAttribute('aria-pressed', x.dataset.kip === k);
+  if (!ucma) { if (k === 'buk') buk(2.4); else if (k === 'semt') uc(1.5, 1, innerWidth < 760 ? 52 : 46, 1.02, .28, 2.4); else if (es === 'buk' || es === 'semt' && k === 'erisim') uc(st.org.x, st.org.y, 34, .8, .2, 2.2); } lejant(); kartCiz(); yazilar();
+}
+// ---------- semtler: yolun gece süresinin kaç katına çıktığı
+const kat = v => { const s = tl(1 + v, 1); return `${s} kat`; };
+const semtSira = () => [...semt].sort((p, q) => q.k[dilim()] - p.k[dilim()]);
+const semtAd = s => s.il && s.il !== s.ad ? `${s.ad}, ${s.il}` : s.ad;
+function semtYakin(x, y, ad) { return semt.reduce((e, s) => { const m = Math.hypot(s.x - x, s.y - y) - (s.ad === ad ? .7 : 0); return m < e[1] ? [s, m] : e; }, [null, 1e9])[0]; }
+function semtSec(s) { st.semt = s; semt.forEach((q, i) => { G.semtS.array[i] = q === s ? 1 : 0; }); G.semtS.needsUpdate = true; oynat(false); semtYaz(); yazilar(); }
+// sütunlar saat dilimleri arasında yumuşak geçer, yazılar dilimin değerini gösterir
+function semtCiz() {
+  const [i, j, f] = kare(), D = G.semtK.array; semt.forEach((s, n) => { D[n] = s.k[i] * (1 - f) + s.k[j] * f; }); G.semtK.needsUpdate = true;
+  if (st.semtDilim !== dilim()) semtYaz(); for (const q of st.semE) if (q.sem) q.kh = (q.sem.k[i] * (1 - f) + q.sem.k[j] * f) * 4.2 + .3;
+}
+function semtYaz() {
+  if (st.kip !== 'semt') return; const h = st.semtDilim = dilim(), r = semtSira(), s = st.semt, B = t => { const e = document.createElement('b'); e.textContent = t; return e; };
+  const et = [s]; for (const q of r) { if (et.length === 4 || q.k[h] < .05) break; if (q !== s && et.every(k => !k || Math.hypot(k.x - q.x, k.y - q.y) > 5)) et.push(q); } st.semE.forEach((q, i) => { const k = et[i]; q.sem = k; q.ad = k ? k.ad : ''; q.e.textContent = q.ad; q.en = 0; if (k) { q.x = k.x; q.y = k.y; } });
+  $('#semtkapat').hidden = $('#semtgit').hidden = !s; $('#semtgrafik').toggleAttribute('hidden', !s); $('#semtbas').textContent = s ? semtAd(s) : 'Trafik en çok hangi semti uzaklaştırıyor?';
+  if (s) { const n = r.findIndex(q => q.k[h] <= s.k[h] + 1e-9) + 1; $('#semtsoz').replaceChildren('Öteki semtlere yol ortalama ', B(`${Math.round(s.t[h])} dk`), `, gece 04’te ${Math.round(s.t[4])} dk. `, ...(s.k[h] >= .05 ? [`${semt.length} semt içinde en çok uzaklaşan `, B(`${n}.`), ' semt.'] : [])); const w = $('#semtgrafik').clientWidth || 290, H = ($('#semtgrafik').clientHeight || 80) - 18, bw = w / 24, mx = Math.max(...s.k);
+    $('#semtgrafik').innerHTML = s.k.map((v, i) => `<rect x="${(i * bw + 1).toFixed(1)}" y="${(H - v / mx * (H - 4) - 1).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${(v / mx * (H - 4) + 1).toFixed(1)}" rx="2" fill="${i === h ? '#ffd27a' : '#6d7376'}"/>`).join('') + [0, 6, 12, 18].map(i => `<text x="${(i + .5) * bw}" y="${H + 16}" text-anchor="middle">${String(i).padStart(2, '0')}</text>`).join(''); }
+  else $('#semtsoz').textContent = 'Sütun, semtin öteki semtlere yolunun gece süresinin kaç katına çıktığını gösterir. Bir sütuna dokunun.';
+  $('#semtliste').replaceChildren(...(s ? [] : r[0].k[h] < .05 ? [] : [...r.slice(0, 4), r.at(-1)]).map((q, i) => { const e = document.createElement('li'), x = document.createElement('button'), n = document.createElement('span'); x.type = 'button'; n.textContent = i < 4 ? `${i + 1}.` : `${r.length}.`; x.append(n, semtAd(q), B(kat(q.k[h]))); x.onclick = () => { semtSec(q); }; e.append(x); return e; }));
+}
+// tıklanan yere ekranda en yakın sütun; üst üste gelirse öndeki
+function sutunBul(cx, cy) {
+  const P = new THREE.Vector3(), w = innerWidth, h = innerHeight, D = G.semtK.array, ek = (x, y, z) => { P.set(x, y, z).project(G.C); return [(P.x + 1) / 2 * w, (1 - P.y) / 2 * h, P.z]; }; let en = null, em = 1e9;
+  semt.forEach((s, i) => { const z = yukAl(s.x, s.y), [ax, ay, az1] = ek(s.x, z, -s.y); if (az1 > 1) return; const [bx, by] = ek(s.x, z + D[i] * 4.2, -s.y), L = (bx - ax) ** 2 + (by - ay) ** 2, t = L ? Math.max(0, Math.min(1, ((cx - ax) * (bx - ax) + (cy - ay) * (by - ay)) / L)) : 0, m = Math.hypot(ax + (bx - ax) * t - cx, ay + (by - ay) * t - cy), y = Math.max(m, 5) + az1 * 300; if (m < (telefon ? 26 : 18) && y < em) { em = y; en = s; } });
+  return en;
 }
 function noktaYap(y) { return { ad: y.ad, x: y.x, y: y.y, n: ag.yakin(y.x * 1000, y.y * 1000) }; }
 function etiketYaz(q, o) { q.e.textContent = o ? o.ad : ''; q.en = 0; if (o) { q.x = o.x; q.y = o.y; q.n = o.n; } }
@@ -222,6 +254,7 @@ function sonKoy(y, bek) { if (y && st.org && ag.yakin(y.x * 1000, y.y * 1000) ==
 function temizle() { st.org = st.son = null; sonYol = undefined; etiketYaz(st.orgE); etiketYaz(st.sonE); $('#arama').placeholder = 'Nereden çıkıyorsunuz?'; if (st.kip !== 'trafik') kipSec('trafik'); yenidenHesapla(); }
 function adBul(x, y) { let en = 9, r = null; for (const q of yerler) { const m = Math.hypot(q.x - x, q.y - y) * (q.o === 2 ? .8 : q.o === 1 ? 1.3 : 1); if (m < en) { en = m; r = q; } } return r && en < 2.5 ? r.ad : 'Seçilen nokta'; }
 function tikla(e) {
+  if (st.kip === 'semt') { const i = sutunBul(e.clientX, e.clientY); if (i) semtSec(i); return; }
   const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), G.C); const o = r.ray.origin, v = r.ray.direction; if (v.y >= 0) return; let x, y;
   if (G.U.uMorf.value > .5) { const t = -o.y / v.y, X = o.x + v.x * t, Y = -(o.z + v.z * t); let en = 1e9, n = 0; for (let i = 0; i < ag.N; i++) { const [a, c] = ag.dugum(i), q = bukNokta(a / 1000, c / 1000, i), m = (q[0] - X) ** 2 + (q[1] - Y) ** 2; if (m < en) { en = m; n = i; } } if (en > 9) return; [x, y] = ag.dugum(n).map(a => a / 1000); }
   else { let t = 0; const son = -o.y / v.y; for (t = (o.y - 1) / -v.y; t < son; t += .04) if (o.y + v.y * t <= yukAl(o.x + v.x * t, -(o.z + v.z * t))) break; x = o.x + v.x * t; y = -(o.z + v.z * t); }
@@ -239,12 +272,14 @@ function arayuz() {
   { const x = document.createElement('button'); x.type = 'button'; x.textContent = 'Şu an'; x.id = 'simdi'; x.onclick = () => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(q => [q.type, q.value])); ucusBitir(true); gunSec({ Fri: 'cum', Sat: 'hsonu', Sun: 'hsonu' }[p.weekday] || 'hici'); st.simdi = +p.hour + p.minute / 60; saatKoy(st.simdi); oynat(false); yetisYaz(); }; gk.prepend(x); }
   $('#ucur').onclick = ucusBasla; $('#ucusbit').onclick = () => ucusBitir(); $('#bulus').onclick = () => { st.bulus = !st.bulus; st.bulE.ad = null; sonYol = undefined; yenidenHesapla(); };
   $('#kartkapat').onclick = () => { if (st.bulus) { $('#bulus').click(); return; } if (st.son) sonKoy(null); else temizle(); };
+  $('#semtkapat').onclick = () => semtSec(null); $('#semtgit').onclick = () => { const s = st.semt; sonKoy(null, true); orgKoy(s, true); kipSec('erisim'); };
+  $('#semtgrafik').onclick = e => { const r = $('#semtgrafik').getBoundingClientRect(); git(Math.min(23, Math.max(0, Math.floor((e.clientX - r.left) / r.width * 24))) + .5); };
   $('#yakin').onclick = () => yakinlas(.62); $('#uzak').onclick = () => yakinlas(1.6); $('#basla').onclick = () => st.kip === 'buk' ? buk(1.4) : bakis('ana', 1.6);
   $('#hakkinda').onclick = () => $('#bilgi').showModal(); $('#bilgikapat').onclick = () => $('#bilgi').close(); $('#bilgi').onclick = e => { if (e.target === $('#bilgi')) $('#bilgi').close(); };
   const t = $('#sahne'); let bx, by, bz; t.addEventListener('pointerdown', e => { bx = e.clientX; by = e.clientY; bz = e.timeStamp; $('#arama').blur(); }); t.addEventListener('pointerup', e => { if (Math.hypot(e.clientX - bx, e.clientY - by) < 6 && e.timeStamp - bz < 450 && !ucak && !document.body.classList.contains('turda')) tikla(e); });
   t.tabIndex = 0; t.addEventListener('keydown', e => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (k) { const m = G.C.position.distanceTo(K.target) * .08; for (const p of [G.C.position, K.target]) { p.x += k[0] * m; p.z -= k[1] * m; } e.preventDefault(); } else if (e.key === '+' || e.key === '=') yakinlas(.75); else if (e.key === '-') yakinlas(1.33); else if (e.key === 'Enter') { tikla({ clientX: innerWidth / 2 - kx, clientY: innerHeight / 2 - ky }); e.preventDefault(); } else if (e.key === ' ') { oynat(!st.oynuyor); e.preventDefault(); } });
   const a = $('#arama'), l = $('#sonuclar'); let bul = [], sec = 0, bos = false; const ciz = () => { l.replaceChildren(...bul.map((y, i) => { const x = document.createElement('li'); x.setAttribute('role', 'option'); x.setAttribute('aria-selected', i === sec); x.textContent = y.ad; const s = document.createElement('span'); s.textContent = y.il; x.append(s); x.onpointerdown = e => { e.preventDefault(); yereGit(y); }; return x; })); if (bos && !bul.length) { const x = document.createElement('li'); x.className = 'bos'; x.textContent = 'Bulunamadı ya da karayoluyla gidilmiyor.'; l.append(x); } a.setAttribute('aria-expanded', bul.length > 0); };
-  const yereGit = y => { bul = []; ciz(); bos = false; ciz(); a.blur(); if (st.org && st.kip !== 'trafik') sonKoy(y); else { sonKoy(null, true); orgKoy(y); uc(y.x, y.y, 26, .85, .2, 2); } };
+  const yereGit = y => { bul = []; ciz(); bos = false; ciz(); a.blur(); if (st.kip === 'semt') { semtSec(semtYakin(y.x, y.y, y.ad)); a.value = ''; return; } if (st.org && st.kip !== 'trafik') sonKoy(y); else { sonKoy(null, true); orgKoy(y); uc(y.x, y.y, 26, .85, .2, 2); } };
   a.oninput = () => { const s = sade(a.value.trim()); bos = s.length > 1; bul = s.length < 2 ? [] : yerler.map(y => [y, sade(y.ad)]).filter(([, n]) => n.includes(s)).sort((p, q) => (q[1].startsWith(s) - p[1].startsWith(s)) || q[0].o - p[0].o || p[1].length - q[1].length).slice(0, 6).map(p => p[0]); sec = 0; ciz(); };
   a.onkeydown = e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { sec = (sec + (e.key === 'ArrowDown' ? 1 : bul.length - 1)) % (bul.length || 1); ciz(); e.preventDefault(); } else if (e.key === 'Enter' && bul[sec]) yereGit(bul[sec]); else if (e.key === 'Escape') { bos = false; bul = []; ciz(); } }; a.onblur = () => { bul = []; bos = false; ciz(); };
   addEventListener('keydown', e => { if (e.key === 'Escape') { if (tur >= 0) turBitir(); else ucusBitir(); } });
@@ -265,6 +300,7 @@ const HIKAYE = [
   ['İftarda yollar boşalıyor', () => `2024 Ramazan’ında hafta içi saat 18’de şehir **%${yz('ramazan', 18)}** yavaştı. Saat 19’da, iftar vaktinde, **%${yz('ramazan', 19)}**. Sıradan bir hafta içi o saatte hâlâ %${yz('hici', 19)}.`, () => { gunSec('ramazan'); kipSec('trafik', true); bakis('ana', 2.6); if (st.saat > 18.5 || st.saat < 16) saatKoy(17.5); git(19.5); }],
   ['Beş yılın en yavaş saati', () => `24 Ocak 2022, kar fırtınası. Saat 23’te şehir gece hızının **yarısından** azına düştü. O saatte yollar normalde bomboştur: sıradan bir hafta içi yavaşlama %${yz('hici', 23)}.`, () => { gunSec('kar'); kipSec('trafik', true); bakis('bogaz', 2.6); if (st.saat < 12) saatKoy(17.5); git(23.4); }],
   ['Şehrin sustuğu gün', () => { const t = g => b.ozet[g].reduce((s, a) => s + a[1], 0); return `12 Nisan 2020, sokağa çıkma yasağı. Ölçülen araç sayısı 2024’ün sıradan bir hafta sonunun **%${Math.round(t('yasak') / t('hsonu') * 100)}**’i kadar; beş yılın en boş günlerinden biri. Akşam trafiği hiç başlamadı.`; }, () => { gunSec('yasak'); kipSec('trafik', true); bakis('ana', 2.6); git(18.5); }],
+  ['Akşam uzağa taşınan semtler', () => { const m = semt.find(s => s.ad === 'Maslak'); return `Her sütun bir semt. Gece 04’te Maslak’tan öteki semtlere yol ortalama **${Math.round(m.t[4])} dakika**, akşam 18’de **${Math.round(m.t[18])}**. Sütun yükseldikçe semt geceye göre daha çok uzaklaşıyor.`; }, () => { gunSec('hici'); st.semt = null; kipSec('semt'); saatKoy(4.5); git(18.5, 3.2, 2400); }],
   ['Sizin İstanbul’unuz kaç dakika?', () => 'Evinizi ya da işinizi arayın, haritaya dokunun, şehri bükün. İkinci bir yer seçince en iyi saati, hangi köprüden geçileceğini ve ortada nerede buluşulacağını görürsünüz.', () => { gunSec('hici'); kipSec('trafik', true); bakis('ana', 2.6); oynat(!az); }]];
 function turGit(i) { if (i < 0) return; if (i >= HIKAYE.length) return turBitir(); tur = i; ucusBitir(true); const [a, s, f] = HIKAYE[i]; document.body.classList.add('turda'); $('#tur').hidden = false; $('#kart').hidden = true; f(); $('#tursay').textContent = `${i + 1} / ${HIKAYE.length}`; $('#turbas').textContent = a; $('#tursoz').replaceChildren(...s().split('**').map((t, k) => { if (k % 2) { const e = document.createElement('b'); e.textContent = t; return e; } return t; })); turGrafik(i === 3); $('#turgeri').hidden = i === 0; $('#turkapat').hidden = i === HIKAYE.length - 1; $('#turileri').textContent = i === HIKAYE.length - 1 ? 'Kendim deneyeyim' : 'Devam'; }
 // cuma ile öteki hafta içi günler, 10–17 arası yavaşlama
@@ -276,5 +312,5 @@ function turGrafik(v) {
 function turBaslat() { turGit(0); $('#turileri').focus({ preventScroll: true }); }
 function turBitir() { tur = -1; ucusBitir(true); $('#tur').hidden = true; st.hedefSaat = null; document.body.classList.remove('turda'); if (st.gun !== 'hici') gunSec('hici'); if (st.kip === 'trafik') temizle(); kartCiz(); $('#arama').focus({ preventScroll: true }); }
 
-window.__uyg = { st, saatKoy, gunSec, kipSec, orgKoy, sonKoy, ucusBasla, uc, get ucak() { return ucak; }, get gecisS() { return gecisS; }, get yavasS() { return yavasS; }, get bulusS() { return bulusS; }, oynat, get ag() { return ag; }, get b() { return b; }, get d() { return d; }, get G() { return G; }, get alan() { return alan; }, get sure() { return sure; }, get yerler() { return yerler; } };
+window.__uyg = { st, saatKoy, gunSec, kipSec, orgKoy, sonKoy, ucusBasla, uc, get ucak() { return ucak; }, get gecisS() { return gecisS; }, get yavasS() { return yavasS; }, get bulusS() { return bulusS; }, oynat, get ag() { return ag; }, get b() { return b; }, get d() { return d; }, get G() { return G; }, semtSec, get semt() { return semt; }, get alan() { return alan; }, get sure() { return sure; }, get yerler() { return yerler; } };
 basla().catch(e => { console.error(String(e && e.stack || e)); $('#yukle').hidden = true; $('#girissoz').textContent = 'Harita açılamadı. Bu sayfa WebGL 2 destekleyen güncel bir tarayıcı istiyor; sayfayı yenilemeyi deneyin.'; });

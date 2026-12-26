@@ -5,7 +5,7 @@ export const BUYUT = 1.7, KDK = .62; // düşey büyütme; bükülmüş haritada
 const ORTAK = `
 precision highp float; precision highp int; precision highp sampler3D; precision highp sampler2D;
 uniform sampler2D uYuk, uZem; uniform sampler3D uHizA, uHizB, uArA, uArB;
-uniform float uGecis, uSaat, uMorf, uGece, uKar, uErisim, uT, uUzak; uniform vec4 uBB, uIz; uniform vec3 uGunes, uGunRenk, uGok, uUfuk; uniform vec2 uOrg;
+uniform float uGecis, uSaat, uMorf, uGece, uKar, uErisim, uSemt, uT, uUzak; uniform vec4 uBB, uIz; uniform vec3 uGunes, uGunRenk, uGok, uUfuk; uniform vec2 uOrg;
 vec2 zuv(vec2 p){ return vec2((p.x-uBB.x)/(uBB.z-uBB.x),(uBB.w-p.y)/(uBB.w-uBB.y)); }
 vec3 izuv(vec2 p){ return vec3((p.x-uIz.x)/uIz.z,(p.y-uIz.y)/uIz.w,uSaat/24.); }
 float yuk(vec2 p){ return texture(uYuk,zuv(p)).r; }
@@ -34,7 +34,7 @@ void main(){
   vec3 sn=normalize(vec3(dal.x,1.,dal.y)); float fr=pow(1.-max(dot(W,sn),0.),4.), ps=pow(max(dot(sn,normalize(W+uGunes)),0.),160.);
   vec3 sr=mix(vec3(.02,.15,.18),vec3(.008,.055,.095),smoothstep(0.,210.,s))*(uGunRenk*max(uGunes.y,0.)*1.1+uGok*1.15)+uUfuk*fr*.5+uGunRenk*ps*1.6*step(0.,uGunes.y);
   sr+=vec3(1.,.55,.22)*uGece*.05*exp(-s/90.); sr=mix(sr,sr*1.5+.02,smoothstep(26.,4.,s)*.55);
-  c=mix(c,sr,su); c=mix(c,c*.3,uErisim*(1.-uMorf)*.85); renk=vec4(ton(mix(sis(c,vD,vP),vec3(.006,.011,.017),uMorf)),1.);
+  c=mix(c,sr,su); c=mix(c,c*.3,max(uErisim,uSemt)*(1.-uMorf)*.85); renk=vec4(ton(mix(sis(c,vD,vP),vec3(.006,.011,.017),uMorf)),1.);
 }`;
 const BINA_V = ORTAK + `in vec4 iAB; in vec2 iT; in float iH; out vec3 vN; out vec2 vP; out vec3 vQ; out float vD; flat out float vR; flat out float vH; uniform float uCati;
 void main(){ vec2 a=iAB.xy*.0005,b=iAB.zw*.0005,t=iT*.0005; vec2 p; float yy; float H=iH*.001*${BUYUT.toFixed(1)}*(1.-uMorf);
@@ -45,7 +45,7 @@ void main(){ vec3 duvar=mix(vec3(.3,.27,.235),vec3(.42,.39,.35),vR), kir=mix(vec
   vec3 c=uCati>.5?mix(mix(kir,gri,step(.72,fract(vR*13.))),gri,smoothstep(26.,40.,vH)):duvar; if(uCati>.5) c=mix(c,vec3(.82,.86,.92),uKar);
   float g=max(dot(vN,uGunes),0.); vec3 r=c*(uGunRenk*g+uGok*(uCati>.5?1.:.62)); if(uCati<.5) r*=.55+.45*smoothstep(0.,14.,vQ.y);
   if(uCati<.5&&uGece>.01){ vec2 k=vec2(vQ.x/3.6,vQ.y/3.3), i=floor(k), f=fract(k); float w=step(.3,f.x)*step(f.x,.72)*step(.28,f.y)*step(f.y,.74)*step(.62,hs(i+vR*91.)); float uz=clamp(max(fwidth(k.x),fwidth(k.y))*1.2-.25,0.,1.); r+=mix(vec3(1.,.68,.34),vec3(1.,.86,.66),fract(vR*31.))*mix(w,.075,uz)*uGece*.95; }
-  r=mix(r,r*.3,uErisim*(1.-uMorf)*.85); renk=vec4(ton(sis(r,vD,vP)),1.); }`;
+  r=mix(r,r*.3,max(uErisim,uSemt)*(1.-uMorf)*.85); renk=vec4(ton(sis(r,vD,vP)),1.); }`;
 const ZAMAN = `uniform sampler2D uDug, uKen; uniform float uVar;
 float dug(int n){ return texelFetch(uDug,ivec2(n%256,n/256),0).r; }
 vec2 bukul(vec2 p,float t){ vec2 d=p-uOrg; float l=length(d); return mix(p,uOrg+(l>1e-4?d/l:vec2(0.))*min(t,130.)*${KDK},uMorf); }`;
@@ -67,21 +67,26 @@ vec3 bant(float t){ vec3 c=mix(vec3(1.,.9,.6),vec3(1.,.66,.2),smoothstep(4.,15.,
 void main(){ float r=oran(vP), y=1.-r; vec3 c=yavas(y); float al=vA;
   if(uErisim>.001){ vec3 b=bant(vT); float cz=0.; for(int i=1;i<5;i++){ float f=abs(vT-float(i)*15.); cz=max(cz,1.-smoothstep(0.,.45,f)); } b=mix(b,vec3(1.),cz*.8); float son=1.-smoothstep(60.,75.,vT)*.86; c=mix(c,b*mix(.18,1.,son),uErisim); al=mix(al,al*mix(.35,1.,son),uErisim); }
   if(vSec>.5){ c=mix(vec3(1.),yavas(y)*1.1,uVar); al=1.; }
-  if(uHalo>.5){ float g=exp(-vS*vS*4.5)-.011; renk=vec4(c*g*(vSec>.5?mix(.35,.16,uVar):(.05+.3*uGece)*mix(.35,1.,arac(vP)))*al*kenar(vP)*(1.-vTun*.8),1.); return; }
+  if(uHalo>.5){ float g=exp(-vS*vS*4.5)-.011; renk=vec4(c*g*(vSec>.5?mix(.35,.16,uVar):(.05+.3*uGece)*mix(.35,1.,arac(vP)))*al*kenar(vP)*(1.-vTun*.8)*(1.-uSemt),1.); return; }
   // akan ışıklar: sıklığı ölçülen araç sayısından
   float yol=vYon>.5||vS>0.?1.:-1., a=arac(vP), k=vM/170.*yol-uT*(.35+.12*(4.-vK)), i=floor(k), f=fract(k), uz=clamp(fwidth(k)*1.6-.1,0.,1.);
   float dolu=step(hs(vec2(i,vK+floor(vP.x*.5))),clamp(a*1.25,0.,.95)), isik=mix(smoothstep(.0,.1,f)*(1.-smoothstep(.1,.55,f))*dolu,a*.3,uz)*step(vK,3.5);
   float gunduz=(1.-uGece)*(1.-uMorf); c*=mix(1.,.62,uGece*(1.-uErisim)*step(vSec,.5)); c+=(vec3(1.,.93,.8)*.75+c*.4)*isik*mix(.4,1.15,uGece)*(1.-uErisim*.75)*(1.-vSec*uVar*.6);
-  c=mix(c,c*c*1.15,gunduz*.35*(1.-uErisim)); al*=mix(1.,.28,vTun*(1.-uErisim*.6)); al*=smoothstep(1.02,.7,abs(vS)); renk=vec4(pow(clamp(mix(sis(c,vD*.75,vP),c,uMorf),0.,1.),vec3(.8)),al*kenar(vP)); }`;
+  c=mix(c,c*c*1.15,gunduz*.35*(1.-uErisim)); al*=mix(1.,.28,vTun*(1.-uErisim*.6)); al*=smoothstep(1.02,.7,abs(vS)); c=mix(c,vec3(.3,.38,.42)*(.6+isik*.5),uSemt); al*=1.-.5*uSemt; renk=vec4(pow(clamp(mix(sis(c,vD*.75,vP),c,uMorf),0.,1.),vec3(.8)),al*kenar(vP)); }`;
 const KIYI_V = ORTAK + ZAMAN + `in vec4 iN; in vec4 iW; out float vA; void main(){ vec2 p=position.xy*.00125; float t=dot(vec4(dug(int(iN.x)),dug(int(iN.y)),dug(int(iN.z)),dug(int(iN.w))),iW); vec2 q=bukul(p,t); vA=(1.-smoothstep(55.,85.,t)); gl_Position=projectionMatrix*viewMatrix*vec4(q.x,.0,-q.y,1.); }`;
 const KIYI_F = `precision highp float; in float vA; uniform float uMorf; out vec4 renk; void main(){ renk=vec4(.36,.74,.8,vA*uMorf*.75); }`;
+
+// semt sütunları: yükseklik ve renk, gece süresinin kaç katına çıktığı (iK = kat − 1)
+const SEMT_V = ORTAK + `in vec2 iP; in float iK, iS; out vec3 vN; out float vK,vY,vD,vS; out vec2 vP; void main(){ float H=max(iK*4.2,.04)*uSemt; vec2 p=iP+position.xz*mix(.2,.34,iS); vN=normal; vK=iK; vY=position.y; vS=iS; vP=iP; vec4 m=viewMatrix*vec4(p.x,yuk(iP)+position.y*H-.02,-iP.y+position.z*mix(.2,.34,iS),1.); vD=-m.z; gl_Position=projectionMatrix*m; }`;
+const SEMT_F = ORTAK + `in vec3 vN; in float vK,vY,vD,vS; in vec2 vP; out vec4 renk; void main(){ vec3 c=mix(vec3(.2,.42,.5),vec3(.96,.84,.6),smoothstep(.1,.4,vK)); c=mix(c,vec3(1.,.45,.15),smoothstep(.4,.8,vK)); c=mix(c,vec3(.9,.06,.16),smoothstep(.8,1.15,vK));
+  c=mix(c,vec3(1.),vS*.75); float g=vN.y>.5?1.15:(.62+.3*dot(vN,normalize(vec3(.6,0.,.8))))*mix(.3,1.,vY); renk=vec4(mix(uUfuk,c*g,exp(-pow(vD/uUzak,1.6)*.45)),1.); }`;
 
 export function sahneKur(tuval, d, b, ag, res, telefon) {
   const R = new THREE.WebGLRenderer({ canvas: tuval, antialias: true, powerPreference: 'high-performance' });
   R.outputColorSpace = THREE.LinearSRGBColorSpace; // renk dönüşümü gölgelendiricide
   const S = new THREE.Scene(), C = new THREE.PerspectiveCamera(38, 1, .05, 220);
   const bb = b.bb.map(x => x / 1000);
-  const U = { uYuk: 0, uZem: 0, uHizA: 0, uHizB: 0, uArA: 0, uArB: 0, uGecis: 0, uSaat: 18, uMorf: 0, uGece: 0, uKar: 0, uErisim: 0, uT: 0, uUzak: 62, uBB: new THREE.Vector4(...bb), uIz: new THREE.Vector4(b.x0 / 1000, b.y0 / 1000, b.dx * b.NX / 1000, b.dy * b.NY / 1000), uGunes: new THREE.Vector3(0, 1, 0), uGunRenk: new THREE.Vector3(1, 1, 1), uGok: new THREE.Vector3(.4, .45, .5), uUfuk: new THREE.Vector3(.1, .1, .1), uOrg: new THREE.Vector2(), uDug: 0, uKen: 0, uVar: 0, uPx: .001 };
+  const U = { uYuk: 0, uZem: 0, uHizA: 0, uHizB: 0, uArA: 0, uArB: 0, uGecis: 0, uSaat: 18, uMorf: 0, uGece: 0, uKar: 0, uErisim: 0, uSemt: 0, uT: 0, uUzak: 62, uBB: new THREE.Vector4(...bb), uIz: new THREE.Vector4(b.x0 / 1000, b.y0 / 1000, b.dx * b.NX / 1000, b.dy * b.NY / 1000), uGunes: new THREE.Vector3(0, 1, 0), uGunRenk: new THREE.Vector3(1, 1, 1), uGok: new THREE.Vector3(.4, .45, .5), uUfuk: new THREE.Vector3(.1, .1, .1), uOrg: new THREE.Vector2(), uDug: 0, uKen: 0, uVar: 0, uPx: .001 };
   for (const k in U) U[k] = { value: U[k] || (typeof U[k] === 'number' ? U[k] : null) };
   const mat = (v, f, o = {}, ek = {}) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: v, fragmentShader: f, uniforms: { ...U, ...ek }, ...o });
 
@@ -139,6 +144,10 @@ export function sahneKur(tuval, d, b, ag, res, telefon) {
     for (const y of [-1, 1]) { const c = [], n = 36, kx = t => A[0] + (Z[0] - A[0]) * t - u[1] * .02 * y, ky = t => A[1] + (Z[1] - A[1]) * t + u[0] * .02 * y, kh = t => t < 0 || t > 1 ? tepe - (t < 0 ? -t : t - 1) / .3 * (tepe - guv * .7) : guv * 1.12 + (tepe - guv * 1.12) * (2 * t - 1) ** 2; for (let i = -11; i < n + 11; i++) { const a = i / n, z = (i + 1) / n; c.push(kx(a), kh(a), -ky(a), kx(z), kh(z), -ky(z)); if (i >= 0 && i < n) c.push(kx(a), kh(a), -ky(a), kx(a), guv, -ky(a)); } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(c, 3)); ayak.add(new THREE.LineSegments(G, hm)); } }
   S.add(ayak);
 
+  const sg = new THREE.InstancedBufferGeometry(), sk = new THREE.CylinderGeometry(1, 1, 1, 6); sk.translate(0, .5, 0); sg.index = sk.index; sg.setAttribute('position', sk.attributes.position); sg.setAttribute('normal', sk.attributes.normal);
+  const semtK = new THREE.InstancedBufferAttribute(new Float32Array(res.semt.length), 1), semtS = new THREE.InstancedBufferAttribute(new Float32Array(res.semt.length), 1); sg.setAttribute('iP', new THREE.InstancedBufferAttribute(Float32Array.from(res.semt.flatMap(s => [s.x, s.y])), 2)); sg.setAttribute('iK', semtK); sg.setAttribute('iS', semtS); sg.instanceCount = res.semt.length;
+  const sutun = new THREE.Mesh(sg, mat(SEMT_V, SEMT_F)); sutun.frustumCulled = false; sutun.renderOrder = 5; sutun.visible = false; S.add(sutun);
+
   // uçuştaki iki ışık: siz ve gece çıkan
   const isikDoku = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.22, '#fff'); g.addColorStop(.3, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const isik = r => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: isikDoku, color: r, transparent: true, depthWrite: false, depthTest: false, sizeAttenuation: false })); s.scale.setScalar(.055); s.renderOrder = 8; s.visible = false; S.add(s); return s; };
@@ -148,5 +157,5 @@ export function sahneKur(tuval, d, b, ag, res, telefon) {
   const karM = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, uniforms: { uT: U.uT, uY: { value: 0 }, uB: { value: 10 }, uH: { value: new THREE.Vector3() } }, vertexShader: `uniform float uT,uB,uY; uniform vec3 uH; out float vA; void main(){ vec3 p=position; p.y-=uT*(.05+.03*p.x); p.x+=uT*.03+sin(uT*.6+p.z*40.)*.004; vec3 c=uH/uB; p=fract(p-c)-.5; vec4 m=viewMatrix*vec4((p+c)*uB,1.); vA=uY*smoothstep(.5,.3,max(abs(p.x),max(abs(p.y),abs(p.z)))); gl_Position=projectionMatrix*m; gl_PointSize=clamp(uB*3.2/-m.z,1.5,7.); }`, fragmentShader: `precision highp float; in float vA; out vec4 renk; void main(){ float r=length(gl_PointCoord-.5); renk=vec4(1.,1.,1.,vA*smoothstep(.5,.1,r)); }` });
   const kar = new THREE.Points(karG, karM); kar.frustumCulled = false; kar.renderOrder = 9; S.add(kar);
 
-  return { R, S, C, U, bb, ben, hayalet, gun, ayak, am, hm, dug, ken, kar, karM, halka, kiyi, duvar, cati, zemin, halo, yol, uclar: { kose, ns } };
+  return { sutun, semtK, semtS, R, S, C, U, bb, ben, hayalet, gun, ayak, am, hm, dug, ken, kar, karM, halka, kiyi, duvar, cati, zemin, halo, yol, uclar: { kose, ns } };
 }
