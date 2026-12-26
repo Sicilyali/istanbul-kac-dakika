@@ -1,32 +1,55 @@
-// Raylı hat, metrobüs ve vapurla kapıdan kapıya süre. Otobüs ve minibüs yok; durağa yürünür.
-// Yürüme kuş uçuşunun 1,3 katı yolla saatte 4,8 km; bekleme sefer aralığının yarısı; istasyona inip çıkma 3 + 1 dk (vapur ve tramvayda 1 + 1).
-// Yürüyüş yalnız başta, sonda ve iki araç arasında (en çok 700 m) yapılır; toplamı 40 dakikayı aşan yol gösterilmez.
-export const YUR = 1.3 / 4800 * 60, EN = 1500, ENCOK = 40; // dakika / metre, en uzak durak (kuş uçuşu), toplam yürüme sınırı
-const GIR = { r: 3, m: 3, b: 1.5, t: 1, v: 1 }, GECE = 10; // gece metrobüs bekleme varsayımı
+// Otobüs, raylı hat, metrobüs ve vapurla kapıdan kapıya süre. Minibüs ve dolmuş yok.
+// Tur tur arama (RAPTOR): k. turda en çok k araca binilir. Yürüme kuş uçuşunun 1,3 katı yolla saatte 4,8 km.
+// Bekleme sefer aralığının yarısı, en çok 12 dk (seyrek hatta yolcu saate bakıp çıkar; aktarmada en çok 20). Toplam yürüme 40 dakikayı aşmaz.
+export const YUR = 1.3 / 4800 * 60, ENCOK = 40; // dakika / metre, toplam yürüme sınırı
+const EN = [1500, 800], GEC = { rr: 700, rb: 450, bb: 300 }, TUR = 4, AKTARMA = 4; // en uzak durak (raylı, otobüs), aktarma yürüyüşü (kuş uçuşu m), araç sayısı, seçimde her aktarmaya eklenen “zahmet” dakikası
+const GIR = { r: 3, m: 3, b: 1.5, t: 1, v: 1, o: 0 }, INIS = { r: 1, m: 1, b: 1, t: .5, v: 1, o: 0 }, RENK = '#e0605e';
 export class Toplu {
-  constructor({ ist, hat }) {
-    this.ist = ist; this.hat = hat; const D = this.D = []; hat.forEach((h, k) => h[5].forEach((i, q) => D.push([k, q, i])));
-    // düğümler: 0..n binilecek durak, n..2n inilmiş durak, 2n.. araç içi. Kenar: [hedef, dakika, yürüme, bekleme, köprü mü]
-    const n = this.n = ist.length, N = this.N = 2 * n + D.length, E = this.E = Array.from({ length: N }, () => []);
-    for (let a = 0; a < n; a++) { E[n + a].push([a, 0, 0]); for (let c = 0; c < n; c++) if (a !== c) { const m = Math.hypot(ist[a][1] - ist[c][1], ist[a][2] - ist[c][2]); if (m < 700) E[n + a].push([c, m * YUR, m * YUR]); } }
-    D.forEach(([k, q, i], x) => { const h = hat[k], u = 2 * n + x; E[i].push([u, GIR[h[1]], 0, h[3] / 2]); E[u].push([n + i, 1, 0]); if (q) { const w = h[6][q] - h[6][q - 1], kp = [D[x - 1][2], i].map(z => ist[z][0]).join() === 'Zincirlikuyu,15 Temmuz Şehitler Köprüsü'; E[u].push([u - 1, w, 0, 0, kp]); E[u - 1].push([u, w, 0, 0, kp]); } });
+  // R: { ist, hat } raylı ağ (hat.json). O: { durak, hat } İETT (otobus.json). yavas(x, y, saat): o noktada yolun geceye göre kaç kat uzadığı
+  constructor(R, O, yavas) {
+    this.nr = R.ist.length; const X = [], Y = []; for (const s of R.ist) { X.push(s[1]); Y.push(s[2]); } for (let i = 0; i < O.durak.length; i += 2) { X.push(O.durak[i] * 2); Y.push(O.durak[i + 1] * 2); }
+    this.X = Float32Array.from(X); this.Y = Float32Array.from(Y); this.n = X.length; this.ist = R.ist; const H = this.H = [];
+    for (const h of R.hat) for (const ters of [0, 1]) { const D = ters ? h[5].slice().reverse() : h[5], son = h[6].at(-1), s = ters ? h[6].map(v => son - v).reverse() : h[6]; let kp = []; for (let i = 0; i + 1 < D.length; i++) if (h[1] === 'b' && [R.ist[D[i]][0], R.ist[D[i + 1]][0]].sort().join() === '15 Temmuz Şehitler Köprüsü,Zincirlikuyu') kp = [[i, 0]]; H.push({ hat: h, tur: h[1], D, s, kp, ar: h[3], bas: h[1] === 'b' ? 0 : 6, bit: h[1] === 'b' ? 24 : 24 }); }
+    for (const [ad, ar, bas, bit, D, ds, kp] of O.hat) H.push({ hat: [ad, 'o', RENK], tur: 'o', D: D.map(i => i + this.nr), ds, kp, ar: [ar, ar], bas, bit });
+    // durak -> [hat, sıra]; komşu duraklar için kare ızgara
+    const L = this.L = Array.from({ length: this.n }, () => []); H.forEach((h, k) => h.D.forEach((i, q) => { if (q + 1 < h.D.length) L[i].push(k, q); }));
+    this.iz = new Map(); for (let i = 0; i < this.n; i++) { const k = this.kare(this.X[i], this.Y[i]); (this.iz.get(k) || this.iz.set(k, []).get(k)).push(i); }
+    this.yavas = yavas; this.sure = []; this.kom = new Array(this.n);
   }
-  // x, y (metre) noktasından bütün düğümlere. gece: yalnız metrobüs; koprusuz: 15 Temmuz kapalı. Hatlar iki yönde aynı sürer sayıldığından ters yönde de kullanılır.
-  // Her düğümde tek süre değil, birbirine üstün olmayan (süre, yürüme) çiftleri tutulur: hızlı ama çok yürüten yol, az yürüteni gizlemesin
-  ulas(x, y, { gece, koprusuz } = {}) {
-    const F = Array.from({ length: this.N }, () => []), az = new Float64Array(this.N).fill(1e9), q = [], n2 = 2 * this.n;
-    const it = l => { let i = q.length; q.push(l); while (i) { const p = i - 1 >> 1; if (q[p].t <= l.t) break; q[i] = q[p]; i = p; } q[i] = l; };
-    const al = () => { const b = q[0], s = q.pop(); if (q.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= q.length) break; if (c + 1 < q.length && q[c + 1].t < q[c].t) c++; if (q[c].t >= s.t) break; q[i] = q[c]; i = c; } q[i] = s; } return b; };
-    this.ist.forEach((s, i) => { const m = Math.hypot(s[1] - x, s[2] - y); if (m <= EN) it({ t: m * YUR, z: m * YUR, u: i, p: null }); });
-    while (q.length) { const l = al(), u = l.u; if (l.z >= az[u] - .01) continue; az[u] = l.z; F[u].push(l);
-      for (const [v, w, yu, bk = 0, kp] of this.E[u]) { if (kp && koprusuz || gece && v >= n2 && this.hat[this.D[v - n2][0]][1] !== 'b') continue; const z = l.z + yu; if (z <= ENCOK && z < az[v] - .01) it({ t: l.t + w + (bk && gece ? GECE : bk), z, u: v, p: l }); } }
-    return { F, x, y };
+  kare(x, y) { return Math.floor(x / 750) * 1000 + Math.floor(y / 750); }
+  cevre(x, y, r, r2) { const A = [], n = Math.ceil(r / 750); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const s of this.iz.get(this.kare(x + i * 750, y + j * 750)) || []) { const m = Math.hypot(this.X[s] - x, this.Y[s] - y); if (m <= (s < this.nr ? r : r2)) A.push([s, m * YUR]); } return A; }
+  komsu(s) { return this.kom[s] ||= this.cevre(this.X[s], this.Y[s], s < this.nr ? GEC.rr : GEC.rb, s < this.nr ? GEC.rb : GEC.bb).filter(q => q[0] !== s); }
+  // otobüsün o saatteki durak durak dakikaları: tarife süresi (açık yol) × yolun o saatteki uzaması
+  sureler(h, saat) { if (h.tur !== 'o') return h.s; const B = h.st ||= []; if (B[saat]) return B[saat]; const T = new Float32Array(h.D.length); for (let i = 1; i < T.length; i++) { const a = h.D[i - 1], z = h.D[i]; T[i] = T[i - 1] + h.ds[i] / 10 * this.yavas((this.X[a] + this.X[z]) / 2, (this.Y[a] + this.Y[z]) / 2, saat); } return B[saat] = T; }
+  calisir(h, s) { return h.bit > h.bas ? s + 1 > h.bas && s < h.bit : s + 1 > h.bas || s < h.bit; }
+  // x, y (metre) noktasından bütün duraklara. saat: 0–23; kapali: kapalı geçişler (bit 0 15 Temmuz, 1 FSM, 2 Avrasya, 3 Yavuz Selim)
+  ulas(x, y, { saat = 12, kapali = 0, az = false } = {}) {
+    const n = this.n, yogun = saat > 6 && saat < 10 || saat > 15 && saat < 20, ek = az ? 1 : 0; // az: yürümeyi de say (çok yürüten hızlı yol sınırı aşarsa ikinci arama)
+    let V = new Float64Array(n).fill(1e9), Z = new Float32Array(n), isa = new Set(); const K = [], bas = this.cevre(x, y, ...EN); for (const [s, m] of bas) { V[s] = m; Z[s] = m; isa.add(s); }
+    const enI = new Float64Array(n).fill(1e9), P0 = null; let binis = { V, Z, Y: P0 };
+    for (let k = 0; k < TUR && isa.size; k++) {
+      const Q = new Map(); for (const s of isa) { const l = this.L[s]; for (let i = 0; i < l.length; i += 2) { const q = Q.get(l[i]); if (q === undefined || l[i + 1] < q) Q.set(l[i], l[i + 1]); } }
+      const T = new Float64Array(n).fill(1e9), C = new Float32Array(n), hat = new Int32Array(n).fill(-1), bi = new Int16Array(n), in_ = new Int16Array(n), yeni = [];
+      for (const [no, q0] of Q) { const h = this.H[no]; if (!this.calisir(h, saat)) continue; const S = this.sureler(h, saat), D = h.D, bek = Math.min(k ? 20 : 12, (h.tur === 'b' && saat < 5 ? 20 : h.ar[yogun ? 0 : 1]) / 2), gir = GIR[h.tur] + bek; let b = -1, bt = 1e9, bz = 0;
+        for (let i = q0; i < D.length; i++) { const s = D[i];
+          if (b >= 0) { const t = bt + S[i] + INIS[h.tur], c = t + ek * bz; if (c < enI[s] - 1e-6) { enI[s] = c; if (T[s] > 1e8) yeni.push(s); T[s] = t; C[s] = bz; hat[s] = no; bi[s] = b; in_[s] = i; } }
+          const v = binis.V[s]; if (v < 1e8 && i + 1 < D.length) { const t = v + gir - S[i], z = binis.Z[s]; if (b < 0 || t + ek * z < bt + ek * bz) { b = i; bt = t; bz = z; } }
+          if (kapali) for (const [j, g] of h.kp) if (j === i && kapali >> g & 1) { b = -1; bt = 1e9; } } }
+      const nV = new Float64Array(n).fill(1e9), nZ = new Float32Array(n), nY = new Int32Array(n).fill(-1); isa = new Set(); const koy = (s, t, z, y) => { if (z <= ENCOK && t + ek * z < nV[s] + ek * (nV[s] < 1e8 ? nZ[s] : 0)) { nV[s] = t; nZ[s] = z; nY[s] = y; isa.add(s); } };
+      K.push({ T, C, hat, bi, in_, binis }); for (const s of yeni) { koy(s, T[s], C[s], s); if (k + 1 < TUR) for (const [u, m] of this.komsu(s)) koy(u, T[s] + m, C[s] + m, s); } binis = { V: nV, Z: nZ, Y: nY };
+    }
+    return { K, x, y, saat, kapali, az };
   }
-  // ulas() sonucundan x, y noktasına: [dakika, son etiket, yürüme]. Baştan sona yürümek daha kısaysa etiket null
-  var(U, x, y) { const d = Math.hypot(U.x - x, U.y - y) * YUR; let r = d <= ENCOK ? [d, null, d] : [1e9, null, 0]; this.ist.forEach((s, i) => { const m = Math.hypot(s[1] - x, s[2] - y) * YUR; if (m <= EN * YUR) for (const l of U.F[this.n + i]) if (l.z + m <= ENCOK) { if (l.t + m < r[0]) r = [l.t + m, l, l.z + m]; break; } }); return r; }
-  // adımlar: [{ hat, dk, ist: [istasyon no] } ...] ve toplam yürüme
+  // ulas() sonucundan x, y noktasına: [dakika, [tur, durak], yürüme]. Baştan sona yürümek daha kısaysa ikinci öge null
+  var(U, x, y) {
+    const d = Math.hypot(U.x - x, U.y - y) * YUR; let r = d <= ENCOK ? [d, null, d] : [1e9, null, 0], en = r[0]; const C = this.cevre(x, y, ...EN);
+    U.K.forEach((q, k) => { for (const [s, m] of C) { const t = q.T[s] + m; if (t + k * AKTARMA < en && q.C[s] + m <= ENCOK) { en = t + k * AKTARMA; r = [t, [k, s], q.C[s] + m]; } } });
+    if (r[0] > 1e8 && !U.az) return this.var(U.yedek ||= this.ulas(U.x, U.y, { saat: U.saat, kapali: U.kapali, az: true }), x, y); if (U.az) r.U = U; return r;
+  }
+  // adımlar: [{ hat, dk, ist: [durak no] } ...] ve toplam yürüme
   yol(U, x, y) {
-    const [dk, d, yuru] = this.var(U, x, y); if (dk > 1e8) return null; const zin = []; for (let l = d; l; l = l.p) zin.push(l); zin.reverse(); const A = []; let son = null;
-    for (const { u, t } of zin) { if (u < 2 * this.n) { son = null; continue; } const [k, , i] = this.D[u - 2 * this.n]; if (!son) A.push(son = { hat: this.hat[k], ist: [i], bas: t, dk: 0 }); else { son.ist.push(i); son.dk = t - son.bas; } } return { dk, adim: A, yuru };
+    const r = this.var(U, x, y), [dk, s0, yuru] = r; if (dk > 1e8) return null; const G = r.U || U, A = []; let [k, s] = s0 || [-1];
+    for (; k >= 0; k--) { const q = G.K[k], h = this.H[q.hat[s]], b = q.bi[s], i = q.in_[s], S = this.sureler(h, U.saat); A.unshift({ hat: h.hat, ist: h.D.slice(b, i + 1), dk: S[i] - S[b] }); s = k ? q.binis.Y[h.D[b]] : -1; }
+    return { dk, adim: A, yuru };
   }
 }

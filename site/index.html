@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>İstanbul kaç dakika?</title>
-<meta name="claude:search" content="İstanbul'un ölçülmüş saatlik trafik hızıyla çalışan 3B harita. Bir yerden 30 dakikada nerelere varıldığı saat saat görünür; harita kilometreye değil dakikaya göre bükülür. Araba ile metro, metrobüs ve vapur süresi karşılaştırılır. Köprü kapanınca ne olduğu, en yakın kamu hastanesine süre, 2020-2024 trafik değişimi, oturulacak semt ve ortada buluşma yeri bulunur. Yol, resim olarak paylaşılır. Trafik haritası, erişim haritası, isochrone, kartogram.">
+<meta name="claude:search" content="İstanbul'un ölçülmüş saatlik trafik hızıyla çalışan 3B harita. Bir yerden 30 dakikada nerelere varıldığı saat saat görünür; harita kilometreye değil dakikaya göre bükülür. Araba ile otobüs, metro, metrobüs ve vapur süresi karşılaştırılır. Köprü kapanınca ne olduğu, en yakın kamu hastanesine süre, 2020-2024 trafik değişimi, oturulacak semt ve ortada buluşma yeri bulunur. 2015-2026 trafik indeksi, 2026 tahmini ve kaza noktaları da var. Erişim haritası, kartogram.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;600;700&family=Sofia+Sans:wght@400;500;600&display=swap">
@@ -19,6 +19,7 @@
   <p id="saat">18:00</p>
   <p id="cumle"></p>
   <p id="altcumle"></p>
+  <div id="ekler"><button id="indeksac" type="button">2015’ten bugüne</button><button id="kazaac" type="button" aria-pressed="false">Kaza noktaları</button></div>
   <button id="kapaliyaz" type="button" hidden></button>
   <div id="ara"><label for="arama" class="gizli">Yer ara</label><input id="arama" type="search" autocomplete="off" placeholder="Nereden çıkıyorsunuz?" role="combobox" aria-expanded="false" aria-controls="sonuclar"><ul id="sonuclar" role="listbox"></ul></div>
   <div id="hizli"></div>
@@ -58,7 +59,7 @@
   <ul id="evis"></ul>
   <label id="evetiket" for="evsinir">Tek yön en çok <b id="evsure"></b></label>
   <input id="evsinir" type="range" min="10" max="75" step="5" value="30">
-  <div id="evarac" role="group" aria-label="Neyle"><button type="button" data-a="araba" aria-pressed="true">Arabayla</button><button type="button" data-a="toplu" aria-pressed="false">Metro, metrobüs, vapurla</button></div>
+  <div id="evarac" role="group" aria-label="Neyle"><button type="button" data-a="araba" aria-pressed="true">Arabayla</button><button type="button" data-a="toplu" aria-pressed="false">Toplu taşımayla</button></div>
   <p id="evsoz" aria-live="polite"></p>
   <ol id="evliste"></ol>
   <button id="evyol" type="button" hidden>Yolu göster</button>
@@ -100,18 +101,29 @@
   <p id="resimsoz"></p><div><button type="button" id="resimindir">Kaydet</button><button type="button" id="resimkapat">Kapat</button></div>
 </dialog>
 
+<dialog id="indeks" aria-labelledby="indeksbas">
+  <h2 id="indeksbas"></h2><p id="indekssoz"></p>
+  <div id="indekscizim"><svg role="img" aria-labelledby="indeksbas indekssoz"></svg><p id="indeksucu" hidden></p></div>
+  <p id="indeksnot">İBB Trafik İndeksi, 0–100, hafta içi günlerin aylık ortalaması. Eylül 2024 – Ekim 2025 arası açık kaynakta yok. İBB’nin hesap yöntemini ya da ölçtüğü yolları yıllar içinde değiştirip değiştirmediği bilinmiyor.</p>
+  <div><button type="button" id="indeksgit">Bugünü haritada gör</button><button type="button" id="indekskapat">Kapat</button></div>
+</dialog>
+
 <dialog id="bilgi">
   <h2>Bu sayılar nereden geliyor?</h2>
   <p>İstanbul Büyükşehir Belediyesi, şehri yaklaşık 900 × 600 metrelik karelere bölüp her saat oradaki araçların ortalama hızını açık veri olarak yayımlıyor. Burada Ocak 2020 – Ocak 2025 arasındaki kayıtlar kullanıldı. Bir karenin “gece hızı”, 2024’te 02:00–05:00 arasındaki ortanca hızıdır.</p>
-  <p><b>Daha günceli neden yok?</b> İBB bu veri setini Ocak 2025’ten sonra güncellemedi; sayfadaki “sıradan gün” 2024 ortalamasıdır. Ayrı bir ölçüm yapan <a href="https://www.tomtom.com/traffic-index/city/istanbul/">TomTom</a>’a göre 2025’te İstanbul’da 10 kilometre 22 dakika 54 saniye sürdü; 2024’ten 55 saniye, yani yaklaşık %4 uzun.</p>
+  <p><b>Ne kadar güncel?</b> İBB kare kare hız verisini Ocak 2025’ten sonra yayımlamadı; “Hafta içi”, “Cuma” gibi günler 2024 ortalamasıdır. Şehir geneli Trafik İndeksi ise bugün de yayımlanıyor. “Aralık 2026” ve “Şu an”, 2024’te ölçülen her karenin gecikmesini bu indeksle büyütüp küçültür: <b>ölçüm değil, tahmindir</b> ve tek bir semtteki yeni değişikliği göremez. Dönüşüm 2022–2023 ile kuruldu, 2024’ün hiç kullanılmamış 220 gününde şehir geneli yolculuk süresini ortalama %1,3 hatayla bildi. İndekse göre son bir yılda gecikme 2024’ten yaklaşık %5 fazla. “Şu an”, sayfa dışarıya bağlanabiliyorsa canlı indeksi, bağlanamıyorsa son dört haftanın aynı saatini kullanır.</p><p> Ayrı bir ölçüm yapan <a href="https://www.tomtom.com/traffic-index/city/istanbul/">TomTom</a>’a göre 2025’te İstanbul’da 10 kilometre 22 dakika 54 saniye sürdü; 2024’ten 55 saniye, yani yaklaşık %4 uzun.</p>
   <h3>Dakikalar nasıl hesaplanıyor?</h3>
   <p>Yaklaşık 8.000 kilometrelik ana yol ağında her parçaya bir gece hızı verildi, sonra o karenin o saatteki yavaşlamasıyla çarpıldı. Yolculuk boyunca saatin ilerlemesi hesaba katılmıyor.</p>
   <p>Yıllık kayıp, 230 iş günü boyunca tam saatte çıkış ve on saat sonra dönüşün, yol boyunca ilerleyen saatin hızıyla, 2024’ün ortalama hafta içi hızlarıyla, gece 04’teki en kısa süreden fazlasıdır. Her saat kendi en kısa yolunu izler. Saat kaydırmanın kazancı tek kişi içindir; herkes kaydırırsa trafik de kayar. Köprü ve tünel ücretleri hesaba katılmaz.</p>
   <p>“Yavaş gün”, on günde yaklaşık bir yaşanan kötü gündür. Çıkış önerisi varıştan geriye doğru, yolun her parçası oradan geçilen saatin hızıyla hesaplanır. 146 yolda, 2024’ün gerçek günleriyle sınandı: önerilen saatte çıkan, hafta içi günlerin yaklaşık %4’ünde geç kalırdı; yalnız ortalamaya güvenen ise yarısında. En kötü çıkan yolda bu oran %18’di. Park ve kavşak payını siz ekleyin.</p>
   <p>“Semtler” görünümünde her sütun, o semtten öteki bütün semtlere giden yolların ortalamasıdır; sütunun boyu, bu süreye gece 04’e göre yüzde kaç eklendiğidir. İlçe seçilirse mahallelerinin ortalaması gösterilir. Bütün semtler eşit sayıldı, nüfus hesaba katılmadı. Komşu sıralardaki semtlerin farkı çok küçüktür.</p>
-  <p>“Nerede otursam?” her semt için 08’de işe gidişi ve 18’de dönüşü hesaplar, ikisinden uzununu gösterir. “Kötü gün”, on günde yaklaşık bir yaşanan yavaş gündür. İki iş yeri varsa en geç kalan esas alınır. Metro, metrobüs ve vapur seçilirse iki yön aynı sayılır. Kira ve park yoktur.</p>
-  <h3>Metro, metrobüs ve vapur</h3>
-  <p>Süre kapıdan kapıyadır: yürüyüş (toplamı en çok 40 dakika), sefer aralığının yarısı kadar bekleme, istasyona inip çıkma ve aktarma dahil. <b>Otobüs, minibüs ve dolmuş yok</b>; bu yüzden bazı yolculuklar gerçekte daha kısadır. İstasyonlar OpenStreetMap’ten; M1, M3, M4, M6, M11, Marmaray ve metrobüsün uçtan uca süresi <a href="https://en.wikipedia.org/wiki/Istanbul_Metro">Vikipedi</a>’den alındı. M2, M5, M7, M8, M9, tramvay ve vapur süreleri tahmindir. Sefer aralığı bulunamayan yerlerde varsayım kullanıldı: M5, M8, M9 ve tramvaylar 6, vapurlar 20 dakika. M11 (15) ve Kadıköy–Beşiktaş vapuru (15) basındaki bilgidir; gece metrobüs 20 dakika. Marmaray Ataköy–Pendik arasında 8, uçlarda 15 dakikadır. Resmî sefer tarifesine ulaşılamadı. Boğaz’ın küçük iskeleleri, Adalar ve Kadıköy–Kabataş vapuru yoktur. 2026’da açılan M5 Sultanbeyli ve M11 Halkalı bölümleri dahildir. 00–06 arasında yalnız metrobüs çalışıyor sayıldı; hafta sonu gece metrosu hesapta yok. Araba süresinde park arama ve kavşak yoktur; karşılaştırma bu yüzden arabayı kayırır.</p>
+  <p>“Nerede otursam?” her semt için 08’de işe gidişi ve 18’de dönüşü hesaplar, ikisinden uzununu gösterir. “Kötü gün”, on günde yaklaşık bir yaşanan yavaş gündür. İki iş yeri varsa en geç kalan esas alınır. Toplu taşıma seçilirse iki saat de işten eve doğru hesaplanır. Kira ve park yoktur.</p>
+  <h3>Toplu taşıma</h3>
+  <p>Süre kapıdan kapıyadır: yürüyüş (toplamı en çok 40 dakika), sefer aralığının yarısı kadar bekleme (ilk araçta en çok 12, aktarmada en çok 20 dakika), istasyona inip çıkma ve en çok üç aktarma dahil. Minibüs, dolmuş, Adalar ve Boğaz’ın küçük iskeleleri yok. Önerilen yol en kısa süreli olandır; ücret ve kalabalık hesaba katılmaz.</p>
+  <p><b>Otobüs:</b> İETT’nin hafta içi günde en az sekiz seferi olan hatları. Durak, sefer aralığı ve ilk-son sefer İETT’nin açık verisinden. Tek yön süreler 2026 Aralık’ında iett.istanbul’daki hat sayfalarından okundu; en sık çalışan 257 hatta süre budur, ötekiler uzunluk ve durak sayısından tahmindir (ortalama hata %10). Bu süreler saatte yaklaşık 27 kilometreye denk geliyor, yani açık yolu anlatıyor. Bu yüzden her durak arası, 2024’te o saatte orada ölçülen yavaşlamayla uzatıldı. Bu bir varsayımdır: otobüs yolunun ve durakta beklemenin payı bilinmiyor.</p>
+  <p><b>Raylı hat, metrobüs, vapur:</b> Uçtan uca süreler ve sefer aralıkları metro.istanbul, iett.istanbul ve Ulaştırma Bakanlığı sayfalarından (Kasım 2026); istasyon araları uzaklığa göre bölündü. Seyrantepe kolu ve vapur süreleri tahmindir; vapurların aralığı 20, Kadıköy–Beşiktaş’ın 15–30 dakika sayıldı. 00–06 arasında metrobüs ve gece otobüsleri çalışır; hafta sonu gece metrosu ve hafta sonu tarifesi hesapta yok. Araba süresinde park arama ve kavşak yoktur; karşılaştırma bu yüzden arabayı kayırır.</p>
+  <h3>Kaza noktaları</h3>
+  <p>İBB’nin trafik duyurularından, Ocak 2024 – Ekim 2026. Yalnızca en az sekiz kaza duyurusu olan yaklaşık 150 metrelik noktalar gösterilir; yüzde de bu noktalar içindir. Kalabalık ve kameralı yolda daha çok kaza duyurulur. Bu yüzden sayılar “hangi yol daha tehlikeli” sorusuna cevap vermez. Derleme: <a href="https://github.com/mveyseldelibas/trafik-nabzi">M. V. Delibaş, trafik-nabzi</a>.</p>
   <h3>Köprü kapansa</h3>
   <p>Kapanan geçişten gidenler kalan en kısa yola geçer. <b>Onların öteki geçişlerde yaratacağı ek tıkanma hesapta yok</b>; gerçek bir kapanmada kayıp burada görünenden çok daha büyük olur. Süreler, semtin karşı yakadaki bütün semtlere ortalamasıdır.</p>
   <h3>Hastane</h3>
@@ -121,7 +133,7 @@
   <h3>Neye güvenmemeli?</h3>
   <ul><li>Dakikalar tahmindir, navigasyon yerine geçmez. Kavşak beklemesi, park arama, dönüş yasakları ve ara sokaklar yok; gerçek yolculuk genelde daha uzun sürer.</li><li>Harita kuzeyde İstanbul Havalimanı’na, batıda Büyükçekmece’ye, doğuda Tuzla’ya kadar uzanır; Silivri, Çatalca ve Şile yok.</li><li>Hız kare başına tek sayı: aynı karedeki iki yön ya da yan yol ile otoyol ayrılmıyor. Sabah ve akşam köprüde oluşan tek yönlü kuyruk bu yüzden görünmez.</li><li>Uçuşta bütün yolculuk, çıkış saatinin hızıyla gidilir.</li><li>Veriyi hangi araçların ürettiği açıklanmıyor. Araç sayısı trafiğin tamamı değildir.</li><li>Akan ışıkların yoğunluğu ölçümden, tek tek araçların yeri canlandırmadan gelir. Binaların çoğunun yüksekliği tahminidir; arazi ve binalar okunsun diye yükseltildi.</li></ul>
   <h3>Kaynaklar</h3>
-  <p>Trafik: İBB Açık Veri Portalı, Saatlik Trafik Yoğunluk Veri Seti; düzenlenmiş hali <a href="https://doi.org/10.5281/zenodo.24531129">Mazlum, Y. (2026), Zenodo</a>, CC BY 4.0. İstanbul Büyükşehir Belediyesi Açık Veri Lisansı kapsamında kamu sektörü bilgisi içerir. Yollar, binalar, kıyı: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıcıları</a> ve <a href="https://overturemaps.org">Overture Maps</a>. Yükseklik: Terrain Tiles. Kar yağışı: ERA5; Copernicus İklim Değişikliği Servisi bilgisi (2022) değiştirilerek kullanıldı. Ne Avrupa Komisyonu ne ECMWF bu kullanımdan sorumludur.</p>
+  <p>Trafik: İBB Açık Veri Portalı, Saatlik Trafik Yoğunluk Veri Seti; düzenlenmiş hali <a href="https://doi.org/10.5281/zenodo.24531129">Mazlum, Y. (2026), Zenodo</a>, CC BY 4.0. İstanbul Büyükşehir Belediyesi Açık Veri Lisansı kapsamında kamu sektörü bilgisi içerir. Otobüs: İETT GTFS, İBB Açık Veri Portalı; işlenmiş hali ve raylı hat tarifeleri derlemesi <a href="https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map">M. Younis, TurkMaps</a>. Trafik indeksi: İBB Açık Veri Portalı; saatlik değerler <a href="https://github.com/mveyseldelibas/ibb-trafik-indeks">M. V. Delibaş’ın besleyicisinden</a>, 2015–2024 günlük değerler <a href="https://www.kaggle.com/datasets/fatihardazengin/istanbul-traffic-index">Kaggle kopyasından</a>. Yollar, binalar, kıyı: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap katkıcıları</a> ve <a href="https://overturemaps.org">Overture Maps</a>. Yükseklik: Terrain Tiles. Kar yağışı: ERA5; Copernicus İklim Değişikliği Servisi bilgisi (2022) değiştirilerek kullanıldı. Ne Avrupa Komisyonu ne ECMWF bu kullanımdan sorumludur.</p>
   <p>Fikir: Narinthon Yangngam’ın <a href="https://github.com/fournarin/bkk-cctv-dsde">Bangkok, 99 cameras</a> projesi. Bu sayfanın kodu ve hesabı baştan yazıldı.</p>
   <button type="button" id="bilgikapat">Kapat</button>
 </dialog>
