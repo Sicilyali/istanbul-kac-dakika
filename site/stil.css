@@ -1641,3 +1641,14 @@ dialog a {
     overflow-y: auto;
   }
 }
+/* yol kartı kısa ekranda: üstte de yazan satır gizli, kesilen yer soluyor */
+@media (max-height: 860px) and (min-width: 761px) {
+  .rotali:has(#kart:not([hidden])) #altcumle {
+    display: none;
+  }
+}
+@media (min-width: 761px) {
+  #kart #islem {
+    box-shadow: 0 -12px 12px #10191e;
+  }
+}

@@ -10,7 +10,7 @@ import { OLCU, olcuSec, semtAra, semtSec } from './semtler.js';
 import { evAc, evBirak, evIs, evHesap, evYaz, evSec, evYol } from './ev.js';
 import { kazaKoy, orgKoy, sonKoy, temizle, tikla } from './secim.js';
 import { indeksAc } from './indeks.js';
-import { resimYap, baglantiYaz, baglantiAc, resimKaydet } from './paylas.js';
+import { resimYap, paylasAdres, baglantiAc, resimKaydet } from './paylas.js';
 import { tur, git, turGit, turBaslat, turBitir } from './hikaye.js';
 
 export const sade = s =>
@@ -147,7 +147,7 @@ export function arayuz() {
   $('#resimyap').onclick = resimYap;
   $('#baglanti').hidden = !!window.claude;
   $('#baglanti').onclick = async () => {
-    const u = baglantiYaz().replace(/\?[^#]*/, ''); // dil ve deneme ayarları bağlantıya girmesin
+    const u = paylasAdres(); // dil ve deneme ayarları bağlantıya girmesin
     try {
       await navigator.clipboard.writeText(u);
       $('#resimsoz').textContent = cev('Bağlantı kopyalandı. Açan kişi aynı yolu ve saati görür.');

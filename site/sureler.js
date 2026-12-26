@@ -234,7 +234,15 @@ function bulusBul(s) {
   }
   return sec;
 }
+let cizili = false; // haritada yol çizgisi var
 export function dokular() {
+  if (!st.son && cizili) {
+    const e = ortak.G.ken.image.data;
+    for (let n = 0; n < ortak.ag.E; n++) e[n * 2 + 1] = 0;
+    ortak.G.ken.needsUpdate = true;
+    cizili = false;
+    ortak.sonYol = undefined;
+  }
   if (!ortak.SO || !ortak.SO[23]) return;
   const [i, j, f] = kare(),
     a = ortak.SO[i],
@@ -253,6 +261,7 @@ export function dokular() {
   const y = st.son && !st.bulus ? ortak.yollar[f < 0.5 ? i : j] : null;
   if (y !== ortak.sonYol) {
     for (let n = 0; n < ortak.ag.E; n++) e[n * 2 + 1] = 0;
+    cizili = !!y;
     if (y) for (const n of y) e[n * 2 + 1] = 1;
     ortak.sonYol = y;
   }

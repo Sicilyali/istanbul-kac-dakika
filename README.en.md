@@ -4,7 +4,7 @@
 
 Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul built on measured hourly traffic speeds. The interface is in English and Turkish.
 
-![Istanbul redrawn so that distance from Taksim means driving minutes](site/kapak.jpg)
+![Istanbul redrawn so that distance from Taksim means driving minutes](site/en/cover.jpg)
 
 ![The city over one day: it shrinks at night and swells in the evening](gorsel/sehri-buk.gif)
 

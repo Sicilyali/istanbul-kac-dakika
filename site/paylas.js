@@ -1,5 +1,5 @@
 // Paylaşım kartı ve bağlantı
-import { cev } from './dil.js';
+import { cev, dil } from './dil.js';
 import { kartResmi } from './resim.js';
 import { $, telefon, GUN, st, ortak } from './durum.js';
 import { dilim, aralik } from './zaman.js';
@@ -52,6 +52,9 @@ export const baglantiYaz = () => {
   if (st.kapali) q.set('b', st.kapali);
   return location.href.split('#')[0] + '#' + q.toString().replaceAll('%2C', ',');
 };
+// İngilizce sayfadan paylaşılınca önizleme kartı da İngilizce olsun; açan kişi kendi tarayıcı dilinde görür
+export const paylasAdres = () =>
+  location.href.split(/[?#]/)[0].replace(/index\.html$/, '') + (dil === 'en' ? 'en/' : '') + new URL(baglantiYaz()).hash;
 let adresS = 0; // adres çubuğu ekrandaki yolu izler
 export function adresYaz() {
   clearTimeout(adresS);

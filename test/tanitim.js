@@ -77,8 +77,13 @@ require('./cek.js')(
         f.id = 'film';
         const h = document.createElement('h1'),
           a = document.createElement('p');
-        h.textContent = kapak ? 'İstanbul\nkaç dakika?' : q.y;
-        a.textContent = kapak ? 'Haritalar kilometreyi çizer, bu harita dakikayı çiziyor.' : q.k;
+        const en = document.documentElement.lang === 'en'; // DIL=en ile İngilizce kapak
+        h.textContent = kapak ? (en ? 'How many minutes\nis Istanbul?' : 'İstanbul\nkaç dakika?') : q.y;
+        a.textContent = kapak
+          ? en
+            ? 'Most maps draw kilometres. This one draws minutes.'
+            : 'Haritalar kilometreyi çizer, bu harita dakikayı çiziyor.'
+          : q.k;
         f.append(h, a);
         document.body.append(f);
       },
