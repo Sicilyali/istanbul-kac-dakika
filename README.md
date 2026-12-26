@@ -9,7 +9,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un beş y�
 - **Şehri bük:** Uzaklık kilometre değil dakika olunca şehir gece büzülür, akşam şişer.
 - **Yolu uç:** Rotada ölçülen hızla uçuş, yanında günün en açık saatinde çıkan ikinci ışık.
 - **Hangi köprü?** ve **Ortada buluşalım:** Boğaz geçişlerinin karşılaştırması, iki kişi için en uygun semt.
-- **Semtler:** 809 semtin öteki semtlere yolu, geceye göre kaç kat uzuyor? Her semt bir sütun, gün boyunca yükselip alçalır (`veri/semt.mjs`).
+- **Semtler:** 801 semtin öteki semtlere yolu, geceye göre kaç kat uzuyor? Her semt bir sütun, gün boyunca yükselip alçalır (`veri/semt.mjs`).
 - **Kaçta çıkmalı?:** Varış saatini seçin, on günün dokuzunda yetiştiren çıkış saatini söyler. 146 yolda gerçek günlerle sınandı: hafta içi günlerin yaklaşık %4’ünde geç kalır, en kötü yolda %18; varış saatine göre sonuçlar için `test/yavas-gun.mjs` ve `test/yavas-gun.py`.
 
 ## Çalıştırma

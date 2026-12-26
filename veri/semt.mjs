@@ -2,7 +2,9 @@
 import fs from 'fs'; import zlib from 'zlib'; import { Worker, isMainThread, parentPort, workerData } from 'worker_threads'; import { fileURLToPath } from 'url'; import { ac, Ag } from '../site/hesap.js';
 const S = new URL('../site/', import.meta.url), oku = f => fs.readFileSync(new URL(f, S)), b = JSON.parse(oku('veri.json')), h = zlib.gunzipSync(Buffer.from(JSON.parse(oku('veri-paket.json')).gzip, 'base64')), a = new Ag(ac(h.buffer.slice(h.byteOffset, h.byteOffset + h.length), b), b);
 const sade = s => s.replace(/\(.*\)/, '').replace(/\s/g, '').toLocaleLowerCase('tr'); // Emniyet Evleri = Emniyetevleri
-const DIS = ['Gebze', 'Çayırova', 'Darıca', 'Dilovası'], yer = b.yer.filter(y => !y[4] && !DIS.includes(y[1])).map(y => { const n = a.yakin(y[2], y[3]), c = a.dugum(n); return { ad: y[0], il: y[1], x: y[2], y: y[3], n, u: Math.hypot(c[0] - y[2], c[1] - y[3]) }; }).filter(y => y.u < 1500).filter((y, i, a) => a.findIndex(z => z.il === y.il && sade(z.ad) === sade(y.ad)) === i);
+// aynı noktada iki adla kayıtlı olanların fazlası (elle ayıklandı)
+const COP = ['Topselvi Mahalesi/Kartal', 'Inönü/Şişli', 'Merkez/Sarıyer', 'Derbent/Sarıyer', 'Orta/Bayrampaşa', 'Akevler 7 sokak/Esenyurt', 'Beylikdüzü Organize Sanayi Bölgesi/Beylikdüzü', 'Bahçeköy Yeni Mahalle/Sarıyer'];
+const DIS = ['Gebze', 'Çayırova', 'Darıca', 'Dilovası'], yer = b.yer.filter(y => !y[4] && !DIS.includes(y[1]) && !COP.includes(y[0] + '/' + y[1])).map(y => { const n = a.yakin(y[2], y[3]), c = a.dugum(n); return { ad: y[0], il: y[1], x: y[2], y: y[3], n, u: Math.hypot(c[0] - y[2], c[1] - y[3]) }; }).filter(y => y.u < 1500).filter((y, i, a) => a.findIndex(z => z.il === y.il && sade(z.ad) === sade(y.ad)) === i);
 if (isMainThread) {
   const N = 4, r = yer.map(() => new Array(24)); let bit = 0;
   for (let i = 0; i < N; i++) new Worker(fileURLToPath(import.meta.url), { workerData: { i, N } }).on('message', m => { for (const [y, s, v] of m) r[y][s] = v; if (++bit === N) { fs.writeFileSync(new URL('semt.json', S), '[\n' + yer.map((y, k) => JSON.stringify([y.ad, y.il, y.x, y.y, ...r[k]])).join(',\n') + '\n]\n'); console.log(yer.length, 'semt'); } });

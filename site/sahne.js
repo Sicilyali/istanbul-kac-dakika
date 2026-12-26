@@ -78,7 +78,7 @@ const KIYI_F = `precision highp float; in float vA; uniform float uMorf; out vec
 
 // semt sütunları: yükseklik ve renk, gece süresinin kaç katına çıktığı (iK = kat − 1)
 const SEMT_V = ORTAK + `in vec2 iP; in float iK, iS; out vec3 vN; out float vK,vY,vD,vS; out vec2 vP; void main(){ float H=max(iK*4.2,.04)*uSemt; vec2 p=iP+position.xz*mix(.2,.34,iS); vN=normal; vK=iK; vY=position.y; vS=iS; vP=iP; vec4 m=viewMatrix*vec4(p.x,yuk(iP)+position.y*H-.02,-iP.y+position.z*mix(.2,.34,iS),1.); vD=-m.z; gl_Position=projectionMatrix*m; }`;
-const SEMT_F = ORTAK + `in vec3 vN; in float vK,vY,vD,vS; in vec2 vP; out vec4 renk; void main(){ vec3 c=mix(vec3(.2,.42,.5),vec3(.96,.84,.6),smoothstep(.1,.4,vK)); c=mix(c,vec3(1.,.45,.15),smoothstep(.4,.8,vK)); c=mix(c,vec3(.9,.06,.16),smoothstep(.8,1.15,vK));
+const SEMT_F = ORTAK + `in vec3 vN; in float vK,vY,vD,vS; in vec2 vP; out vec4 renk; void main(){ vec3 c=mix(vec3(.2,.42,.5),vec3(.96,.84,.6),smoothstep(.1,.4,vK)); c=mix(c,vec3(1.,.45,.15),smoothstep(.4,.7,vK)); c=mix(c,vec3(.9,.06,.16),smoothstep(.7,1.,vK));
   c=mix(c,vec3(1.),vS*.75); float g=vN.y>.5?1.15:(.62+.3*dot(vN,normalize(vec3(.6,0.,.8))))*mix(.3,1.,vY); renk=vec4(mix(uUfuk,c*g,exp(-pow(vD/uUzak,1.6)*.45)),1.); }`;
 
 export function sahneKur(tuval, d, b, ag, res, telefon) {
