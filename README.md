@@ -12,7 +12,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 - **Mesaini kaydır:** Aynı iş yoluna bir ya da iki saat erken veya geç çıkmak yılda kaç saat kazandırır? (`test/mesai.mjs`)
 - **Nerede otursam?:** İş yerini (istenirse iki iş yerini) seçin; sabah 08 gidişi ve akşam 18 dönüşü istediğiniz süreye sığan semtler yükselir.
 - **Semtler:** 801 semtin öteki semtlere yolu, geceye göre kaç kat uzuyor? Her semt bir sütun, gün boyunca yükselip alçalır (`veri/semt.mjs`).
-- **Toplu taşıma:** Aynı yol arabayla ve otobüs, metro, metrobüs, vapurla kaç dakika? 1.136 İETT hat yönü ve 27 raylı, metrobüs ve vapur hattı; en çok dört araç (`site/toplu.js`, `veri/otobus.py`, `veri/hat.py`).
+- **Toplu taşıma:** Aynı yol arabayla ve otobüs, metro, metrobüs, vapurla kaç dakika? 1.223 İETT hat yönü ve 27 raylı, metrobüs ve vapur hattı; en çok dört araç (`site/toplu.js`, `veri/otobus.py`, `veri/hat.py`).
 - **Bugün:** “Aralık 2026” ve “Şu an”, 2024’te kare kare ölçülen gecikmeyi İBB’nin hâlâ yayımladığı şehir indeksiyle bugüne taşır (`veri/guncel.py`). Ölçüm değil, tahmindir.
 - **2015’ten bugüne:** Trafik indeksinin aylık çizgisi.
 - **Kaza noktaları:** Ocak 2024 – Ekim 2026 kaza duyurularının yoğunlaştığı yerler (`veri/kaza.py`). Duyuru sayısıdır, risk değil.
@@ -45,7 +45,7 @@ Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-sp
 - Dakikalar tahmindir ve iyimserdir: kavşak beklemesi, park arama, dönüş yasağı, ara sokak ve geçiş ücreti yok.
 - Hız, yaklaşık 900 × 600 metrelik kare başına tek sayıdır; yönler ayrılmaz.
 - Ölçümü hangi araçların ürettiği açıklanmıyor. İBB kare kare hızı Ocak 2025'ten sonra yayımlamadı; sıradan gün 2024 ortalamasıdır, “Aralık 2026” şehir geneli indeksle ölçeklenmiş tahmindir.
-- Otobüsün saatlik gecikmesi, tarife süresinin o yolun 2024'teki yavaşlamasıyla uzatılmasıdır; otobüs yolu ve durakta bekleme ayrılmadı. Minibüs, dolmuş ve hafta sonu tarifesi yok.
+- Otobüsün saatlik gecikmesi, İETT'nin tek süresinin gün ortalaması sayılıp o yolun saatlik hızına oranlanmasıdır; gerçek varış saatleriyle sınanmadı. Minibüs, dolmuş ve hafta sonu tarifesi yok.
 - Bina yüksekliklerinin çoğu tahmindir.
 
 ## Kaynaklar
