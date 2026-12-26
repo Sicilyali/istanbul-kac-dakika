@@ -99,3 +99,4 @@ dialog{width:min(640px,calc(100vw - 24px));max-height:86dvh;overflow:auto;paddin
 @media(max-height:900px) and (min-width:761px){.rotali #kart :is(#kartsoz,#grafikad,#gecis li:nth-child(n+3)){display:none}#kart #toplu{margin-top:6px}}
 @media(max-height:830px) and (min-width:761px){.rotali #kart #gecis li:nth-child(n+2){display:none}.rotali #grafik{height:46px}}
 @media(max-width:760px){#semtliste li:nth-child(n+3){display:none!important}.yilolcu #semtliste li:nth-child(2){display:none!important}.yilolcu #semtliste li:nth-child(4){display:list-item!important}#olcu{margin-bottom:6px}}
+@media(min-width:761px){#olcu{margin-right:26px}#olcu button{padding:0 5px;font-size:13px}}
