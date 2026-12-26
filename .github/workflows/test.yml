@@ -1,4 +1,4 @@
-# Her gönderimde hesap ve sayfa testleri
+# Site ya da test dosyaları değişince hesap ve sayfa testleri
 name: Test
 on:
   push:
@@ -16,6 +16,7 @@ jobs:
       - run: node test/yeni.mjs
       - run: node test/dil.mjs
       - name: Haftalık yenileme gerçek kaynakla çalışıyor mu
+        continue-on-error: true # kaynak durmuşsa bu, koddaki bir hata değildir
         run: python3 veri/yenile.py
   sayfa:
     runs-on: ubuntu-latest

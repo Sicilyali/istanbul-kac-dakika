@@ -20,6 +20,7 @@ console.log = (...a) => {
   for (const [ad, hash, den] of K.slice(+process.argv[2] || 0, +process.argv[3] || 9))
     await cek(
       async (p, h) => {
+        await p.evaluate(() => __uyg.G.R.setPixelRatio(0.3)); // yazılımla çizimde tıklama kare beklemesin
         await p.waitForTimeout(1500);
         const s = await p.evaluate(() => {
           const u = __uyg.st;

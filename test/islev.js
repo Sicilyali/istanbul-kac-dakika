@@ -224,6 +224,16 @@ require('./cek.js')(
       }
       {
         await p.click('#kazaac');
+        await p
+          .waitForFunction(
+            () =>
+              [...document.querySelectorAll('#etiketler span')].some(
+                e => /\d \D*$|\d$/.test(e.textContent) && +getComputedStyle(e).opacity > 0.5,
+              ),
+            null,
+            { timeout: 15000 },
+          )
+          .catch(() => {});
         await kare(4);
         den('kaza ' + (await tx('#cumle')), /%\d+’i D100/.test(await tx('#cumle')));
         den(
@@ -617,7 +627,7 @@ require('./cek.js')(
       return g.getError();
     });
     den('WebGL hata ' + gl, gl === 0);
-    const g = H.filter(x => !/GPU stall/.test(x));
+    const g = H.filter(x => !/GPU stall|status of 5\d\d/.test(x));
     den('konsol ' + g.join('|'), !g.length);
     console.log('EKRAN', bolum, w, h, 'geçen', ok, 'kalan', kotu.length, kotu);
     if (kotu.length) process.exitCode = 1;

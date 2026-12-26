@@ -342,7 +342,7 @@ function dilimYaz() {
         z = (st.kapali >> kp) & 1;
       x.type = 'button';
       x.textContent = z ? cev('Aç') : cev('Kapat');
-      x.setAttribute('aria-label', `${ad}: ${z ? cev('aç') : 'kapat'}`);
+      x.setAttribute('aria-label', `${ad}: ${z ? cev('aç') : cev('kapat')}`);
       x.disabled = !z && (st.kapali | (1 << kp)) === 15;
       x.onclick = () => {
         kapaliKoy(st.kapali ^ (1 << kp));

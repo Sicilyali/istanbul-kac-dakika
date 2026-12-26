@@ -2,7 +2,8 @@
 let kotu = 0;
 require('./cek.js')(
   async (p, h) => {
-    const TR = /’[dtnl][aeıi]|\b(dakika|dk|yol|saat|semt|mahalle|gece|için|hangi|ilçe|nerede|yavaş|kapalı|arabayla|toplu)\b/i,
+    const TR =
+        /’[dtnl][aeıi]|\b(dakika|dk|yol|saat|semt|mahalle|gece|için|hangi|ilçe|nerede|yavaş|kapalı|kapat|kaydedildi|havalimanı|iskele|meydan|arabayla|toplu)\b/i,
       bak = async ad => {
         await p.waitForTimeout(500);
         const k = await p.evaluate(() => {
@@ -29,7 +30,7 @@ require('./cek.js')(
       const y = a => __uyg.yerler.find(q => q.ad === a);
       __uyg.kipSec('erisim');
       __uyg.orgKoy(y('Taksim'));
-      __uyg.sonKoy(y('Kadıköy İskele'));
+      __uyg.sonKoy(y('Kadıköy Pier'));
     });
     await p.waitForFunction(() => __uyg.sure.filter(x => x).length === 24 && __uyg.yavasS.length === 24);
     await bak('yol');

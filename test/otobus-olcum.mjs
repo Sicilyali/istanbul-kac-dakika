@@ -24,6 +24,7 @@ const hucre = (x, y) =>
   O = JSON.parse(fs.readFileSync(dosya, 'utf8'));
 // yön kodları iki kaynakta farklı olabilir; hat iki yönün ortalamasıyla karşılaştırılır
 const M = new Map(),
+  Y = new Map(),
   G = new Map(),
   ek = (m, k, h, v, n = 1) => {
     const a =
@@ -40,7 +41,13 @@ const M = new Map(),
 for (const h of T.H) if (h.tur === 'o') for (let s = 0; s < 24; s++) ek(M, h.hat[0], s, T.sureler(h, s).at(-1));
 for (const [k, gun] of Object.entries(O.hat)) {
   if (!/_D0$/.test(k)) continue; // ana güzergâh
-  for (const L of Object.values(gun)) for (const [s, dk, n] of L) ek(G, k.replace(/_[GD]_D0$/, ''), s, dk, n);
+  for (const L of Object.values(gun)) for (const [s, dk, n] of L) ek(Y, k.replace(/_D0$/, ''), s, dk, n);
+}
+// iki yönün eşit ortalaması; yalnız iki yönde de en az üç sefer olan saatler
+for (const k of new Set([...Y.keys()].map(k => k.replace(/_[GD]$/, '')))) {
+  const [g, d] = ['_G', '_D'].map(y => Y.get(k + y));
+  if (g && d)
+    for (let s = 0; s < 24; s++) if (g[s][1] > 2 && d[s][1] > 2) (ek(G, k, s, g[s][0] / g[s][1]), ek(G, k, s, d[s][0] / d[s][1]));
 }
 const ort = a => a[0] / a[1],
   med = L => [...L].sort((p, q) => p - q)[L.length >> 1],
@@ -52,12 +59,12 @@ for (const [k, g] of G) {
   if (!m) continue;
   hat++;
   const L = [];
-  for (let s = 6; s < 22; s++) if (g[s][1] >= 3) (saat[s].push(ort(m[s]) / ort(g[s]) - 1), L.push([ort(m[s]), ort(g[s])]));
+  for (let s = 6; s < 22; s++) if (g[s][1]) (saat[s].push(ort(m[s]) / ort(g[s]) - 1), L.push([ort(m[s]), ort(g[s])]));
   if (L.length < 10) continue;
   const o = i => L.reduce((t, q) => t + q[i], 0) / L.length;
   bicim.push(...L.map(q => Math.abs(q[0] / o(0) - q[1] / o(1)))); // günün biçimi: düzey farkı çıkarılmış
 }
-console.log('karşılaştırılan hat', hat);
+console.log('karşılaştırılan hat', hat, '(model 2024 hızlarıyla, seferler ölçülen günlerin)');
 const yz = v => (v * 100).toFixed(1).padStart(6) + '%';
 saat.forEach(
   (L, s) =>

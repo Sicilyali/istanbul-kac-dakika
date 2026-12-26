@@ -70,7 +70,9 @@ const kapat = w =>
     : w;
 export const kapaliAd = () =>
   GECIS.filter((_, k) => (st.kapali >> k) & 1)
-    .map((g, _, L) => (L.length > 1 && g[0][0] === 'F' ? 'FSM' : cev(g[0]).replace(/ (Köprüsü|Tüneli|Bridge|Tunnel)$/, '')))
+    .map((g, _, L) =>
+      dil === 'en' ? cev(g[0]) : L.length > 1 && g[0][0] === 'F' ? 'FSM' : g[0].replace(/ (Köprüsü|Tüneli)$/, ''),
+    )
     .join(', ')
     .replace(/, ([^,]*)$/, cev(' ve $1'));
 export function kapaliKoy(m) {

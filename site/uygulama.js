@@ -150,7 +150,7 @@ async function basla() {
   ortak.yerler = [
     ...YER.map(([a, lo, la]) => {
       const [x, y] = km(lo, la);
-      return { ad: a, il: '', x, y, o: 2 };
+      return { ad: cev(a), tr: a, il: '', x, y, o: 2 };
     }),
     ...HALK.map(([a, lo, la, il]) => {
       const [x, y] = km(lo, la);

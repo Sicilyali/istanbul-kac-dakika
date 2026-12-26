@@ -40,7 +40,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 
 ## Güncel kalması
 
-`.github/workflows/indeks.yml` her pazartesi şehir indeksini tazeler (`veri/yenile.py`, ek paket istemez). Kaynak eski, eksik ya da olağan dışıysa hiçbir şeyi değiştirmeden durur. Dinî bayramlar 2031 sonuna kadar işlidir; sonrası için `TATIL` listesine yeni bayramları ekleyip `SON_YIL` değerini artırın. `test.yml` her gönderimde testleri çalıştırır. `sayfa.yml`, GitHub Pages açıldığında siteyi oraya koyar; açılmadıkça çalışmaz.
+`.github/workflows/indeks.yml` her pazartesi şehir indeksini tazeler (`veri/yenile.py`, ek paket istemez). Kaynak eski, eksik ya da olağan dışıysa hiçbir şeyi değiştirmeden durur. Dinî bayramlar 2031 sonuna kadar işlidir; sonrası için `TATIL` listesine yeni bayramları ekleyip `SON_YIL` değerini artırın. `test.yml`, site ya da test dosyaları değişince testleri çalıştırır. `sayfa.yml`, GitHub Pages açıldığında siteyi oraya koyar; açılmadıkça çalışmaz.
 
 ## Çalıştırma
 

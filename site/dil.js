@@ -1,16 +1,18 @@
 // Dil: Türkçe metin kodun içindedir; İngilizcesi en.js'te aynı metinle aranır
-const sor = new URLSearchParams(location.search).get('dil');
+import { METIN, SAYFA, BILGI } from './en.js';
+
+const ANAHTAR = 'istanbul-kac-dakika-dil', // github.io'da bütün projeler aynı depoyu paylaşır
+  gecerli = d => d === 'tr' || d === 'en',
+  sor = new URLSearchParams(location.search).get('dil'); // yalnız bu açılış için; tercih düğmeyle saklanır
 let sakli = null;
 try {
-  sakli = localStorage.getItem('dil');
-  if (sor === 'tr' || sor === 'en') localStorage.setItem('dil', sor);
+  sakli = localStorage.getItem(ANAHTAR);
 } catch {
   /* saklama kapalı */
 }
-const sec = [sor, sakli].find(d => d === 'tr' || d === 'en');
-export const dil = sec || (window.claude || /^tr\b/i.test(navigator.language) ? 'tr' : 'en');
-const E = dil === 'en' ? await import('./en.js') : null;
-const bul = k => E?.METIN[k] ?? k.split('¦')[0]; // “¦” sonrası yalnız çevirmene nottur
+export const dil = [sor, sakli].find(gecerli) || (window.claude || /^tr\b/i.test(navigator.language) ? 'tr' : 'en');
+const ing = dil === 'en';
+const bul = k => (ing ? METIN[k] : undefined) ?? k.split('¦')[0]; // “¦” sonrası yalnız çevirmene nottur
 
 // cev('metin') ya da cev`${n} dakika`
 export function cev(m, ...d) {
@@ -19,13 +21,13 @@ export function cev(m, ...d) {
   return bul(k).replace(/\{(\d)\}/g, (_, i) => d[i]);
 }
 
-if (E) {
+if (ing) {
   document.documentElement.lang = 'en';
-  document.title = E.SAYFA['İstanbul kaç dakika?'];
+  document.title = SAYFA['İstanbul kaç dakika?'];
   const kapat = document.querySelector('#bilgikapat');
-  document.querySelector('#bilgi').innerHTML = E.BILGI;
+  document.querySelector('#bilgi').innerHTML = BILGI;
   document.querySelector('#bilgi').append(kapat);
-  const ara = t => E.SAYFA[t.trim()],
+  const ara = t => SAYFA[t.trim()],
     y = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = y.nextNode());) if (ara(n.data)) n.data = n.data.replace(n.data.trim(), ara(n.data));
   for (const e of document.querySelectorAll('[aria-label],[placeholder]'))
@@ -37,12 +39,18 @@ if (E) {
 {
   const d = document.querySelector('#dil');
   d.hidden = !!window.claude; // artifact içinde sayfa adresi değiştirilemiyor
-  d.textContent = dil === 'en' ? 'TR' : 'EN';
-  d.lang = dil === 'en' ? 'tr' : 'en';
-  d.setAttribute('aria-label', dil === 'en' ? 'Türkçe' : 'English');
+  d.textContent = ing ? 'TR' : 'EN';
+  d.lang = ing ? 'tr' : 'en';
+  d.setAttribute('aria-label', ing ? 'Türkçe' : 'English');
   d.onclick = () => {
+    const yeni = ing ? 'tr' : 'en';
+    try {
+      localStorage.setItem(ANAHTAR, yeni);
+    } catch {
+      /* saklama kapalı: adresle sürer */
+    }
     const u = new URL(location.href);
-    u.searchParams.set('dil', dil === 'en' ? 'tr' : 'en');
+    u.searchParams.set('dil', yeni);
     location.href = u;
   };
 }

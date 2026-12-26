@@ -1,5 +1,5 @@
 // Günler, güncel indeks, saat dilimi
-import { cev } from './dil.js';
+import { cev, dil } from './dil.js';
 import { dogrusal } from './hesap.js';
 import { GUN, ortak, st, YAVAS, WYS } from './durum.js';
 
@@ -78,7 +78,7 @@ export const kare = () => {
 export const tekGun = () => ['kar', 'yasak', 'mart8'].includes(st.gun);
 export const dilim = () => Math.floor(st.saat + 1e-6) % 24,
   ara = a => a[dilim()],
-  aralik = i => `${String(i).padStart(2, '0')}–${String(i + 1).padStart(2, '0')}`; // yazılar ölçümün saat dilimini gösterir
+  aralik = i => [i, i + 1].map(h => String(h).padStart(2, '0') + (dil === 'en' ? ':00' : '')).join('–'); // yazılar ölçümün saat dilimini gösterir
 export let arter = []; // otoyol ve ekspres yolların saat saat yavaşlaması (%)
 export function arterBul() {
   const { yt, yl, yv } = ortak.d;

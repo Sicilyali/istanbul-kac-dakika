@@ -108,7 +108,7 @@ export async function resimKaydet() {
       const i = await window.claude.use('downloads');
       if (i) {
         await i.save({ filename: 'istanbul-kac-dakika.png', data: ortak.resimB });
-        s.textContent = 'Kaydedildi.';
+        s.textContent = cev('Kaydedildi.');
       } else s.textContent = cev('Bu görünümde kaydetme kapalı. Resme basılı tutun ya da sağ tıklayıp kaydedin.');
       return;
     }

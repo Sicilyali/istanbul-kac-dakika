@@ -42,7 +42,7 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 node sun.mjs
 ```
 
-Then open `http://localhost:8080`. Tests are in `test/` and run on every push; data scripts are in `veri/`.
+Then open `http://localhost:8080`. Tests are in `test/` and run on GitHub whenever the site changes; data scripts are in `veri/`.
 
 ## Sources
 

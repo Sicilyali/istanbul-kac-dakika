@@ -33,7 +33,7 @@ export function arayuz() {
   for (const y of ortak.yerler.slice(0, 5)) {
     const x = document.createElement('button');
     x.type = 'button';
-    x.textContent = y.ad.replace(' İskele', '');
+    x.textContent = y.ad.replace(/ (İskele|Pier)$/, '');
     x.onclick = () => {
       if (st.org && st.kip !== 'trafik') sonKoy(y);
       else {
@@ -147,7 +147,7 @@ export function arayuz() {
   $('#resimyap').onclick = resimYap;
   $('#baglanti').hidden = !!window.claude;
   $('#baglanti').onclick = async () => {
-    const u = baglantiYaz();
+    const u = baglantiYaz().replace(/\?[^#]*/, ''); // dil ve deneme ayarları bağlantıya girmesin
     try {
       await navigator.clipboard.writeText(u);
       $('#resimsoz').textContent = cev('Bağlantı kopyalandı. Açan kişi aynı yolu ve saati görür.');
@@ -321,7 +321,7 @@ export function arayuz() {
       s.length < 2
         ? []
         : ortak.yerler
-            .map(y => [y, sade(y.ad)])
+            .map(y => [y, sade(y.tr && y.tr !== y.ad ? `${y.ad} ${y.tr}` : y.ad)])
             .filter(([, n]) => n.includes(s))
             .sort((p, q) => q[1].startsWith(s) - p[1].startsWith(s) || q[0].o - p[0].o || p[1].length - q[1].length)
             .slice(0, 6)
