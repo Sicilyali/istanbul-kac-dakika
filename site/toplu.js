@@ -20,7 +20,7 @@ export class Toplu {
   cevre(x, y, r, r2) { const A = [], n = Math.ceil(r / 750); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const s of this.iz.get(this.kare(x + i * 750, y + j * 750)) || []) { const m = Math.hypot(this.X[s] - x, this.Y[s] - y); if (m <= (s < this.nr ? r : r2)) A.push([s, m * YUR]); } return A; }
   komsu(s) { return this.kom[s] ||= this.cevre(this.X[s], this.Y[s], s < this.nr ? GEC.rr : GEC.rb, s < this.nr ? GEC.rb : GEC.bb).filter(q => q[0] !== s); }
   // otobüsün o saatteki dakikaları: İETT’nin tek süresi 06–22’nin ortalaması sayılır (E-3, SG-2 gibi hatlarda trafiği içerdiği belli), yolun o saatteki uzaması bu ortalamaya oranlanır
-  oran(x, y, saat, gun) { const k = this.kare(x, y), O = this.ort ||= new Map(); let o = O.get(k); if (!o) { o = 0; for (let s = 6; s < 22; s++) o += this.yavas(x, y, s, 0) / 16; O.set(k, o); } return Math.max(.7, this.yavas(x, y, saat, gun) / o); }
+  oran(x, y, saat, gun) { const k = this.yavas.hucre(x, y), O = this.ort ||= new Map(); let o = O.get(k); if (!o) { o = 0; for (let s = 6; s < 22; s++) o += this.yavas(x, y, s, 0) / 16; O.set(k, o); } return Math.max(.7, this.yavas(x, y, saat, gun) / o); }
   unut() { for (const h of this.H) h.st = null; } // hızlar değişti
   sureler(h, saat, gun = 0) { if (h.tur !== 'o') return h.s; const B = h.st ||= [], no = gun * 24 + saat; if (B[no]) return B[no]; const T = new Float32Array(h.D.length); for (let i = 1; i < T.length; i++) { const a = h.D[i - 1], z = h.D[i]; T[i] = T[i - 1] + h.ds[i] / 10 * this.oran((this.X[a] + this.X[z]) / 2, (this.Y[a] + this.Y[z]) / 2, saat, gun); } return B[no] = T; }
   calisir(h, s) { return h.bit > h.bas ? s + 1 > h.bas && s < h.bit : s + 1 > h.bas || s < h.bit; }

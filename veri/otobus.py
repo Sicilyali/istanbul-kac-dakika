@@ -27,13 +27,13 @@ for g in J['graph']:
     if MB.match(g['ref']): continue
     w=next((x['wd'] for x in J['sched'].get(g['ref'],[]) if x['dir']==g['dir']),None)
     don=(g['ref'],1-g['dir']) in KES and next((x['wd'] for x in J['sched'][g['ref']] if x['dir']==1-g['dir']),None) # öteki yön gidiş-dönüş turuysa bu yönün seferlerini o tur yapar
-    if don and (not w or don['n']>w['n']): w=dict(don,don=True)
+    if don and (not w or don['n']>w['n']): w=dict(don,don=w or True)
     if not w or w['n']<8: continue
     ic=[s for s in g['stops'] if bb[0]<xy(s[0],s[1])[0]<bb[2] and bb[1]<xy(s[0],s[1])[1]<bb[3]]
     if len(ic)<3: continue
     P=np.array([xy(s[0],s[1]) for s in ic]); m=np.hypot(*np.diff(P,axis=0).T); tam=np.array([xy(s[0],s[1]) for s in g['stops']]); mt=np.hypot(*np.diff(tam,axis=0).T)
     p=pathlib.Path('../dis/iett')/(g['ref'].replace('/','_')+'.txt'); r=int(p.read_text() or 0) if p.exists() else 0
-    if r and ringmi(g['ref'],g['dir']) and (g['ref'],g['dir']) not in KES and mt.sum()*1.2/1000/r*60>38: r*=2; cift=globals().get('cift',0)+1 # halka hatta tek yön süresi: tur iki katı
+    if r and (ringmi(g['ref'],g['dir']) or np.hypot(*(tam[0]-tam[-1]))<300) and (g['ref'],g['dir']) not in KES and mt.sum()*1.2/1000/r*60>38: r*=2; cift=globals().get('cift',0)+1 # halka hatta tek yön süresi: tur iki katı
     ham.append((g,w,ic,m,mt,r))
 hz=lambda m:np.where(m>1500,m*1.15/650,m*1.25/330) # km/dk: uzun aralık çevre yolu
 A=np.array([[hz(h[4]).sum(),len(h[4]),1] for h in ham if h[5]]); y=np.array([h[5] for h in ham if h[5]],float); f=np.ones(len(y),bool)
@@ -48,5 +48,7 @@ for g,w,ic,m,mt,r in ham:
         if q not in D: D[q]=len(DU)//2; DU.extend(q)
         idx.append(D[q])
     B=[[i,b] for i in range(len(ic)-1) if m[i]>700 and (b:=bogaz2((ic[i][1],ic[i][0]),(ic[i+1][1],ic[i+1][0])))>=0]; gec+=len(B)>0
-    ilk,son=sa(w['first']),sa(w['last']); T=sum(par)/60; ilk,son=((ilk+T)%24,(son+T)%24) if w.get('don') else (ilk,son); aralik=w['hw'] or round(((son-ilk)%24 or 24)*60/w['n']); H.append([g['ref'],int(min(aralik,90)),round(ilk,1),round(son,1),idx,[0]+np.maximum(1,(par*10).round()).astype(int).tolist(),B])
+    ilk,son=sa(w['first']),sa(w['last']); T=sum(par)/60; ilk,son=((ilk+T)%24,(son+T)%24) if w.get('don') else (ilk,son)
+    if isinstance(w.get('don'),dict): u=lambda v:v+24 if v<3 else v; q=w['don']; ilk=min(ilk,sa(q['first'])); son=max(u(son),u(sa(q['last'])))%24 # yönün kendi seferleri de sayılır
+    aralik=w['hw'] or round(((son-ilk)%24 or 24)*60/w['n']); H.append([g['ref'],int(min(aralik,90)),round(ilk,1),round(son,1),idx,[0]+np.maximum(1,(par*10).round()).astype(int).tolist(),B])
 print('hat yönü',len(H),'durak',len(DU)//2,'resmî süreli',n,'(hat',len(RS),') halka ×2',globals().get('cift',0),'Boğaz geçen',gec,sorted({h[0] for h in H if h[6]})[:60]); json.dump(dict(durak=DU,hat=H),open(R/'otobus.json','w'),ensure_ascii=False,separators=(',',':')); print((R/'otobus.json').stat().st_size/1e3,'KB'); print([(h[0],sum(h[5])/10,h[1]) for h in H if h[0] in('500T','15F','E-3','62','36Z','30A','98','SG-2')])
