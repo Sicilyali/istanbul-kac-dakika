@@ -6,6 +6,8 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 
 ![İstanbul kaç dakika? Taksim'e göre dakikayla çizilmiş İstanbul](site/kapak.jpg)
 
+![Bir gün boyunca bükülen şehir: gece büzülür, akşam şişer](gorsel/sehri-buk.gif)
+
 ## Neler sorabilirsiniz?
 
 - **30 dakikada nereye varırım?** Her saat için 15, 30, 45 ve 60 dakikalık alan. “Şehri bük” haritayı dakikaya göre yeniden çizer.
@@ -37,7 +39,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 
 ## Güncel kalması
 
-`.github/workflows/indeks.yml` her pazartesi şehir indeksini tazeler (`veri/yenile.py`, ek paket istemez). Kaynak eski, eksik ya da olağan dışıysa hiçbir şeyi değiştirmeden durur. Dinî bayramlar elle girilir; 2028’den önce `TATIL` listesine o yılı ekleyin. `sayfa.yml`, GitHub Pages açıldığında siteyi oraya koyar; açılmadıkça çalışmaz.
+`.github/workflows/indeks.yml` her pazartesi şehir indeksini tazeler (`veri/yenile.py`, ek paket istemez). Kaynak eski, eksik ya da olağan dışıysa hiçbir şeyi değiştirmeden durur. Dinî bayramlar elle girilir; 2028’den önce `TATIL` listesine o yılın bayramlarını ekleyip `SON_YIL` değerini artırın. `sayfa.yml`, GitHub Pages açıldığında siteyi oraya koyar; açılmadıkça çalışmaz.
 
 ## Çalıştırma
 

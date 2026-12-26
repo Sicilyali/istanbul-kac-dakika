@@ -33,7 +33,7 @@ def main():
     S.pop(bit) # son satır yarım yazılmış olabilir
     bit = max(S)
     if bit < datetime.fromisoformat(g['bit']) - timedelta(hours=2): sys.exit('Kaynak, sayfadakinden eski')
-    if bit.year > SON_YIL: sys.exit(f'{bit.year} tatillerini TATIL listesine ekleyin')
+    if bit.year > SON_YIL: sys.exit(f'{bit.year} bayramlarını TATIL listesine ekleyin, SON_YIL değerini artırın')
     S = {t: v for t, v in S.items() if t.date() not in TATIL}; ort = lambda L: sum(L) / len(L); tur = lambda t: 2 if t.weekday() > 4 else 1 if t.weekday() == 4 else 0
     def dilim(D): return [[round(ort([v for t, v in D.items() if t.hour == h and (tur(t) == n if n else tur(t) < 2)]), 1) for h in range(24)] for n in range(3)]
     kes = lambda n: {t: v for t, v in S.items() if t > bit - timedelta(n)}; Y = kes(365); g['yil'] = dilim(Y); g['son'] = dilim(kes(28))

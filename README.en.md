@@ -6,6 +6,8 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 
 ![Istanbul redrawn so that distance from Taksim means driving minutes](site/kapak.jpg)
 
+![The city over one day: it shrinks at night and swells in the evening](gorsel/sehri-buk.gif)
+
 ## What it does
 
 - **Isochrones by hour:** how far you get in 15, 30, 45 and 60 minutes, for each hour of the day.
@@ -14,7 +16,7 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 - **When to leave:** the latest departure that typically still arrives on time on nine days out of ten. Late on about 4% of real weekdays across 146 test routes, 25% on the worst one (2023, not used for tuning).
 - **What if a bridge closes?** Reroutes the city with up to three of the four Bosphorus crossings closed.
 - **Where should I live?** Neighbourhoods that fit your commute limit, for one or two workplaces.
-- **Today:** 2024 cell-level speeds scaled with the city-wide traffic index that is still published. A GitHub Action refreshes the index weekly.
+- **Last four weeks and right now:** 2024 cell-level speeds scaled with the city-wide traffic index that is still published. A GitHub Action refreshes the index weekly.
 
 ## How it works
 
@@ -30,7 +32,7 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 
 - Minutes are estimates and lean optimistic: no junction delay, parking search or turn bans.
 - One speed per cell of about 900 × 600 m, both directions together.
-- "Today" is an estimate, not a measurement; it cannot see a change in a single neighbourhood.
+- The "last four weeks" and "right now" views are estimates, not measurements; they cannot see a change in a single neighbourhood.
 - Bus times have not been checked against real arrivals. No minibuses, no weekend timetable.
 - Accident spots count announcements, not risk.
 

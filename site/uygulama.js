@@ -2326,6 +2326,7 @@ function arayuz() {
       );
       ucusBitir(true);
       const saat = +p.hour + p.minute / 60;
+      st.anlikSaat = saat;
       saatKoy(saat); // önce saat: gunSec rotayı bu saate göre hesaplar
       st.simdi = saat;
       gunSec('guncel', false, { gun: p.weekday, saat });
@@ -2722,7 +2723,7 @@ const baglantiYaz = () => {
   const q = new URLSearchParams({ a: [st.org.x, st.org.y].map(v => v.toFixed(2)).join() });
   if (st.son) q.set('z', [st.son.x, st.son.y].map(v => v.toFixed(2)).join());
   q.set('s', st.saat.toFixed(2));
-  q.set('g', st.gun === 'guncel' && st.anlik ? 'simdi' : st.gun);
+  q.set('g', st.gun === 'guncel' && st.anlik && Math.abs(st.saat - st.anlikSaat) < 0.02 ? 'simdi' : st.gun);
   if (st.kip === 'buk') q.set('k', 'buk');
   if (st.kapali) q.set('b', st.kapali);
   return location.href.split('#')[0] + '#' + q.toString().replaceAll('%2C', ',');
@@ -2741,8 +2742,9 @@ function adresYaz() {
       }
   }, 500);
 }
-function baglantiAc() {
-  const q = new URLSearchParams(location.hash.slice(1)),
+function baglantiAc(olay) {
+  const hash = olay?.newURL ? new URL(olay.newURL).hash : location.hash, // adresYaz bu arada adresi değiştirmiş olabilir
+    q = new URLSearchParams(hash.slice(1)),
     yer = t => {
       const m = /^(-?\d{1,3}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(t || '');
       if (!m) return null;
@@ -2755,7 +2757,12 @@ function baglantiAc() {
     },
     A = yer(q.get('a')),
     Z = yer(q.get('z'));
-  if (!A) return;
+  if (!A) {
+    if (!hash && st.org && st.kip !== 'semt') temizle(); // geri tuşuyla bağlantısız adrese dönüldü
+    return;
+  }
+  if (tur >= 0) turBitir();
+  st.eskiGun = null; // Semtler’den çıkarken bağlantının günü ezilmesin
   girisKapat();
   oynat(false);
   const s = parseFloat(q.get('s'));
