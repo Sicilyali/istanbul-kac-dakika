@@ -47,7 +47,20 @@ require('./cek.js')(
     await p.evaluate(() => document.querySelector('#bilgi').showModal());
     await bak('veri penceresi');
     await p.evaluate(() => document.querySelector('#bilgi').close());
-    await Promise.all([p.waitForURL(/dil=tr/), p.evaluate(() => document.querySelector('#dil').click())]);
+    const ara = await p.evaluate(() => {
+      __uyg.kipSec('trafik');
+      const a = document.querySelector('#arama');
+      a.value = 'havalimanı';
+      a.dispatchEvent(new Event('input'));
+      return document.querySelector('#sonuclar').textContent;
+    });
+    if (!/Istanbul Airport/.test(ara)) kotu++;
+    console.log(/Istanbul Airport/.test(ara) ? 'GEÇTİ' : 'KALDI', 'Türkçe adla arama', ara);
+    await p.evaluate(() => {
+      history.replaceState(null, '', location.pathname + '?kalite=sabit');
+      document.querySelector('#dil').click();
+    });
+    await p.waitForFunction(() => document.documentElement.lang === 'tr', null, { timeout: 60000 });
     await p.waitForFunction(() => document.body.dataset.hazir);
     const g = await p.evaluate(() => document.documentElement.lang + ' ' + document.querySelector('[data-kip=buk]').textContent);
     if (g !== 'tr Şehri bük') kotu++;

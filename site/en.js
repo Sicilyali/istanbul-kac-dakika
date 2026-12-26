@@ -50,15 +50,15 @@ export const METIN = {
   'Uçuşu bitir': 'End flight',
   'Vardınız: ': 'Arrived: ',
   '{0} dakika': '{0} minutes',
-  'Saat {0} arasında çıkan {1} dakika {2} varır.': 'Leaving in the {0} hour gets you there {1} minutes {2}.',
+  'Saat {0} arasında çıkan {1} dakika {2} varır.': 'Leaving at {0} gets you there {1} minutes {2}.',
   'daha erken': 'earlier',
   'daha geç': 'later',
   'Haritaya dön': 'Back to the map',
   '{0}. dakika': 'Minute {0}',
   ', saatte {0} km': ', {0} km/h',
-  'Mavi ışık {0} arasında çıktı ve çoktan vardı.': 'The blue light left in the {0} hour and is already there.',
+  'Mavi ışık {0} arasında çıktı ve çoktan vardı.': 'The blue light left at {0} and is already there.',
   'Mavi ışık {0} arasında çıktı: varmasına {1} dakika, size {2} dakika.':
-    'The blue light left in the {0} hour: it has {1} minutes to go, you have {2}.',
+    'The blue light left at {0}: it has {1} minutes to go, you have {2}.',
   ' dakika': ' minutes',
   '{0} kapalı. Aç': '{0} closed. Reopen',
   'Bütün semtler gece hızında.': 'Every neighbourhood is at night speed.',
@@ -66,9 +66,9 @@ export const METIN = {
   '{0}{1} yol gecenin ': 'From {0}{1}, trips take ',
   'En çok uzayan {0}: gecenin ': 'Hardest hit is {0}: trips take ',
   'Öteki semtlere yol, gece 04’tekinin {0}ı. Saat {1} arası.':
-    'Average trip to all other neighbourhoods: {0} the 4 am time, in the {1} hour.',
+    '{1}. Trips to all other neighbourhoods take {0} the 4 am time on average.',
   'Ortada: ': 'In the middle: ',
-  'Saat {0} arasında iki taraf da en geç {1} dakikada varır.': 'In the {0} hour both sides get there in at most {1} minutes.',
+  'Saat {0} arasında iki taraf da en geç {1} dakikada varır.': '{0}. Both sides get there in at most {1} minutes.',
   'Saat {0} arası. {1}': '{0}. {1}',
   '{0} {1} dakika.': '{0}, {1} minutes.',
   'Günün en kısası {0} dakika.': 'Shortest time of the day: {0} minutes.',
@@ -111,7 +111,7 @@ export const METIN = {
     'If you leave at {0}:00 and return at {1}:00 every workday, traffic adds ',
   'yaklaşık {0} saat': 'about {0} hours',
   ' ekliyor': ' a year',
-  '; 08–18’e göre ': '; compared with 08–18: ',
+  '; 08–18’e göre ': '; compared with 08:00–18:00: ',
   'belirgin fark yok': 'no clear difference',
   '{0} saat {1}': '{0} hours {1}',
   çok: 'more',
@@ -161,7 +161,7 @@ export const METIN = {
   'Bir geçiş seçip kapatın.': 'Pick a crossing to close it.',
   '{0} kapalı: karşıya ': '{0} closed: trips across take ',
   '+{0} dakika': '{0} minutes longer',
-  '{0} {1} yerine {2} dakika, saat {3} arası.': '{0}: {2} minutes instead of {1}, in the {3} hour.',
+  '{0} {1} yerine {2} dakika, saat {3} arası.': '{3}. {0}: {2} minutes instead of {1}.',
   Ortalama: 'Average',
   'Karşı yakaya yol ': 'To the other side: ',
   ', geçişler açıkken {0}. Öteki geçişlerin tıkanması hesapta yok.':
@@ -195,7 +195,7 @@ export const METIN = {
   'Yürüme, bekleme ve aktarma dahil. Sabah yolu, işten eve doğru hesaplanır. Minibüs ve dolmuş yok.':
     'Includes walking, waiting and transfers. The morning trip is computed from work to home. No minibuses.',
   'Arabayla, hafta içi ortalaması: 08’de gidiş, 18’de dönüş. Park ve kavşak yok.':
-    'By car, weekday average: there at 08, back at 18. No parking or junction delay.',
+    'By car, weekday average: there at 08:00, back at 18:00. No parking or junction delay.',
   'İş yerinizi arayın': 'Search for your workplace',
   'İkinci iş yeri ekleyin': 'Add a second workplace',
   'İkinci iş yerini değiştirin': 'Change the second workplace',
@@ -232,10 +232,10 @@ export const METIN = {
   'Şehir indeksi Kasım–Aralık 2015’te {0}, 2017’de {1}, {2} {3}.{4}':
     'In November–December the city index was {0} in 2015, {1} in 2017 and {3} {2}.{4}',
   ' Bir yıl önce, {0} {1} idi.': ' A year earlier, {0}, it was {1}.',
-  '{0} kapalıyken ': '{0} closed. ',
+  '{0} kapalıyken ': 'If {0} were closed: ',
   'Trafik bu yolda yılda {0} saatimi alıyor': 'Traffic takes {0} hours of my year on this route',
   'Her iş günü 08’de gidip 18’de dönünce. Saat {0}’de {1} dakika, en açık saatte {2}.{3}':
-    'Leaving at 08 and returning at 18 every workday. {1} minutes at {0}:00, {2} at the clearest hour.{3}',
+    'Leaving at 08:00 and returning at 18:00 every workday. {1} minutes at {0}:00, {2} at the clearest hour.{3}',
   ' {0} {1} dakika.': ' {0}, {1} minutes.',
   '{0}{1}, saat {2} arası. Günün en açık saatinde {3} dakika.': '{0}{1}, {2}. {3} minutes at the clearest hour of the day.',
   '2024; indeks 2026': '2024; index 2026',
@@ -346,7 +346,7 @@ export const SAYFA = {
   'Toplu taşımayla': 'By public transport',
   'Yolu göster': 'Show the route',
   'Arabayla, hafta içi ortalaması: 08’de gidiş, 18’de dönüş. Park ve kavşak yok.':
-    'By car, weekday average: there at 08, back at 18. No parking or junction delay.',
+    'By car, weekday average: there at 08:00, back at 18:00. No parking or junction delay.',
   'Uçuşu bitir': 'End flight',
   Trafik: 'Traffic',
   'Kaç dakika?': 'How far?',
@@ -396,7 +396,7 @@ export const BILGI = `
 <p>Yearly loss is the time above the fastest 4 am trip over 230 workdays, leaving on the hour and returning ten hours later, with 2024’s average weekday speeds and the clock advancing along the way. Each hour takes its own fastest route. The gain from shifting your hours holds for one person; if everyone shifts, so does the traffic. Bridge and tunnel tolls are not included.</p>
 <p>A “slow day” is the kind of bad day that comes about once in ten. The departure advice is computed backwards from arrival, using the speed at the hour each part of the road is passed. It was tested on 146 routes with the real days of 2024: leaving at the suggested time you would have been late on about 4% of weekdays; trusting the average alone, on half of them. On the worst route it was 18%. Add your own margin for parking and junctions.</p>
 <p>In “Areas”, each column is the average of the trips from that neighbourhood to all the others; its height is the percentage added compared with 4 am. If a district is selected, the average of its neighbourhoods is shown. All neighbourhoods count equally; population is not considered. Differences between neighbours in the ranking are very small.</p>
-<p>“Where to live?” computes the trip to work at 08 and back at 18 for every neighbourhood and shows the longer one. With two workplaces, the later arrival counts. With public transport, both trips are computed from work to home. Rent and parking are not included.</p>
+<p>“Where to live?” computes the trip to work at 08:00 and back at 18:00 for every neighbourhood and shows the longer one. With two workplaces, the later arrival counts. With public transport, both trips are computed from work to home. Rent and parking are not included.</p>
 <h3>Public transport</h3>
 <p>Times are door to door: walking (at most 40 minutes in total), waiting for half the headway (at most 12 minutes for the first vehicle, 20 for a transfer), getting in and out of stations, and at most three transfers. Minibuses, the Princes’ Islands and small Bosphorus piers are missing. The suggested route is the fastest; fares and crowding are not considered.</p>
 <p><b>Buses:</b> İETT lines with at least eight weekday trips a day. Stops, headways and first and last trips come from İETT’s open data. One-way times were read from the line pages on iett.istanbul in December 2026; they cover the 256 busiest lines, and the rest are estimated from length and number of stops (average error 10%). İETT gives one time per line. We treat it as the average of 06–22; at each hour it stretches, or shrinks by at most 30%, with the measured speed of that road at that hour. This is an assumption and has not been tested against real arrival times. Trip times follow the weekday timetable even if a weekend, snow or lockdown day is selected. On loop lines the return time is approximate.</p>

@@ -221,7 +221,7 @@ function bulusBul(s) {
   const A = ortak.SO[s],
     B = ortak.SB[s],
     r = ortak.yerler
-      .filter(y => !/Havalimanı/.test(y.ad) && [st.org, st.son].every(u => Math.hypot(u.x - y.x, u.y - y.y) > 1))
+      .filter(y => !/Havalimanı/.test(y.tr ?? y.ad) && [st.org, st.son].every(u => Math.hypot(u.x - y.x, u.y - y.y) > 1))
       .map(y => {
         y.n ??= ortak.ag.yakin(y.x * 1000, y.y * 1000);
         return { y, a: A[y.n], b: B[y.n] };

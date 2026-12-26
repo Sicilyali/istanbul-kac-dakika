@@ -43,14 +43,15 @@ if (ing) {
   d.lang = ing ? 'tr' : 'en';
   d.setAttribute('aria-label', ing ? 'Türkçe' : 'English');
   d.onclick = () => {
-    const yeni = ing ? 'tr' : 'en';
+    const yeni = ing ? 'tr' : 'en',
+      u = new URL(location.href);
+    u.searchParams.delete('dil');
     try {
       localStorage.setItem(ANAHTAR, yeni);
     } catch {
-      /* saklama kapalı: adresle sürer */
+      u.searchParams.set('dil', yeni); // saklama kapalıysa tercih adreste kalır
     }
-    const u = new URL(location.href);
-    u.searchParams.set('dil', yeni);
-    location.href = u;
+    history.replaceState(null, '', u);
+    location.reload();
   };
 }

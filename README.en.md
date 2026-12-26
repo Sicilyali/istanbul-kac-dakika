@@ -13,7 +13,7 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 - **Isochrones by hour:** how far you get in 15, 30, 45 and 60 minutes, for each hour of the day.
 - **Bend the city:** a live cartogram where distance means minutes, not kilometres. The city shrinks at night and swells at rush hour.
 - **Car vs. public transport:** door-to-door times over 1,223 bus route directions and 27 rail, metrobus and ferry lines, with up to four rides.
-- **When to leave:** the latest departure that typically still arrives on time on nine days out of ten. Late on about 4% of real weekdays across 146 test routes, 25% on the worst one (2023, not used for tuning).
+- **When to leave:** the latest departure that typically still arrives on time on nine days out of ten. Late on about 4% of real weekdays across 146 test routes; on the worst route 18% in 2024 and 25% in 2023, which was not used for tuning.
 - **What if a bridge closes?** Reroutes the city with up to three of the four Bosphorus crossings closed.
 - **Where should I live?** Neighbourhoods that fit your commute limit, for one or two workplaces.
 - **Last four weeks and right now:** 2024 cell-level speeds scaled with the city-wide traffic index that is still published. A GitHub Action refreshes the index weekly.
@@ -42,7 +42,7 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 node sun.mjs
 ```
 
-Then open `http://localhost:8080`. Tests are in `test/` and run on GitHub whenever the site changes; data scripts are in `veri/`.
+Then open `http://localhost:8080`. Run `npm test` for the calculation tests; for the page tests run `npm install && npx playwright install chromium`, then `npm run test:sayfa`. Tests are in `test/` and run on GitHub whenever the site changes; data scripts are in `veri/`.
 
 ## Sources
 

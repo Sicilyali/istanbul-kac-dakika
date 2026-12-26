@@ -36,9 +36,9 @@ console.log = (...a) => {
         let e = '';
         if (ad === 'yol') {
           await p.waitForFunction(() => __uyg.sure.filter(x => x).length === 24);
-          await p.click('#resimyap');
+          await p.evaluate(() => document.querySelector('#resimyap').click());
           await p.waitForSelector('#resim[open]');
-          await p.click('#baglanti');
+          await p.evaluate(() => document.querySelector('#baglanti').click());
           await p.waitForTimeout(300);
           e = await p.textContent('#resimsoz');
         }
