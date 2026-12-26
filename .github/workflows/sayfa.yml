@@ -1,0 +1,28 @@
+# site/ klasörünü GitHub Pages'e koyar. Settings > Pages > Source: GitHub Actions seçilene kadar hiçbir şey yapmaz.
+name: Sayfa
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/sayfa.yml']
+  workflow_run:
+    workflows: ['Haftalık indeks']
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: sayfa, cancel-in-progress: true }
+jobs:
+  koy:
+    if: github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: d
+        uses: actions/deploy-pages@v4

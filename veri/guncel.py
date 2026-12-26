@@ -12,7 +12,7 @@ I=pd.read_csv(D+'kg/traffic_index.csv'); I=pd.Series(I.average_traffic_index.val
 q=m[m.index.year<2024]; b,a=np.polyfit(q.i,q.d,1); s=m[m.index.year==2024]; h=(1+a+b*s.i)/(1+s.d)-1; print(f'gecikme = {a:.4f} + {b:.5f} × indeks (2022–23, {len(q)} gün); 2024 sınaması {len(s)} gün: korelasyon {s.d.corr(s.i):.2f}, yolculuk süresi hatası ort. %{abs(h).mean()*100:.1f}, yanlılık %{h.mean()*100:.1f}, onda dokuzu < %{np.percentile(abs(h),90)*100:.1f}')
 # 2) saatlik indeks
 s=pd.concat([pd.read_csv(f'{D}ibb-trafik-indeks/gecmis/{y}.csv') for y in range(2025,2028) if pathlib.Path(f'{D}ibb-trafik-indeks/gecmis/{y}.csv').exists()]).dropna(); s=pd.Series(s.indeks.values,pd.to_datetime(s.zaman)).sort_index(); s=s[~s.index.duplicated()]; bit=s.index[-1]; can=json.load(open(D+'ibb-trafik-indeks/canli.json'))
-TT=[f'{y}-{x}' for y in(2025,2026) for x in('01-01','04-23','05-01','05-19','07-15','08-30','10-29')]+['2025-10-28','2026-10-28']+[str(x.date()) for x in list(pd.date_range('2026-03-19','2026-03-22'))+list(pd.date_range('2026-05-26','2026-05-30'))] # resmî tatiller
+from yenile import TATIL; TT=[str(x) for x in TATIL]
 s1=s[~s.index.normalize().isin(pd.to_datetime(TT))]; tur=lambda x:np.where(x.dayofweek>4,2,np.where(x.dayofweek==4,1,0)); s0=s1.resample('D').agg(['mean','count']); s0=s0[s0['count']>20]['mean']; s1=s1[s1.index>bit-pd.Timedelta(days=365)]
 def dilim(z,tek): k=tur(z.index); return [[round(float(z[(z.index.hour==h)&((k==n) if n or tek else (k<2))].mean()),1) for h in range(24)] for n in range(3)]
 SON=s1[s1.index>bit-pd.Timedelta(days=28)]; yil=dilim(s1,0); son=dilim(SON,0) # 0 hafta içi (cuma dahil, ölçülen “hafta içi” gibi), 1 cuma, 2 hafta sonu
@@ -26,5 +26,5 @@ for kay in(I,s0):
         if len(w)>=8 and not any(p[0]==yy and p[1]==x for p in seri): seri.append([yy,x,round(float(w.mean()),1)])
 print(len(seri),'ay',seri[0],seri[-1]); yo=lambda yy,z:gu(z)[(gu(z).index.year==yy)&gu(z).index.month.isin([10,11,12])].mean(); print('Ekim–Aralık hafta içi',[(yy,round(yo(yy,I),1)) for yy in range(2015,2024)],[(yy,round(yo(yy,s0),1)) for yy in(2025,2026)])
 g18=s[s.index.hour.isin([17,18,19])].resample('D').mean().dropna(); print('en yoğun akşamlar',g18.sort_values().tail(5).round().to_dict())
-json.dump(dict(a=round(a,4),b=round(b,5),duzey=round(duzey,3),yil=yil,son=son,bas=str((bit-pd.Timedelta(days=28)).date()),bit=bit.strftime('%Y-%m-%dT%H:%M'),an=[can['TI'],can['TI_An'],can['TI_Av'],can['zaman']],seri=seri),open(R/'guncel.json','w'),separators=(',',':'))
+json.dump(dict(a=round(a,4),b=round(b,5),duzey=round(duzey,3),ay24={int(x):round(float(e[x]),2) for x in e.index},yil=yil,son=son,bas=str((bit-pd.Timedelta(days=28)).date()),bit=bit.strftime('%Y-%m-%dT%H:%M'),an=[can['TI'],can['TI_An'],can['TI_Av'],can['zaman']],seri=seri),open(R/'guncel.json','w'),separators=(',',':'))
 for n in(0,2): k=[(a+b*u)/(a+b*w)*duzey for u,w in zip(son[n],yil[n])]; print(['hafta içi','','hafta sonu'][n],'son 4 hafta / 2024 gecikme oranı',[round(x,2) for x in k])

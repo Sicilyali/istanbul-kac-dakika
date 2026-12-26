@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <title>İstanbul kaç dakika?</title>
 <meta name="claude:search" content="İstanbul'un ölçülmüş saatlik trafik hızıyla çalışan 3B harita. Bir yerden 30 dakikada nerelere varıldığı saat saat görünür; harita kilometreye değil dakikaya göre bükülür. Araba ile otobüs, metro, metrobüs ve vapur süresi karşılaştırılır. Köprü kapanınca ne olduğu, en yakın kamu hastanesine süre, 2020-2024 trafik değişimi, oturulacak semt ve ortada buluşma yeri bulunur. 2015-2026 trafik indeksi, 2026 tahmini ve kaza noktaları da var. Erişim haritası, kartogram.">
+<meta name="description" content="İstanbul’u kilometreyle değil dakikayla çizen 3B harita: ölçülmüş saatlik trafik, otobüs ve metro, köprü senaryoları.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="İstanbul kaç dakika?">
+<meta property="og:description" content="Haritalar kilometreyi çizer, bu harita dakikayı çiziyor.">
+<meta property="og:url" content="https://sicilyali.github.io/istanbul-kac-dakika/">
+<meta property="og:image" content="https://sicilyali.github.io/istanbul-kac-dakika/kapak.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;600;700&family=Sofia+Sans:wght@400;500;600&display=swap">
@@ -98,7 +108,7 @@
 
 <dialog id="resim" aria-labelledby="resimbas">
   <h2 id="resimbas">Yolunuzun kartı</h2><img id="resimg" alt="">
-  <p id="resimsoz"></p><div><button type="button" id="resimindir">Kaydet</button><button type="button" id="resimkapat">Kapat</button></div>
+  <p id="resimsoz"></p><div><button type="button" id="resimindir">Kaydet</button><button type="button" id="baglanti">Bağlantıyı kopyala</button><button type="button" id="resimkapat">Kapat</button></div>
 </dialog>
 
 <dialog id="indeks" aria-labelledby="indeksbas">
@@ -111,7 +121,7 @@
 <dialog id="bilgi">
   <h2>Bu sayılar nereden geliyor?</h2>
   <p>İstanbul Büyükşehir Belediyesi, şehri yaklaşık 900 × 600 metrelik karelere bölüp her saat oradaki araçların ortalama hızını açık veri olarak yayımlıyor. Burada Ocak 2020 – Ocak 2025 arasındaki kayıtlar kullanıldı. Bir karenin “gece hızı”, 2024’te 02:00–05:00 arasındaki ortanca hızıdır.</p>
-  <p><b>Ne kadar güncel?</b> İBB kare kare hız verisini Ocak 2025’ten sonra yayımlamadı; “Hafta içi”, “Cuma” gibi günler 2024 ortalamasıdır. Şehir geneli Trafik İndeksi ise bugün de yayımlanıyor. “Aralık 2026” ve “Şu an”, 2024’te ölçülen her karenin gecikmesini bu indeksle büyütüp küçültür: <b>ölçüm değil, tahmindir</b> ve tek bir semtteki yeni değişikliği göremez. Dönüşüm 2022–2023 ile kuruldu, 2024’ün 220 gününde <i>günlük</i> ve <i>şehir geneli</i> yolculuk süresini ortalama %1,3 hatayla bildi (indekse hiç bakmayan tahminin hatası %3,2). Tek tek saatler ve semtler için sınanamadı. İndekse göre son bir yılda gecikme 2024’ten yaklaşık %5 fazla. “Şu an”, sayfa dışarıya bağlanabiliyorsa canlı indeksi, bağlanamıyorsa son dört haftanın aynı saatini kullanır.</p><p> Ayrı bir ölçüm yapan <a href="https://www.tomtom.com/traffic-index/city/istanbul/">TomTom</a>’a göre 2025’te İstanbul’da 10 kilometre 22 dakika 54 saniye sürdü; 2024’ten 55 saniye, yani yaklaşık %4 uzun.</p>
+  <p><b>Ne kadar güncel?</b> İBB kare kare hız verisini Ocak 2025’ten sonra yayımlamadı; “Hafta içi”, “Cuma” gibi günler 2024 ortalamasıdır. Şehir geneli Trafik İndeksi ise bugün de yayımlanıyor. Günler sırasının başındaki ay ve “Şu an”, 2024’te ölçülen her karenin gecikmesini bu indeksle büyütüp küçültür: <b>ölçüm değil, tahmindir</b> ve tek bir semtteki yeni değişikliği göremez. Dönüşüm 2022–2023 ile kuruldu, 2024’ün 220 gününde <i>günlük</i> ve <i>şehir geneli</i> yolculuk süresini ortalama %1,3 hatayla bildi (indekse hiç bakmayan tahminin hatası %3,2). Tek tek saatler ve semtler için sınanamadı. İndekse göre son bir yılda gecikme 2024’ten yaklaşık <span id="duzey">%5 fazla</span>. “Şu an”, sayfa dışarıya bağlanabiliyorsa canlı indeksi, bağlanamıyorsa son dört haftanın aynı saatini kullanır.</p><p> Ayrı bir ölçüm yapan <a href="https://www.tomtom.com/traffic-index/city/istanbul/">TomTom</a>’a göre 2025’te İstanbul’da 10 kilometre 22 dakika 54 saniye sürdü; 2024’ten 55 saniye, yani yaklaşık %4 uzun.</p>
   <h3>Dakikalar nasıl hesaplanıyor?</h3>
   <p>Yaklaşık 8.000 kilometrelik ana yol ağında her parçaya bir gece hızı verildi, sonra o karenin o saatteki yavaşlamasıyla çarpıldı. Yolculuk boyunca saatin ilerlemesi hesaba katılmıyor.</p>
   <p>Yıllık kayıp, 230 iş günü boyunca tam saatte çıkış ve on saat sonra dönüşün, yol boyunca ilerleyen saatin hızıyla, 2024’ün ortalama hafta içi hızlarıyla, gece 04’teki en kısa süreden fazlasıdır. Her saat kendi en kısa yolunu izler. Saat kaydırmanın kazancı tek kişi içindir; herkes kaydırırsa trafik de kayar. Köprü ve tünel ücretleri hesaba katılmaz.</p>

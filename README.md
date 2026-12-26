@@ -1,8 +1,10 @@
 # İstanbul kaç dakika?
 
+[English](README.en.md)
+
 Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçülmüş saatlik trafik hızıyla (2020 – Ocak 2025) çalışan 3B bir sayfa.
 
-![Şehri bük: Taksim'e göre dakikayla çizilmiş İstanbul](gorsel/sehri-buk.jpg)
+![İstanbul kaç dakika? Taksim'e göre dakikayla çizilmiş İstanbul](site/kapak.jpg)
 
 - **Trafik:** Şehrin bir günü. Hafta içi, cuma, Ramazan, 24 Ocak 2022 kar fırtınası, 12 Nisan 2020 yasağı.
 - **Kaç dakika?:** Bir yerden 15, 30, 45 ve 60 dakikada nereye varılır?
@@ -21,6 +23,12 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 - **2020–24:** Yoğun saat nerede ağırlaştı? Çeperde belirgin, merkezde değil (`veri/yil.py`)
 - **Paylaş:** Yolunuzu resim olarak kaydedin. Bir günün videosu: `test/film.js`.
 - **Kaçta çıkmalı?:** Varış saatini seçin, on günün dokuzunda yetiştiren çıkış saatini söyler. 146 yolda gerçek günlerle sınandı: hafta içi günlerin yaklaşık %4’ünde geç kalır, en kötü yolda %18; varış saatine göre sonuçlar için `test/yavas-gun.mjs` ve `test/yavas-gun.py`.
+
+- **Bağlantı:** Paylaş penceresindeki bağlantı aynı yolu, günü ve saati açar.
+
+## Güncel kalması
+
+`.github/workflows/indeks.yml` her pazartesi şehir indeksini tazeler (`veri/yenile.py`, ek paket istemez). Kaynak eski ya da eksikse hiçbir şeyi değiştirmeden durur. `sayfa.yml`, GitHub Pages açıldığında siteyi oraya koyar; açılmadıkça çalışmaz.
 
 ## Çalıştırma
 

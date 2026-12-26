@@ -1,0 +1,22 @@
+# Her pazartesi trafik indeksini tazeler; değişiklik varsa kaydeder.
+name: Haftalık indeks
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  yenile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 veri/yenile.py
+      - name: Kaydet
+        run: |
+          git diff --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am 'Haftalık trafik indeksi'
+          git push
