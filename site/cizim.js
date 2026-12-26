@@ -61,6 +61,7 @@ let once = 0,
   oranP = 0;
 const ayar = new URLSearchParams(location.search).get('kalite'), // testler için: sabit ya da en düşük çizim
   sabit = ayar === 'sabit' || ayar === 'dusuk';
+let cizildi = 0; // ekran kartı olmayan test makinesinde kareler sırada birikmesin
 // yavaş ekran kartında çözünürlüğü kademeli düşür
 function kalite(dt) {
   if (sabit || document.hidden || document.body.classList.contains('acilis')) return;
@@ -150,7 +151,10 @@ export function dongu(z) {
   ortak.G.karM.uniforms.uY.value = Math.min(1, 0.25 + kr * 1.3);
   ortak.G.karM.uniforms.uB.value = Math.max(3, uz * 1.1);
   ortak.G.karM.uniforms.uH.value.copy(ortak.G.C.position).lerp(T, 0.5);
-  ortak.G.R.render(ortak.G.S, ortak.G.C);
+  if (ayar !== 'dusuk' || z - cizildi > 2500) {
+    cizildi = z;
+    ortak.G.R.render(ortak.G.S, ortak.G.C);
+  }
   etiketYerles();
   basKare++;
   window.__kare = basKare;
