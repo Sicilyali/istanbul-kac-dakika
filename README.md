@@ -9,6 +9,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un beş y�
 - **Şehri bük:** Uzaklık kilometre değil dakika olunca şehir gece büzülür, akşam şişer.
 - **Yolu uç:** Rotada ölçülen hızla uçuş, yanında günün en açık saatinde çıkan ikinci ışık.
 - **Hangi köprü?** ve **Ortada buluşalım:** Boğaz geçişlerinin karşılaştırması, iki kişi için en uygun semt.
+- **Kaçta çıkmalı?:** Varış saatini seçin, on günün dokuzunda yetiştiren çıkış saatini söyler. Öneri, 90 yolun 2024'teki gerçek günlerine göre ayarlandı (`test/yavas-gun.py`): önerilen saatte çıkan günlerin %8'inde, ortalamaya güvenen %61'inde geç kalırdı.
 
 ## Çalıştırma
 

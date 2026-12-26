@@ -22,6 +22,7 @@ ekle('yn',np.array(n,'<u2')); ekle('yp',P.round().astype('<i2')); ekle('yd',np.a
 ekle('dn',(XY/1.25).round().astype('<i2'))
 G=['hici','hsonu','ramazan','kar','yasak','mart8','pzt','sal','car','per','cum','cmt','paz']
 ekle('hiz',np.stack([Hz['out'][k][0] for k in G])); C=np.stack([Hz['out'][k][1] for k in G]); cm=np.sqrt(C); mx=np.percentile(cm[0][cm[0]>0],99.5); ekle('arac',np.clip(cm/mx*255,0,255).round().astype('u1'))
+ekle('hy',Hz['yavas'])
 # bina
 b=pd.read_parquet('ov/bina.parquet',columns=['height','num_floors','geometry']); g=shapely.transform(shapely.from_wkb(b.geometry.values),lambda c:(c-O)*M); ar=shapely.area(g); c=shapely.centroid(g); cx,cy=shapely.get_x(c),shapely.get_y(c)
 kn=b.height.fillna(b.num_floors*3.2).to_numpy(float); rng=np.random.default_rng(4); gu=np.clip(5+ar**.42*.95*rng.lognormal(0,.22,len(ar)),6,38); h=np.where(np.isfinite(kn)&(kn>2),kn,gu)

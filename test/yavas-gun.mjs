@@ -1,0 +1,6 @@
+// Rotaları dışa verir; yavas-gun.py gerçek günlerle karşılaştırır
+import fs from 'fs'; import zlib from 'zlib'; import { ac, Ag } from '../site/hesap.js';
+const oku = f => fs.readFileSync(new URL('../site/' + f, import.meta.url)), b = JSON.parse(oku('veri.json')), h = zlib.gunzipSync(Buffer.from(JSON.parse(oku('veri-paket.json')).gzip, 'base64')), d = ac(h.buffer.slice(h.byteOffset, h.byteOffset + h.length), b), a = new Ag(d, b), W = a.sureler(0), Y = a.sureler(0, d.hy);
+const k = (la, lo) => a.yakin((lo - 29) * 111320 * Math.cos(41.02 * Math.PI / 180), (la - 41.02) * 111070), P = { Kadıköy: [40.9925, 29.0235], Levent: [41.079, 29.011], Taksim: [41.037, 28.985], Bakırköy: [40.98, 28.872], Ümraniye: [41.026, 29.098], Maslak: [41.111, 29.02], Bostancı: [40.953, 29.094], Beylikdüzü: [41.001, 28.642], Havalimanı: [41.26, 28.742], Pendik: [40.878, 29.235] }, o = [];
+for (const x in P) for (const y in P) if (x !== y) for (const s of [7, 8, 12, 15, 18, 21]) { const q = a.ulas(k(...P[x]), W[s], true), n = k(...P[y]), h = {}; for (const e of a.yol(k(...P[x]), n, q.Y)) for (let i = a.bas[e]; i < a.bas[e + 1] - 1; i++) h[a.ph[i]] = (h[a.ph[i]] || 0) + a.pb[i] / d.yv[e] * .06; o.push({ ad: x + '-' + y, s, ort: q.T[n], yavas: a.ulas(k(...P[x]), Y[s]).T[n], h }); }
+fs.writeFileSync(process.argv[2], JSON.stringify(o));

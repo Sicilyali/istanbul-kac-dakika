@@ -28,8 +28,8 @@ export class Ag {
   }
   oran(gun, saat, h) { return this.d.hiz[(gun * 24 + saat) * this.hucre + h] / 200; }
   // bir günün 24 saati için her parçanın süresi (dakika)
-  sureler(gun) {
-    const W = []; for (let s = 0; s < 24; s++) { const w = new Float32Array(this.E), o = (gun * 24 + s) * this.hucre, hz = this.d.hiz;
+  sureler(gun, dizi) {
+    const W = []; for (let s = 0; s < 24; s++) { const w = new Float32Array(this.E), o = (gun * 24 + s) * this.hucre, hz = dizi || this.d.hiz;
       for (let e = 0; e < this.E; e++) { let t = 0; for (let k = this.bas[e]; k < this.bas[e + 1] - 1; k++) t += this.pb[k] / hz[o + this.ph[k]]; w[e] = t * 200 / this.d.yv[e] * .06; }
       W.push(w); } return W;
   }
@@ -72,4 +72,9 @@ export class Ag {
   alan(T, w, dk) { let m = 0; const t = this.d.yt, yd = this.d.yd, L = this.d.yl; for (let e = 0; e < this.E; e++) { const a = T[yd[e * 2]], z = T[yd[e * 2 + 1]]; let p = 0; if (t[e] & 16) p += Math.min(1, Math.max(0, (dk - a) / w[e])); if (t[e] & 32) p += Math.min(1, Math.max(0, (dk - z) / w[e])); m += L[e] * Math.min(1, p); } return m / 1000; }
 }
 // tek: tek tarihli gün; gece yarısında aynı günün başına bağlanmaz
+// hedef saatte (ondalık) varmak için en geç çıkış; süreler dakika, saat ortalarına (HH:30) yazılı
+export function enGecCikis(sureler, varis) {
+  const sur = t => { const [i, j, f] = dogrusal((t + 24) % 24); return sureler[i] * (1 - f) + sureler[j] * f; };
+  for (let t = varis; t > varis - 5; t -= 1 / 60) if (t + sur(t) / 60 <= varis + 1e-9) return { cikis: (t + 24) % 24, dakika: sur(t) }; return null;
+}
 export const dogrusal = (s, tek) => { if (tek) s = Math.min(23.4999, Math.max(.5, s)); const x = (s - .5 + 24) % 24, i = Math.floor(x), f = x - i; return [i, (i + 1) % 24, f]; };

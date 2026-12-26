@@ -33,6 +33,13 @@ for k,m in S.items():
         guv=np.nansum(np.where(np.isfinite(x),w,0),0); r=np.where(np.isfinite(r),(r*guv+glob*25)/(guv+25),np.nan) # az araçlı hücreyi şehre yaklaştır
         R.append(izgara(np.clip(r,.12,1.25),glob)); G=np.zeros((NY,NX)); G[cj,ci]=cn; Cn.append(G); oz.append([round(float(np.nanmean(r)),4),int(cn.sum())])
     out[k]=(np.round(np.stack(R)*200).astype('u1'),np.stack(Cn)); ozet[k]=oz; print(k,[o[0] for o in oz])
+# yavaş gün: her saat için şehri en yavaş %85–95 dilimindeki gerçek hafta içi günlerin ortalaması
+# AYAR: 90 rotanın gerçek günlerdeki %90'lık süresine göre bulundu (test/yavas-gun.py); tek yolun oynaklığı şehir ortalamasından büyüktür
+AYAR=.95; R=[]
+for h in range(24):
+    x=v[S['hici']&(hr==h)]; w=c[S['hici']&(hr==h)]; o=np.nanmean(x/base,1); a,z=np.nanpercentile(o,[5,15]); q=(o>=a)&(o<=z); r=np.nanmean(x[q],0)/base; glob=np.nanmean(r); guv=np.nansum(np.where(np.isfinite(x[q]),w[q],0),0)
+    r=np.where(np.isfinite(r),(r*guv+glob*25)/(guv+25),np.nan); R.append(izgara(np.clip(r*AYAR,.12,1.25),glob*AYAR)); print(h,'gün',q.sum(),'ortanca',round(float(np.nanmedian(o)),3),'yavaş',round(float(glob),3))
+yavas=np.round(np.stack(R)*200).astype('u1')
 # serbest akış: hücre gece hızı ~ sınıf payları
 NB=izgara(base,np.nanmedian(base)); A=np.zeros((NY*NX,5)); 
 P=[];
@@ -44,4 +51,4 @@ ff,res=nnls(pay[cell][use],base[use]); pr=pay[cell][use]@ff; print('serbest akı
 ff=np.maximum(ff,[80,68,45,36,28]); mix=(pay@ff).reshape(NY,NX); adj=np.where(A.sum(1).reshape(NY,NX)>0,NB/np.maximum(mix,1),1); adj=np.clip(adj,.7,1.35)
 vn=np.array([ (l.sum()/np.sum(l/(ff[e[3]]*adj[J,I]))) for e,(I,J,l) in zip(E,P)])
 vn*=np.where([e[9] for e in E],.7,1); print('gece hızı', pd.Series(vn).groupby([K[e[3]] for e in E]).describe().round(0).to_string())
-pickle.dump(dict(out=out,ozet=ozet,vn=vn,NX=NX,NY=NY,i0=i0,j0=j0,DX=DX,DY=DY,base=NB,ci=ci,cj=cj),open('hiz.pkl','wb'))
+pickle.dump(dict(yavas=yavas,out=out,ozet=ozet,vn=vn,NX=NX,NY=NY,i0=i0,j0=j0,DX=DX,DY=DY,base=NB,ci=ci,cj=cj),open('hiz.pkl','wb'))
