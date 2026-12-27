@@ -12,7 +12,7 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 
 - **Where could two of us live?** Each person gets a destination, mode, arrival and departure time, days a week and travel limit. Areas that fit both are ranked by least total travel, shortest longest trip, or balance. If nothing fits, it says which condition to change and by how much.
 - **How many hours a year would moving save?** Daily, weekly and yearly travel time, current home against a new place. Places you enter are not stored and never leave the page.
-- **Known places:** 801 neighbourhoods in 36 districts, plus 169 squares, piers, malls, parks, museums, stadiums and universities. Type a name or pick from a list. The meeting-point question suggests these places.
+- **Known places:** 801 neighbourhoods in 36 districts, plus 179 squares, piers, malls, parks, museums, stadiums and universities. Type a name or pick from a list. The meeting-point question suggests these places.
 - **Isochrones by hour:** how far you get in 15, 30, 45 and 60 minutes, for each hour of the day, and how many people live within half an hour: from Taksim, about 9.9 million at 4 am and 1.8 million at 6 pm.
 - **Bend the city:** an animated cartogram where distance means minutes, not kilometres. The city shrinks at night and swells at rush hour.
 - **Car vs. public transport:** door-to-door times over 1,223 bus route directions and 27 rail, metrobus and ferry lines, with up to four rides.

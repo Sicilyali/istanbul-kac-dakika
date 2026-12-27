@@ -51,6 +51,32 @@ require('./cek.js')(
       await p.locator('.liste select').first().selectOption({ label: 'Meydanlar' });
       await p.locator('.liste select').last().selectOption({ label: 'Boğa Heykeli (Altıyol)' });
       den('listeden seçilen yer', (await I.nth(0).inputValue()) === 'Boğa Heykeli (Altıyol), Kadıköy');
+      // klavyeyle listede gezerken liste kapanmaz
+      await p.locator('.liste select').last().focus();
+      await p.keyboard.press('ArrowDown');
+      await p.keyboard.press('ArrowDown');
+      den('liste açık kalır', (await p.locator('.liste select').count()) === 2);
+      // günlük yazım, İngilizce ad, kapsam dışı
+      for (const [m, ad] of [
+        ['cevahir avm', 'İstanbul Cevahir'],
+        ['kapalı çarşı', 'Kapalıçarşı'],
+        ['blue mosque', 'Sultanahmet Camii'],
+        ['ytü', 'Yıldız Teknik'],
+        ['üsküdar meydanı', 'Üsküdar İskele'],
+        ['galata tower', 'Galata Kulesi'],
+      ]) {
+        await I.nth(1).fill(m);
+        den(m, (await p.locator('#plan .yerler li').allInnerTexts()).join().includes(ad));
+      }
+      await I.nth(1).fill('adalar');
+      den('kapsam dışı söylenir', /bu haritada yok/.test(await p.locator('#planform').innerText()));
+      // gece kapalı yer önerilmez
+      await yaz(0, 'bostanc');
+      await yaz(1, 'levent');
+      await p.getByText('Bilinen yerler', { exact: true }).last().click();
+      await p.locator('#planform select[id]').last().selectOption('2');
+      await bekle(/Bu saatte yalnız meydan/);
+      den('gece AVM yok', !/Hilltown|Zorlu|Kanyon/.test(await S()));
       await p.click('#planharita');
       await p.waitForFunction(
         () => {

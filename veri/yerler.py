@@ -10,6 +10,7 @@ SORGU = {
     'b': "nwr[leisure=park][name][wikidata]{B};nwr[tourism~'museum|attraction'][name][wikidata]{B};nwr[historic][name][wikidata]{B};nwr[railway=station][name][wikidata]{B};nwr[amenity~'theatre|arts_centre|marketplace'][name][wikidata]{B};",
     'c': "node[place~'^(suburb|neighbourhood|quarter)$'][name]{B};nwr[railway=station][name]{B};nwr[tourism=artwork][name~'Boğa|Kartal']{B};nwr[name~'^(Galatasaray Meydanı|Tünel Meydanı|Pierre Loti|Moda Sahil|İsfanbul)'][name]{B};",
     'd': "nwr[name~'^(Mall of|Akasya|Palladium|Piazza|Maltepe Piazza|İstanbul Teknik Üniversitesi|Koç Üniversitesi|Kadıköy İskelesi|Kadıköy Vapur|Beşiktaş Vapur|Beşiktaş İskelesi)'][!highway][!public_transport]{B};",
+    'e': "nwr[name~'^(Capitol|MetroCity|Büyük Çamlıca Camii|Sinan Erdem|Belgrad Ormanı|Neşet Suyu|Orhangazi Şehir Parkı|Küçükçiftlik|Galataport)'][!highway][!public_transport]{B};way[highway][name='Bağdat Caddesi'](40.955,29.05,40.975,29.09);way[highway=pedestrian][name='İstiklal Caddesi'](41.028,28.972,41.037,28.986);",
 }
 for f, q in SORGU.items():
     yol = os.path.join(K, f + '.json')
@@ -35,7 +36,8 @@ Y = {
     'meydan': {
         'Taksim Meydanı': ('Taksim Meydanı', 'Beyoğlu'), 'Galatasaray Meydanı': ('Galatasaray Meydanı', 'Beyoğlu'),
         'Boğa Heykeli (Altıyol)': ('Boğa Heykeli', 'Kadıköy'), 'Beşiktaş Meydanı': ('Beşiktaş Meydanı', 'Beşiktaş'),
-        'Eminönü Meydanı': ('Eminönü Meydanı', 'Fatih'), 'Sultanahmet Meydanı': ('Sultanahmet Meydanı', 'Fatih'),
+        'İstiklal Caddesi': ('İstiklal Caddesi', 'Beyoğlu'), 'Bağdat Caddesi (Şaşkınbakkal)': ('Bağdat Caddesi', 'Kadıköy'),
+        'Kadıköy Rıhtım Meydanı': ('Rıhtım Meydanı', 'Kadıköy'), 'Eminönü Meydanı': ('Eminönü Meydanı', 'Fatih'), 'Sultanahmet Meydanı': ('Sultanahmet Meydanı', 'Fatih'),
         'Beyazıt Meydanı': ('Beyazıt Meydanı', 'Fatih'), 'Mecidiyeköy Meydanı': ('Mecidiyeköy Meydanı', 'Şişli'),
         'Şişli Meydanı': ('Şişli Meydanı', 'Şişli'), 'Çağlayan Meydanı': ('Çağlayan Meydanı', 'Kâğıthane'),
         'Bakırköy Özgürlük Meydanı': ('Özgürlük Meydanı', 'Bakırköy'), 'Şirinevler Meydanı': ('Şirinevler Meydanı', 'Bahçelievler'),
@@ -55,7 +57,7 @@ Y = {
         'Beylerbeyi İskelesi': ('Beylerbeyi İskelesi', 'Üsküdar'), 'Çengelköy İskelesi': ('Çengelköy İskelesi', 'Üsküdar'),
         'Kanlıca İskelesi': ('Kanlıca İskelesi|Kanlıca', 'Beykoz'), 'Beykoz İskelesi': ('Beykoz', 'Beykoz'),
         'Eyüp İskelesi': ('Eyüp Vapur İskelesi', 'Eyüpsultan'), 'Balat İskelesi': ('Balat İskelesi|Balat iskelesi', 'Fatih'),
-        'Harem İskelesi': ('Harem', 'Üsküdar'), 'Maltepe İskelesi': ('Maltepe Vapur İskelesi|Maltepe', 'Maltepe'),
+        'Galataport': ('Galataport', 'Beyoğlu'), 'Kız Kulesi (Salacak İskelesi)': ('Salacak İskelesi', 'Üsküdar'), 'Harem İskelesi': ('Harem', 'Üsküdar'), 'Maltepe İskelesi': ('Maltepe Vapur İskelesi|Maltepe', 'Maltepe'),
          
          
     },
@@ -67,25 +69,25 @@ Y = {
             'Moda Sahil Parkı': 'Kadıköy', 'Mihrabat Korusu': 'Beykoz', 'Beykoz Korusu': 'Beykoz',
             'Topkapı Şehir Parkı': 'Zeytinburnu', 'Atatürk Havalimanı Millet Bahçesi': 'Bakırköy', 'Atatürk Arboretumu': 'Sarıyer',
         }.items()
-    } | {'Büyük Çamlıca Tepesi': ('Büyük Çamlıca', 'Üsküdar'), 'Pierre Loti Tepesi': ('Pierre Loti Tepesi', 'Eyüpsultan')},
+    } | {'Belgrad Ormanı (Neşet Suyu)': ('Neşet Suyu Tabiat Parkı', 'Sarıyer'), 'Maltepe sahili (Orhangazi Şehir Parkı)': ('Orhangazi Şehir Parkı', 'Maltepe'),
+            'Büyük Çamlıca Tepesi': ('Büyük Çamlıca', 'Üsküdar'), 'Pierre Loti Tepesi': ('Pierre Loti Tepesi', 'Eyüpsultan')},
     'avm': {
         'İstanbul Cevahir': ('İstanbul Cevahir Alışveriş ve Eğlence Merkezi', 'Şişli'), 'Zorlu Center': ('Zorlu Center', 'Beşiktaş'),
         'Kanyon': ('Kanyon AVM', 'Şişli'), 'Özdilek Park': ('ÖzdilekPark İstanbul', 'Şişli'), 'Sapphire': ('Sapphire', 'Kâğıthane'), 'Akmerkez': ('Akmerkez', 'Beşiktaş'),
         'City’s Nişantaşı': ("City's Nişantaşı", 'Şişli'), 'Trump AVM': ('Trump Alışveriş Merkezi', 'Şişli'), 'İstinyePark': ('İstinyePark|İstinye park', 'Sarıyer'),
         'Vadistanbul': ('Vadistanbul Alışveriş Merkezi', 'Sarıyer'), 'Forum İstanbul': ('Forum İstanbul Alışveriş ve Yaşam Merkezi', 'Bayrampaşa'),
-        'Marmara Forum': ('Marmara Forum', 'Bakırköy'), 'Capacity': ('Capacity Alışveriş ve Yaşam Merkezi', 'Bakırköy'),
-        'Galleria Ataköy': ('Ataköy Galleria Alışveriş Merkezi', 'Bakırköy'), 'Aqua Florya': ('Aqua Florya Alışveriş Merkezi', 'Bakırköy'),
+        'Marmara Forum': ('Marmara Forum', 'Bakırköy'), 'Capacity': ('Capacity Alışveriş ve Yaşam Merkezi', 'Bakırköy'), 'Aqua Florya': ('Aqua Florya Alışveriş Merkezi', 'Bakırköy'),
         'Mall of İstanbul': ('Mall of İstanbul|Mall of Istanbul', 'Başakşehir'), '212 Outlet': ('212 Outlet', 'Bağcılar'), 'ArenaPark': ('ArenaPark Alışveriş Ve Yaşam Merkezi', 'Küçükçekmece'),
         'Akbatı': ('Akbatı AVYM', 'Esenyurt'), 'Marmara Park': ('Marmara Park', 'Esenyurt'), 'Torium': ('Torium Avm', 'Esenyurt'), 'Perlavista': ('Perlavista Alışveriş Merkezi', 'Beylikdüzü'),
         'Pelican Mall': ('Pelican Mall', 'Avcılar'), 'İsfanbul (Vialand)': ('Vialand Alışveriş Merkezi', 'Eyüpsultan'), 'Tersane İstanbul': ('Tersane İstanbul', 'Beyoğlu'),
-        'Nautilus': ('Tepe Nautilus Alışveriş Merkezi', 'Kadıköy'), 'Akasya': ('Akasya Alışveriş Merkezi', 'Üsküdar'), 'Emaar Square': ('Emaar Square AVM', 'Üsküdar'),
+        'Capitol': ('Capitol', 'Üsküdar'), 'MetroCity': ('MetroCity', 'Şişli'), 'Nautilus': ('Tepe Nautilus Alışveriş Merkezi', 'Kadıköy'), 'Akasya': ('Akasya Alışveriş Merkezi', 'Üsküdar'), 'Emaar Square': ('Emaar Square AVM', 'Üsküdar'),
         'Metropol İstanbul': ('Metropol İstanbul|Metropol AVM', 'Ataşehir'), 'Watergarden': ('Watergarden AVM', 'Ataşehir'), 'Brandium': ('Brandium AVM', 'Ataşehir'), 'Palladium': ('Palladium Ataşehir Alışveriş Merkezi', 'Ataşehir'),
         'Meydan İstanbul': ('Meydan İstanbul Alışveriş ve Yaşam Merkezi', 'Ümraniye'), 'Buyaka': ('Buyaka AVM', 'Ümraniye'), 'Canpark': ('Canpark Alışveriş Merkezi', 'Ümraniye'),
         'Optimum': ('Optimum Premium Outlet', 'Ataşehir'), 'Hilltown': ('Hilltown AVM', 'Maltepe'), 'Maltepe Park': ('Maltepe Park', 'Maltepe'), 'Maltepe Piazza': ('Piazza AVM', 'Maltepe'),
         'Pendorya': ('Pendorya AVM', 'Pendik'), 'Neomarin': ('Neomarin', 'Pendik'), 'Viaport': ('Via/Port Asia Outlet AVM', 'Pendik'),
     },
     'kultur': {
-        'Galata Kulesi': ('Galata Kulesi', 'Beyoğlu'), 'Ayasofya': ('Ayasofya', 'Fatih'), 'Topkapı Sarayı': ('Topkapı Sarayı', 'Fatih'),
+        'Galata Kulesi': ('Galata Kulesi', 'Beyoğlu'), 'Sultanahmet Camii': ('Sultanahmet Camii', 'Fatih'), 'Büyük Çamlıca Camii': ('Büyük Çamlıca Camii', 'Üsküdar'), 'Ayasofya': ('Ayasofya', 'Fatih'), 'Topkapı Sarayı': ('Topkapı Sarayı', 'Fatih'),
         'Kapalıçarşı': ('Kapalı Çarşı', 'Fatih'), 'Mısır Çarşısı': ('Mısır Çarşısı', 'Fatih'), 'Yerebatan Sarnıcı': ('Yerebatan Sarnıcı', 'Fatih'),
         'Dolmabahçe Sarayı': ('Dolmabahçe Sarayı', 'Beşiktaş'), 'Fatih Camii': ('Fatih Camii', 'Fatih'), 'Kariye Camii': ('Kariye Camii', 'Fatih'),
         'Atatürk Kültür Merkezi (AKM)': ('Atatürk Kültür Merkezi', 'Beyoğlu'), 'İstanbul Modern': ('İstanbul Modern Sanat Müzesi', 'Beyoğlu'),
@@ -93,14 +95,14 @@ Y = {
         'Miniatürk': ('Miniatürk Açıkhava Müzesi', 'Beyoğlu'), 'Rumeli Hisarı': ('Rumeli Hisarı', 'Sarıyer'), 'Sakıp Sabancı Müzesi': ('Sabancı Üniversitesi Sakıp Sabancı Müzesi', 'Sarıyer'),
         'Müze Gazhane': ('Müze Gazhane', 'Kadıköy'), 'Süreyya Operası': ('Süreyya Operası', 'Kadıköy'), 'İstanbul Oyuncak Müzesi': ('İstanbul Oyuncak Müzesi', 'Kadıköy'),
         'Beylerbeyi Sarayı': ('Beylerbeyi Sarayı', 'Üsküdar'), 'Anadolu Hisarı': ('Anadolu Hisarı', 'Beykoz'), 'Yedikule Hisarı': ('Yedikule Zindanları', 'Fatih'),
-        'Panorama 1453': ('Panorama 1453 Tarih Müzesi', 'Zeytinburnu'), 'Santralistanbul': ('santralistanbul Kampüsü', 'Eyüpsultan'),
-        'Harbiye Açıkhava': ('Harbiye Cemil Topuzlu Açık Hava Tiyatrosu', 'Şişli'), 'Cemal Reşit Rey (CRR)': ('Cemal Reşit Rey Konser Salonu', 'Şişli'), 'Bostancı Gösteri Merkezi': ('Bostancı Gösteri Merkezi', 'Kadıköy'),
+        'Panorama 1453': ('Panorama 1453 Tarih Müzesi', 'Zeytinburnu'),
+        'Harbiye Açıkhava': ('Harbiye Cemil Topuzlu Açık Hava Tiyatrosu', 'Şişli'), 'KüçükÇiftlik Park': ('Küçükçiftlik Park', 'Şişli'), 'Cemal Reşit Rey (CRR)': ('Cemal Reşit Rey Konser Salonu', 'Şişli'), 'Bostancı Gösteri Merkezi': ('Bostancı Gösteri Merkezi', 'Kadıköy'),
     },
     'spor': {
         'Şükrü Saracoğlu Stadı (Chobani)': ('Chobani Stadyumu', 'Kadıköy'), 'Beşiktaş Stadı (Tüpraş)': ('Tüpraş Stadyumu', 'Beşiktaş'),
         'Ali Sami Yen (RAMS Park)': ('RAMS Park', 'Sarıyer'), 'Başakşehir Fatih Terim Stadı': ('Başakşehir Fatih Terim Stadyumu', 'Başakşehir'),
         'Atatürk Olimpiyat Stadı': ('Atatürk Olimpiyat Stadyumu', 'Başakşehir'), 'Kasımpaşa Stadı': ('Recep Tayyip Erdoğan Stadyumu', 'Beyoğlu'),
-        'Ülker Spor ve Etkinlik Salonu': ('Fenerbahçe Ülker Spor ve Etkinlik Salonu', 'Ataşehir'),
+        'Sinan Erdem Spor Salonu': ('Sinan Erdem Spor Salonu', 'Bakırköy'), 'Ülker Spor ve Etkinlik Salonu': ('Fenerbahçe Ülker Spor ve Etkinlik Salonu', 'Ataşehir'),
     },
     'uni': {
         'İstanbul Üniversitesi (Beyazıt)': ('İstanbul Üniversitesi', 'Fatih'), 'İTÜ Ayazağa': ('İTÜ-Ayazağa', 'Sarıyer'), 'Yıldız Teknik (Davutpaşa)': ('Yıldız Teknik Üniversitesi Davutpaşa Yerleşkesi', 'Esenler'),
@@ -109,7 +111,7 @@ Y = {
         'Koç Üniversitesi': ('Koç Üniversitesi', 'Sarıyer'), 'Sabancı Üniversitesi': ('Sabancı Üniversitesi', 'Tuzla'), 'Yeditepe Üniversitesi': ('Yeditepe Üniversitesi', 'Ataşehir'),
         'Özyeğin Üniversitesi': ('Özyeğin Üniversitesi', 'Çekmeköy'), 'Bahçeşehir Üniversitesi (Beşiktaş)': ('BAU Beşiktaş', 'Beşiktaş'), 'Bilgi Üniversitesi (Santral)': ('santralistanbul Kampüsü', 'Eyüpsultan'),
         'İstanbul Üniversitesi-Cerrahpaşa (Avcılar)': ('İstanbul Üniversitesi-Cerrahpaşa Avcılar Yerleşkesi', 'Avcılar'),
-        'İstanbul Aydın Üniversitesi': ('İstanbul Aydın Üniversitesi', 'Küçükçekmece'), 'Maltepe Üniversitesi': ('T.C. Maltepe Üniversitesi', 'Maltepe'), 'Türk-Alman Üniversitesi': ('Türk-Alman Üniversitesi', 'Beykoz'),
+        'İstanbul Aydın Üniversitesi': ('İstanbul Aydın Üniversitesi', 'Küçükçekmece'), 'Türk-Alman Üniversitesi': ('Türk-Alman Üniversitesi', 'Beykoz'),
     },
     'ulasim': {
         'Esenler Otogarı': ('Uluslararası İstanbul Otogarı|Esenler Otogarı', 'Bayrampaşa'), 'Harem Otogarı': ('Harem Otogarı', 'Üsküdar'), 'Alibeyköy Cep Otogarı': ('Alibeyköy Cep Otogarı', 'Eyüpsultan'),
@@ -124,9 +126,24 @@ Y = {
             'Galata': 'Beyoğlu', 'Tophane': 'Beyoğlu', 'Kabataş': 'Beyoğlu', 'Kasımpaşa': 'Beyoğlu', 'Hasköy': 'Beyoğlu', 'Dolapdere': 'Beyoğlu', 'Tarlabaşı': 'Beyoğlu', 'Talimhane': 'Beyoğlu', 'Tünel': 'Beyoğlu',
             'Pangaltı': 'Şişli', 'Akaretler': 'Beşiktaş', 'Aşiyan': 'Beşiktaş', 'Yeldeğirmeni': 'Kadıköy', 'Şaşkınbakkal': 'Kadıköy', 'Selamiçeşme': 'Kadıköy', 'Kızıltoprak': 'Kadıköy', 'Çiftehavuzlar': 'Kadıköy', 'Şenesenevler': 'Kadıköy',
             'Cağaloğlu': 'Fatih', 'Kumkapı': 'Fatih', 'Samatya': 'Fatih', 'Vefa': 'Fatih', 'Cevizlibağ': 'Zeytinburnu', 'Rami': 'Eyüpsultan', 'Batı Ataşehir': 'Ataşehir', 'Doğu Ataşehir': 'Ataşehir', 'Dudullu': 'Ümraniye',
-            'Küçükçamlıca': 'Üsküdar', 'Validebağ': 'Üsküdar', 'Fıstıkağacı': 'Üsküdar', 'Vaniköy': 'Üsküdar', 'Yakacık': 'Kartal', 'Soğanlık': 'Kartal', 'Süreyyaplajı': 'Maltepe', 'Boyacıköy': 'Sarıyer', 'Bahçeköy': 'Sarıyer', 'Çavuşbaşı': 'Beykoz',
+            'Validebağ': 'Üsküdar', 'Fıstıkağacı': 'Üsküdar', 'Vaniköy': 'Üsküdar', 'Yakacık': 'Kartal', 'Soğanlık': 'Kartal', 'Süreyyaplajı': 'Maltepe', 'Boyacıköy': 'Sarıyer', 'Bahçeköy': 'Sarıyer', 'Çavuşbaşı': 'Beykoz',
         }.items()
     },
+}
+# aramada tanınan öteki adlar ve İngilizceleri
+TAKMA = {
+    'Taksim Meydanı': 'Taksim Square', 'Galatasaray Meydanı': 'Galatasaray Lisesi', 'Boğa Heykeli (Altıyol)': 'Kadıköy Boğa, Bull Statue', 'Kadıköy Rıhtım Meydanı': 'Kadıköy Meydanı, Kadikoy Square',
+    'Beşiktaş Meydanı': 'Besiktas Square', 'Eminönü Meydanı': 'Eminonu Square', 'Sultanahmet Meydanı': 'Sultanahmet Square, Hippodrome', 'İstiklal Caddesi': 'Istiklal Street', 'Bağdat Caddesi (Şaşkınbakkal)': 'Bagdat Avenue',
+    'Üsküdar İskelesi': 'Üsküdar Meydanı, Uskudar Square, Uskudar Pier', 'Ortaköy İskelesi': 'Ortaköy Meydanı, Ortakoy Square', 'Kadıköy İskelesi': 'Kadikoy Pier', 'Kız Kulesi (Salacak İskelesi)': "Maiden's Tower",
+    'Galata Kulesi': 'Galata Tower', 'Ayasofya': 'Hagia Sophia', 'Sultanahmet Camii': 'Blue Mosque', 'Büyük Çamlıca Camii': 'Çamlıca Camii, Camlica Mosque', 'Topkapı Sarayı': 'Topkapi Palace', 'Dolmabahçe Sarayı': 'Dolmabahce Palace',
+    'Kapalıçarşı': 'Kapalı Çarşı, Grand Bazaar', 'Mısır Çarşısı': 'Spice Bazaar, Egyptian Bazaar', 'Yerebatan Sarnıcı': 'Basilica Cistern', 'Beylerbeyi Sarayı': 'Beylerbeyi Palace', 'Rumeli Hisarı': 'Rumeli Fortress', 'Fatih Camii': 'Fatih Mosque',
+    'Kariye Camii': 'Chora', 'İstanbul Modern': 'Istanbul Modern', 'Atatürk Kültür Merkezi (AKM)': 'Ataturk Cultural Centre', 'Gülhane Parkı': 'Gulhane Park', 'Yıldız Parkı': 'Yildiz Park', 'Belgrad Ormanı (Neşet Suyu)': 'Belgrad Forest',
+    'Pierre Loti Tepesi': 'Pierre Loti Hill', 'Büyük Çamlıca Tepesi': 'Çamlıca Tepesi, Camlica Hill', 'Maltepe sahili (Orhangazi Şehir Parkı)': 'Maltepe Seaside',
+    'İTÜ Ayazağa': 'İstanbul Teknik Üniversitesi, Maslak, Istanbul Technical University', 'Yıldız Teknik (Davutpaşa)': 'YTÜ, Yıldız Teknik Üniversitesi', 'Yıldız Teknik (Beşiktaş)': 'YTÜ, Yıldız Teknik Üniversitesi',
+    'Boğaziçi Üniversitesi': 'BOUN, Bogazici University', 'Galatasaray Üniversitesi': 'GSÜ', 'Mimar Sinan Üniversitesi (Fındıklı)': 'MSGSÜ', 'Bilgi Üniversitesi (Santral)': 'Santralistanbul', 'Bahçeşehir Üniversitesi (Beşiktaş)': 'BAU',
+    'İstanbul Üniversitesi (Beyazıt)': 'İÜ, Istanbul University', 'Koç Üniversitesi': 'Koc University', 'Sabancı Üniversitesi': 'Sabanci University',
+    'Şükrü Saracoğlu Stadı (Chobani)': 'Fenerbahçe Stadı, Kadıköy Stadı', 'Beşiktaş Stadı (Tüpraş)': 'Vodafone Park, İnönü Stadı, Dolmabahçe', 'Ali Sami Yen (RAMS Park)': 'Galatasaray Stadı, Türk Telekom, Seyrantepe',
+    'İstanbul Cevahir': 'Şişli Cevahir', 'Nautilus': 'Tepe Nautilus', 'Emaar Square': 'Emaar', 'İsfanbul (Vialand)': 'Vialand', 'Esenler Otogarı': 'Büyük Otogar, Bus Terminal', 'Zorlu Center': 'Zorlu PSM', 'Trump AVM': 'Trump Towers',
 }
 ILCE = {}
 for q in S: ILCE.setdefault(q[1], []).append(q)
@@ -141,6 +158,9 @@ for tur, L in Y.items():
             for t, lo, la in OGE:
                 if t['name'].strip() != a: continue
                 if tur == 'semt' and not t.get('place'): continue
+                if tur not in ('semt', 'meydan') and t.get('place'): continue  # Anadolu Hisarı kale, aynı adlı semt değil
+                if tur == 'avm' and not (t.get('shop') or t.get('landuse')): continue
+                if a == 'Neşet Suyu Tabiat Parkı' and la < 41.187: continue  # iki parçanın kapıya yakın olanı
                 if tur == 'iskele' and t.get('amenity') != 'ferry_terminal' and not t.get('historic') and t.get('building') != 'transportation': continue
                 if tur == 'ulasim' and not (t.get('railway') or t.get('amenity') == 'ferry_terminal' or t.get('amenity') == 'bus_station'): continue
                 x, y = xy(lo, la)
@@ -148,10 +168,13 @@ for tur, L in Y.items():
                 if d < (6000 if tur == 'uni' else 2500): aday.append((sira, d, x, y))
         if not aday: yok.append((tur, ad)); continue
         _, _, x, y = min(aday)
+        if 'Caddesi' in ad:
+            mx, my = (sum(q[i] for q in aday) / len(aday) for i in (2, 3))
+            _, _, x, y = min(aday, key=lambda q: math.hypot(q[2] - mx, q[3] - my))
         for q in aday:
             if q[0] == min(aday)[0] and math.hypot(q[2] - x, q[3] - y) > 400: print('birden çok kayıt:', ad, [(round(q[2]), round(q[3])) for q in aday]); break
         yakin = min(S, key=lambda q: uz(x, y, q))
-        C.append([ad, tur, round(x), round(y), il])
+        C.append([ad, tur, round(x), round(y), il] + ([TAKMA[ad]] if ad in TAKMA else []))
         if yakin[1] != il: print('en yakın semt başka ilçede:', ad, il, '->', yakin[0], yakin[1])
 print('bulunamadı:', yok)
 json.dump(C, open(os.path.join(SITE, 'yerler.json'), 'w'), ensure_ascii=False, separators=(',', ':'))

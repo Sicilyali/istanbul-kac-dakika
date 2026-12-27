@@ -141,5 +141,5 @@ export const SEHIR = {
   kar: [
     0.21, 0.24, 0.21, 0.21, 0.21, 0.14, 0.07, 0.07, 0, 0.07, 0, 0, 0.07, 0.14, 0.07, 0, 0, 0, 0.04, 0.07, 0.07, 0.49, 0.74, 0.74,
   ], // ERA5, 24 Ocak 2022, cm/saat
-  disarida: 'Silivri, Çatalca, Şile ve Adalar',
+  disarida: 'Silivri, Çatalca, Şile, Adalar ve Büyükçekmece’nin batısı',
 };

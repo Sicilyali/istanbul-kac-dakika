@@ -12,7 +12,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 
 - **İki kişi için ortak yaşam bölgesi neresi?** Her kişi için ayrı iş yeri, ulaşım türü, saat, gün ve en uzun yol süresi. İkisine de sığan semtler üç ölçüte göre sıralanır: en az toplam yol, en kısa “en uzun yol”, denge. Sığan yer yoksa hangi koşulun ne kadar değişmesi gerektiğini söyler.
 - **Taşınırsam yılda kaç saat kazanırım?** Şimdiki ev ile yeni yer arasında günlük, haftalık ve yıllık fark.
-- **Mahalle mahalle, yer yer:** 36 ilçede 801 semt ve mahalle; ayrıca meydan, iskele, AVM, park, müze, stadyum ve üniversite gibi 169 bilinen yer (`veri/yerler.py`). Yazarak ya da listeden seçilir. Buluşma önerisi bu yerlerden gelir.
+- **Mahalle mahalle, yer yer:** 36 ilçede 801 semt ve mahalle; ayrıca meydan, iskele, AVM, park, müze, stadyum ve üniversite gibi 179 bilinen yer (`veri/yerler.py`). Yazarak ya da listeden seçilir. Buluşma önerisi bu yerlerden gelir.
 - **İşime yakın nerede yaşayabilirim? Kaçta çıkmalıyım? Nerede buluşalım?** Yöntem ve sınırlar: [ürün raporu](belgeler/urun-raporu.md). Girilen yerler saklanmaz ve sayfadan çıkmaz.
 - **30 dakikada nereye varırım?** Her saat için 15, 30, 45 ve 60 dakikalık alan ve yarım saatte kaç kişinin oturduğu yere ulaşıldığı: Taksim’den 04’te yaklaşık 9,9 milyon, 18’de 1,8 milyon. “Şehri bük” haritayı dakikaya göre yeniden çizer.
 - **Araba mı, toplu taşıma mı?** 1.223 İETT hat yönü ile 27 raylı, metrobüs ve vapur hattında kapıdan kapıya süre.

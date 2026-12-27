@@ -23,12 +23,14 @@ export const sade = s =>
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/ı/g, 'i');
 export function yerAra(metin) {
-  const s = sade(metin.trim());
+  // “cevahir avm”, “kapalı çarşı” gibi günlük yazımlar da bulunur
+  const s = sade(metin.trim()).replace(/(?<=\S.*) (avm|alisveris merkezi|mall)$/, ''),
+    bit = s.replaceAll(' ', '');
   return s.length < 2
     ? []
     : ortak.yerler
-        .map(y => [y, sade(y.tr && y.tr !== y.ad ? `${y.ad} ${y.tr}` : y.ad)])
-        .filter(([, n]) => n.includes(s))
+        .map(y => [y, sade([y.ad, y.tr !== y.ad && y.tr, y.takma].filter(Boolean).join(' '))])
+        .filter(([, n]) => n.includes(s) || n.replaceAll(' ', '').includes(bit))
         .sort((p, q) => q[1].startsWith(s) - p[1].startsWith(s) || q[0].o - p[0].o || p[1].length - q[1].length)
         .slice(0, 6)
         .map(p => p[0]);

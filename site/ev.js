@@ -213,7 +213,8 @@ export function evYaz() {
     q.ad = k ? k.ad : '';
     q.e.textContent = q.ad;
     q.e.classList.toggle('isyeri', !!k && I.includes(k));
-    q.e.classList.remove('oneri');
+    q.e.classList.remove('oneri', 'kisa');
+    q.kisa = false;
     q.en = 0;
     q.kh = 0.35;
     if (k) {

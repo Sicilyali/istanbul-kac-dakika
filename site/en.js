@@ -477,7 +477,8 @@ export const METIN = {
     'Rent, minibuses, shared taxis, waiting at junctions, and {0}. Parking time counts only if you add it.',
   Gizlilik: 'Privacy',
   'Yazdığınız yerler bu sayfadan çıkmaz ve saklanmaz.': 'The places you enter never leave this page and are not stored.',
-  'Silivri, Çatalca, Şile ve Adalar': 'Silivri, Çatalca, Şile and the Princes’ Islands',
+  'Silivri, Çatalca, Şile, Adalar ve Büyükçekmece’nin batısı':
+    'Silivri, Çatalca, Şile, the Princes’ Islands and western Büyükçekmece',
   'Tek yön en çok': 'One way, at most',
   '{0} saat': '{0} hours',
   'Çevresinde araç ölçümü yok denecek kadar az, süresine güvenmeyin: {0}.':
@@ -515,6 +516,8 @@ export const METIN = {
   'Sıralama, geç kalanın en erken vardığı yere göredir. Açılış saati ve park yeri bilgisi yok.':
     'Ranked by how early the later of you arrives. Opening hours and parking are not known.',
   'Bu sürede varılan {0} bilinen yer': '{0} well-known places within this time',
+  '{0} bu haritada yok.': '{0} are not on this map.',
+  'Bu saatte yalnız meydan ve iskeleler önerilir.': 'At this hour only squares and ferry piers are suggested.',
 };
 // index.html'deki sabit yazılar
 export const SAYFA = {

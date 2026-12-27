@@ -308,19 +308,27 @@ function etiketYerles() {
     if (!q.en) q.en = q.e.offsetWidth || 60;
     const X = Math.round((sx - q.en / 2) * 2) / 2,
       Y = Math.round((sy - (q.o >= 8 ? 32 : 8)) * 2) / 2;
-    q.e.style.transform = `translate(${X}px,${Y}px)`;
+    q.e.style.transform = `translate(${q.e.classList.contains('kisa') ? Math.round(sx - 11) : X}px,${Y}px)`;
     if (hesapla) {
-      const r = [X - 8, Y - 6, X + q.en + 8, Y + (q.o >= 8 ? 46 : 22)];
-      gor =
-        !(q.o < 8 && w > 760 && X + q.en > w - 290 && Y < 120) &&
+      let r = [X - 8, Y - 6, X + q.en + 8, Y + (q.o >= 8 ? 46 : 22)];
+      const bos = (r, X, en) =>
+        !(q.o < 8 && w > 760 && X + en > w - 290 && Y < 120) &&
         V3.z < 1 &&
         X > 4 &&
-        X + q.en < w - (w > 760 ? 128 : 4) &&
+        X + en < w - (w > 760 ? 128 : 4) &&
         Y > 0 &&
         Y < (panel ? panel - 30 : h - 130) &&
         !(q.o < 8 && X < 370 && Y < Math.max(320, sol) && w > 760) &&
         !(q.o < 8 && w <= 760 && !panel && Y < Math.max(q.s ? 262 : 250, st.kip === 'trafik' ? araAlt : 0)) &&
         !kutu.some(k => r[0] < k[2] && r[2] > k[0] && r[1] < k[3] && r[3] > k[1]);
+      gor = bos(r, X, q.en);
+      if (q.kisa) {
+        // ad başka bir etikete çarpıyor: yalnız sıra numarası
+        const k = [sx - 13, Y - 4, sx + 13, Y + 22];
+        const kisa = !gor && bos(k, sx - 11, 22);
+        if (kisa) [gor, r] = [true, k];
+        q.e.classList.toggle('kisa', kisa);
+      }
       if (gor) kutu.push(r);
       q.e.style.opacity = gor ? (q.o === 1 || q.o === 0 ? 0.85 : 1) : 0;
     }

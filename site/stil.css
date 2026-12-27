@@ -2220,3 +2220,33 @@ dialog a {
   gap: 12px;
   padding: 5px 8px 5px 0;
 }
+
+#etiketler .oneri[data-no]::before {
+  content: attr(data-no) ' ';
+}
+#etiketler .oneri.kisa {
+  width: 22px;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--altin);
+  color: transparent;
+  font-size: 0;
+  text-shadow: none;
+}
+#etiketler .oneri.kisa::before {
+  display: block;
+  font-size: 13px;
+  line-height: 22px;
+  text-align: center;
+  color: #10181c;
+}
+.sonuclar {
+  counter-reset: sira;
+}
+.sonuclar li b:first-child {
+  counter-increment: sira;
+}
+.sonuclar li b:first-child::before {
+  content: counter(sira) '. ';
+}

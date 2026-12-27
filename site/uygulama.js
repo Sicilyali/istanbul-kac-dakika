@@ -153,14 +153,15 @@ async function basla() {
   ortak.K.addEventListener('start', () => {
     ortak.ucus = null;
   });
-  ortak.bilinen = JSON.parse(new TextDecoder().decode(ym)).map(([ad, tur, x, y, il]) => ({
+  ortak.bilinen = JSON.parse(new TextDecoder().decode(ym)).map(([ad, tur, x, y, il, takma]) => ({
+    takma,
     ad,
     tur,
     il,
     x: x / 1000,
     y: y / 1000,
     o: 1.4,
-    cift: [...YER, ...HALK].some(([a, lo, la]) => {
+    cift: [...YER, ...HALK].find(([a, lo, la]) => {
       const [u, v] = km(lo, la);
       return (a === ad || (/İskele$/.test(a) && a + 'si' === ad)) && Math.hypot(u - x / 1000, v - y / 1000) < 0.7;
     }),
@@ -182,6 +183,7 @@ async function basla() {
     const q = ortak.yerler.find(y => y.ad === 'Beykoz' && y.o === 1);
     if (q) [q.x, q.y] = km(29.0985, 41.1235);
   } // merkez: ilçe ortası ormana düşüyor
+  for (const q of ortak.bilinen) if (q.cift && q.takma) ortak.yerler.find(y => (y.tr || y.ad) === q.cift[0]).takma = q.takma;
   for (const y of ortak.yerler) {
     y.n = ortak.ag.yakin(y.x * 1000, y.y * 1000);
     const c = ortak.ag.dugum(y.n);
