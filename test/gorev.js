@@ -1,4 +1,4 @@
-// Ana ekrandaki yedi soru: gerçek yazma ve tıklamayla örnek senaryolar. node test/gorev.js 390 844 1 iki|diger
+// Ana ekrandaki yedi soru: gerçek yazma ve tıklamayla örnek senaryolar. node test/gorev.js 390 844 1 iki|diger|yer
 const [, , w, h, tel, bolum] = process.argv;
 let ok = 0;
 const kotu = [],
@@ -26,7 +26,45 @@ require('./cek.js')(
       dk = t => [...t.matchAll(/gidiş (\d+), dönüş (\d+)/g)].map(m => [+m[1], +m[2]]);
     den('yedi soru', (await p.locator('#isler button').count()) === 7);
     den('yatay taşma yok', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    if (bolum === 'iki') {
+    const sor = async is => {
+      if (await p.locator('#plan').isVisible()) await p.click('#planmenu');
+      await p.click(`[data-is=${is}]`);
+    };
+    if (bolum === 'yer') {
+      await sor('bulus');
+      await yaz(0, 'taksim');
+      await yaz(1, 'kozyata');
+      await bekle(/En uygun buluşma yeri/);
+      den('buluşma listesi', (await p.locator('.sonuclar li').count()) === 5);
+      const arabayla = await S();
+      await p.getByRole('group', { name: 'Arkadaşınızın ulaşım türü' }).getByText('Toplu taşıma').click();
+      await p.waitForFunction(t => document.querySelector('#plansonuc').innerText !== t, arabayla);
+      den('toplu taşımayla gelen arkadaş', /En uygun buluşma yeri/.test(await S()));
+      await p.getByText('Semtler', { exact: true }).last().click();
+      await p.waitForTimeout(600);
+      den('semtte buluşma', (await p.locator('.sonuclar li').count()) === 5);
+      // listeden seçme: ilçe, sonra mahalle; ya da tür, sonra yer
+      await p.locator('.listeac').first().click();
+      await p.locator('.liste select').first().selectOption({ label: 'Kadıköy' });
+      const mah = await p.locator('.liste select').last().locator('option').allInnerTexts();
+      den('Kadıköy mahalleleri: ' + (mah.length - 1), mah.length > 28 && mah.includes('Caferağa') && mah.includes('Moda'));
+      await p.locator('.liste select').first().selectOption({ label: 'Meydanlar' });
+      await p.locator('.liste select').last().selectOption({ label: 'Boğa Heykeli (Altıyol)' });
+      den('listeden seçilen yer', (await I.nth(0).inputValue()) === 'Boğa Heykeli (Altıyol), Kadıköy');
+      await p.click('#planharita');
+      await p.waitForFunction(
+        () => {
+          const L = [...document.querySelectorAll('.sonuclar li b')].map(b => b.textContent.split(',')[0]);
+          return (
+            [...document.querySelectorAll('#etiketler .sut')].filter(e => +e.style.opacity > 0 && L.includes(e.textContent))
+              .length > 1
+          );
+        },
+        null,
+        { timeout: 15000 },
+      );
+      den('önerilen yerler haritada', true);
+    } else if (bolum === 'iki') {
       await p.click('[data-is=iki]');
       den('boş formda sonuç yok', (await S()) === '');
       await yaz(0, 'levent');
@@ -102,10 +140,6 @@ require('./cek.js')(
       await bekle(/ikisinin de süresine sığıyor/);
       den('sonuçlara dönülür, girdiler durur', (await I.nth(2).inputValue()).startsWith('Tuzla'));
     } else {
-      const sor = async is => {
-        if (await p.locator('#plan').isVisible()) await p.click('#planmenu');
-        await p.click(`[data-is=${is}]`);
-      };
       await sor('yakin');
       await yaz(0, 'maslak');
       await bekle(/semt sürenize sığıyor/);
@@ -131,14 +165,10 @@ require('./cek.js')(
       await sor('arac');
       await bekle(/Otomobil süresinde park/);
       den('iki çubuk', (await p.locator('.cubuklar li').count()) === 2);
-      await sor('bulus');
-      await yaz(0, 'taksim');
-      await yaz(1, 'kozyata');
-      await bekle(/semtinde buluşursunuz/);
-      den('buluşma listesi', (await p.locator('.sonuclar li').count()) === 5);
       await sor('sure');
       await yaz(0, 'taksim');
       await bekle(/30 dakikada/);
+      den('varılan bilinen yerler', /[1-9]\d* bilinen yer/.test(await S()));
       den('kişi sayısı', /yaklaşık [\d,]+ milyon kişi/.test(await S()));
       await p.locator('#planform select').selectOption('2');
       await sor('yakin');

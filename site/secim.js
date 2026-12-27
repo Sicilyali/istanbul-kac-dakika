@@ -108,6 +108,7 @@ export function adBul(x, y) {
   let en = 9,
     r = null;
   for (const q of ortak.yerler) {
+    if (q.tur && q.tur !== 'semt' && Math.hypot(q.x - x, q.y - y) > 0.15) continue; // AVM, müze gibi tek bir yapı çevresine adını vermez
     const m = Math.hypot(q.x - x, q.y - y) * (q.o === 2 ? 0.8 : q.o === 1 ? 1.3 : 1);
     if (m < en) {
       en = m;

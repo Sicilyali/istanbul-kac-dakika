@@ -272,6 +272,7 @@ function etiketYerles() {
     hesapla = sayac++ % 6 === 0,
     hz = hesapla && st.kip === 'trafik' ? $('#hizli').getBoundingClientRect() : null,
     sol = hz && hz.height ? hz.bottom + 6 : 0,
+    panel = hesapla && w <= 760 && st.ev?.plan ? $('#plan').getBoundingClientRect().top : 0, // yeni panelde üst çubuk yok, harita panelin üstünde kalır
     araAlt = hesapla ? $('#ara').getBoundingClientRect().bottom + 6 : 0;
   for (const q of [...etiketler].sort((a, c) => c.o - a.o)) {
     let x = q.x,
@@ -316,9 +317,9 @@ function etiketYerles() {
         X > 4 &&
         X + q.en < w - (w > 760 ? 128 : 4) &&
         Y > 0 &&
-        Y < h - 130 &&
+        Y < (panel ? panel - 30 : h - 130) &&
         !(q.o < 8 && X < 370 && Y < Math.max(320, sol) && w > 760) &&
-        !(q.o < 8 && w <= 760 && Y < Math.max(q.s ? 262 : 250, st.kip === 'trafik' ? araAlt : 0)) &&
+        !(q.o < 8 && w <= 760 && !panel && Y < Math.max(q.s ? 262 : 250, st.kip === 'trafik' ? araAlt : 0)) &&
         !kutu.some(k => r[0] < k[2] && r[2] > k[0] && r[1] < k[3] && r[3] > k[1]);
       if (gor) kutu.push(r);
       q.e.style.opacity = gor ? (q.o === 1 || q.o === 0 ? 0.85 : 1) : 0;

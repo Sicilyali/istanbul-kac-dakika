@@ -1043,6 +1043,9 @@ dialog a {
   font-weight: 600;
   font-size: 15px;
 }
+#etiketler .sut.oneri {
+  color: var(--altin);
+}
 #etiketler .secili {
   font-size: 18px;
   color: #fff;
@@ -2181,4 +2184,39 @@ dialog a {
 }
 #plansonuc [tabindex='-1']:focus {
   outline: none;
+}
+
+.yerbas {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+#plan .listeac {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  color: var(--altin);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#plan .liste {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.bilinenler ul {
+  max-height: 260px;
+  overflow: auto;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bilinenler li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 8px 5px 0;
 }

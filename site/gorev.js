@@ -18,14 +18,26 @@ const ISLER = {
   tasin: [cev('Taşınırsam yılda kaç saat kazanırım?'), cev('Şimdiki eviniz ile yeni yer arasındaki fark')],
   kac: [cev('Evden kaçta çıkmalıyım?'), cev('Ortalama ve kötü günde çıkış saati')],
   arac: [cev('Otomobil mi, toplu taşıma mı?'), cev('Aynı yol, iki süre')],
-  bulus: [cev('Arkadaşımla nerede buluşmalıyım?'), cev('İkinize de yakın semtler')],
+  bulus: [cev('Arkadaşımla nerede buluşmalıyım?'), cev('İkinize de yakın meydan, iskele, AVM ya da semt')],
   sure: [cev('Belirli sürede nerelere ulaşabilirim?'), cev('Seçtiğiniz dakikada varılan semtler')],
 };
 const yeniKisi = () => ({ is: null, ev: null, arac: 'araba', varis: 9, cikis: 18, sinir: 45, gun: 5, park: 0 }),
   // soruların saati ve yeri aynı anlama gelmez: her küme kendi girdisini tutar
   KUME = { iki: 'ev', yakin: 'ev', tasin: 'ev', kac: 'yol', arac: 'yol', bulus: 'bulus', sure: 'sure' },
   girdi = {},
-  g = { is: null, kisi: null, olcut: 'denge', hafta: 46, sec: null, yeni: null, dk: 30 };
+  g = { is: null, kisi: null, olcut: 'denge', hafta: 46, sec: null, yeni: null, dk: 30, bulusTur: 'bilinen' },
+  // yerler.json’daki türler
+  TUR = {
+    meydan: cev('Meydanlar'),
+    iskele: cev('İskeleler'),
+    avm: cev('Alışveriş merkezleri'),
+    park: cev('Parklar ve tepeler'),
+    kultur: cev('Müze, sahne ve tarihî yerler'),
+    spor: cev('Stadyum ve spor salonları'),
+    uni: cev('Üniversiteler'),
+    ulasim: cev('Gar, otogar ve terminal'),
+  },
+  BULUS = ['meydan', 'iskele', 'avm', 'park', 'kultur'];
 let plan = null,
   sira = 0;
 
@@ -61,7 +73,51 @@ function degis() {
   clearTimeout(bekle);
   bekle = setTimeout(hesapla, 120);
 }
-function yerAlani(ad, al, koy, ipucu = cev('Semt, meydan ya da havalimanı')) {
+// yazmadan seçmek için: önce ilçe ya da tür, sonra yer
+let gruplar = null;
+function grupKur() {
+  if (gruplar) return gruplar;
+  const sirala = L => L.sort((a, b) => a.ad.localeCompare(b.ad, 'tr')),
+    il = {};
+  for (const y of ortak.semt) (il[y.il] ||= []).push(y);
+  for (const y of ortak.yerler)
+    if ((y.o === 1.5 || y.tur === 'semt') && il[y.il] && !il[y.il].some(q => q.ad === y.ad)) il[y.il].push(y);
+  return (gruplar = [
+    [cev('Bilinen yerler'), Object.keys(TUR).map(t => [TUR[t], sirala(ortak.bilinen.filter(y => y.tur === t))])],
+    [
+      cev('Mahalleler, ilçeye göre'),
+      Object.keys(il)
+        .sort((a, b) => a.localeCompare(b, 'tr'))
+        .map(k => [k, sirala(il[k])]),
+    ],
+  ]);
+}
+function listeden(ad, sec) {
+  const G = grupKur(),
+    L = G.flatMap(q => q[1]),
+    bos = t => h('option', { value: '' }, t),
+    b = h('select', { 'aria-label': cev`${ad}: hangi yer` }),
+    a = h(
+      'select',
+      { 'aria-label': cev`${ad}: ilçe ya da yer türü` },
+      bos(cev('İlçe ya da yer türü')),
+      G.map(([t, K]) =>
+        h(
+          'optgroup',
+          { label: t },
+          K.map(k => h('option', { value: L.indexOf(k) }, k[0])),
+        ),
+      ),
+    );
+  b.hidden = true;
+  a.onchange = () => {
+    b.hidden = !a.value;
+    if (a.value) b.replaceChildren(bos(cev('Yer seçin')), ...L[a.value][1].map((y, i) => h('option', { value: i }, y.ad)));
+  };
+  b.onchange = () => b.value && sec(L[a.value][1][b.value]);
+  return h('div', { className: 'liste' }, a, b);
+}
+function yerAlani(ad, al, koy, ipucu = cev('Mahalle, meydan, iskele, AVM…')) {
   const id = 'y' + ++no,
     l = h('ul', { id: id + 'l', role: 'listbox', className: 'yerler' }),
     uyari = h('p', { className: 'uyari', id: id + 'u', role: 'alert' }),
@@ -120,7 +176,9 @@ function yerAlani(ad, al, koy, ipucu = cev('Semt, meydan ya da havalimanı')) {
     s = 0;
     ciz();
     uyari.textContent =
-      i.value.trim().length > 1 && !bul.length ? cev('Bulunamadı. Sokak adresi değil, semt ya da mahalle adı yazın.') : '';
+      i.value.trim().length > 1 && !bul.length
+        ? cev('Bulunamadı. Sokak adresi değil, mahalle ya da bilinen bir yer yazın veya listeden seçin.')
+        : '';
   };
   i.onkeydown = e => {
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && bul.length) {
@@ -141,7 +199,38 @@ function yerAlani(ad, al, koy, ipucu = cev('Semt, meydan ya da havalimanı')) {
     bul = [];
     ciz();
   };
-  return h('div', { className: 'alan yer' }, h('label', { htmlFor: id }, ad), i, l, uyari);
+  const ac = h(
+      'button',
+      { type: 'button', className: 'listeac', 'aria-expanded': 'false', 'aria-label': cev`${ad}: listeden seç` },
+      cev('Listeden seç'),
+    ),
+    kap = h('div', {});
+  ac.onclick = () => {
+    const v = !kap.firstChild;
+    kap.replaceChildren(
+      ...(v
+        ? [
+            listeden(ad, y => {
+              kap.replaceChildren();
+              ac.setAttribute('aria-expanded', 'false');
+              sec(y);
+              ac.focus({ preventScroll: true });
+            }),
+          ]
+        : []),
+    );
+    ac.setAttribute('aria-expanded', String(v));
+    if (v) kap.querySelector('select').focus();
+  };
+  return h(
+    'div',
+    { className: 'alan yer' },
+    h('div', { className: 'yerbas' }, h('label', { htmlFor: id }, ad), ac),
+    i,
+    l,
+    uyari,
+    kap,
+  );
 }
 function secim(ad, deger, liste, koy) {
   const id = 's' + ++no,
@@ -188,9 +277,9 @@ function ikili(ad, liste, deger, koy) {
   );
   return d;
 }
-const aracAlani = (k, sonra) =>
+const aracAlani = (k, sonra, ad = cev('Ulaşım türü')) =>
   ikili(
-    cev('Ulaşım türü'),
+    ad,
     ['araba', 'toplu'].map(a => [a, aracAd(a)]),
     k.arac,
     v => {
@@ -297,12 +386,27 @@ function formCiz() {
       ],
       bulus: () => [
         evAlani(cev('Siz nereden çıkıyorsunuz?')),
+        aracAlani(k, null, cev('Sizin ulaşım türünüz')),
         yerAlani(
           cev('Arkadaşınız nereden çıkıyor?'),
           () => z.ev,
           y => (z.ev = y),
         ),
+        aracAlani(z, null, cev('Arkadaşınızın ulaşım türü')),
         saatAlani(cev('Yola çıkış saati'), k, 'cikis'),
+        h('p', { className: 'kucuk' }, cev('Nerede buluşulsun?')),
+        ikili(
+          cev('Nerede buluşulsun?'),
+          [
+            ['bilinen', cev('Bilinen yerler')],
+            ['semt', cev('Semtler')],
+          ],
+          g.bulusTur,
+          v => {
+            g.bulusTur = v;
+            degis();
+          },
+        ),
       ],
       sure: () => [
         evAlani(cev('Nereden çıkıyorsunuz?')),
@@ -410,7 +514,7 @@ export function gorevAc(is, sec = null) {
     tasin: cev('İşinizi, şimdiki evinizi ve düşündüğünüz yeri seçin.'),
     kac: cev('Nerede, saat kaçta olmanız gerektiğini seçin.'),
     arac: cev('İki yeri ve orada olmanız gereken saati seçin. Sabah ve akşam farkı sonuca yansır.'),
-    bulus: cev('İkinizin de arabayla geldiği varsayılır.'),
+    bulus: cev('Aynı saatte yola çıktığınız varsayılır.'),
     sure: cev('Çıkış yerinizi ve süreyi seçin.'),
   }[is];
   formCiz();
@@ -452,6 +556,7 @@ function boya(isler, uygun, ilk) {
     q.ad = k ? k.ad : '';
     q.e.textContent = q.ad;
     q.e.classList.toggle('isyeri', isler.includes(k));
+    q.e.classList.toggle('oneri', !!q.ev);
     q.en = 0;
     if (k) {
       q.x = k.x;
@@ -459,20 +564,14 @@ function boya(isler, uygun, ilk) {
     }
   });
 }
-function kamera(L) {
+function kamera(L, enAz = 1) {
   if (!L.length) return;
   const X = L.map(q => q.x),
     Y = L.map(q => q.y),
     a = [Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)],
-    t = innerWidth < 760;
-  uc(
-    (a[0] + a[1]) / 2,
-    (a[2] + a[3]) / 2 + (t ? 2 : 0),
-    Math.min(75, Math.max(t ? 46 : 34, Math.hypot(a[1] - a[0], a[3] - a[2]) * (t ? 2.6 : 1.8))),
-    0.85,
-    0.2,
-    1.6,
-  );
+    t = innerWidth < 760,
+    uz = Math.min(75, Math.max((t ? 46 : 34) * enAz, Math.hypot(a[1] - a[0], a[3] - a[2]) * (t ? 2.6 : 1.8)));
+  uc((a[0] + a[1]) / 2, (a[2] + a[3]) / 2 + (t ? uz / 23 : 0), uz, 0.85, 0.2, 1.6);
 }
 const LEJANT = () =>
   h(
@@ -952,8 +1051,11 @@ function bulusYaz() {
   boya([k.ev, z.ev], [], []);
   kamera([k.ev, z.ev]);
   if (ayni(k.ev, z.ev)) return [h('p', {}, cev('İki yer aynı. Başka bir yer seçin.'))];
-  const K = [k, z].map(q => ({ is: q.ev, arac: 'araba', varis: 9, cikis: k.cikis, park: 0 })),
-    R = plan.satirlar(K, ortak.semt).map(r => ({ yer: r.yer, s: r.s.map(q => q[1]) })),
+  const K = [k, z].map(q => ({ is: q.ev, arac: q.arac, varis: 9, cikis: k.cikis, park: 0 })),
+    bilinen = g.bulusTur === 'bilinen',
+    R = plan
+      .satirlar(K, bilinen ? ortak.bilinen.filter(y => BULUS.includes(y.tur)) : ortak.semt)
+      .map(r => ({ yer: r.yer, s: r.s.map(q => q[1]) })),
     puan = r => Math.max(...r.s) + (r.s[0] + r.s[1]) * 0.12,
     L = seyrelt(
       R.filter(r => r.s.every(v => v < YOK) && [k.ev, z.ev].every(e => Math.hypot(e.x - r.yer.x, e.y - r.yer.y) > 1)).sort(
@@ -967,8 +1069,9 @@ function bulusYaz() {
     L.map(r => r.yer),
   );
   if (!L.length) return [h('h3', { className: 'cevap' }, cev('Uygun yol bulunamadı.'))];
+  kamera([k.ev, z.ev, ...L.map(r => r.yer)], 0.45);
   return [
-    h('h3', { className: 'cevap' }, cev('En erken '), B(yerAd(L[0].yer)), cev(' semtinde buluşursunuz.¦yer')),
+    h('h3', { className: 'cevap' }, cev('En uygun buluşma yeri: '), B(yerAd(L[0].yer)), '.'),
     h(
       'ol',
       { className: 'sonuclar' },
@@ -982,7 +1085,11 @@ function bulusYaz() {
       ),
     ),
     olcumUyari([k.ev, z.ev, ...L.map(r => r.yer)], K),
-    h('p', { className: 'kucuk' }, cev('Geç kalanın en erken vardığı semtler. Mekân ve park bilgisi yok.')),
+    h(
+      'p',
+      { className: 'kucuk' },
+      cev('Sıralama, geç kalanın en erken vardığı yere göredir. Açılış saati ve park yeri bilgisi yok.'),
+    ),
     dayanak(K),
   ];
 }
@@ -990,6 +1097,12 @@ function bulusYaz() {
 function sureCevap() {
   const k = { ...g.kisi[0], is: g.kisi[0].ev, park: 0 },
     R = plan.sureler(k, ortak.semt).map((q, i) => [q[1], ortak.semt[i]]),
+    B_ = ortak.bilinen.filter(y => y.tur !== 'semt'),
+    Y = plan
+      .sureler(k, B_)
+      .map((q, i) => [q[1], B_[i]])
+      .filter(r => r[0] <= g.dk && !yurur(r[1], k.is))
+      .sort((p, q) => p[0] - q[0]),
     U = R.filter(r => r[0] <= g.dk).sort((p, q) => q[0] - p[0]),
     L = seyrelt(
       U.map(r => ({ yer: r[1], dk: r[0] })),
@@ -1014,6 +1127,17 @@ function sureCevap() {
         L.map(r => h('li', { className: 'duz' }, B(yerAd(r.yer)), h('span', {}, cev`${Math.round(r.dk)} dk`))),
       ),
     ],
+    Y.length > 0 &&
+      h(
+        'details',
+        { className: 'bilinenler' },
+        h('summary', {}, cev`Bu sürede varılan ${Y.length} bilinen yer`),
+        h(
+          'ul',
+          {},
+          Y.map(r => h('li', {}, r[1].ad, h('span', {}, cev`${Math.round(r[0])} dk`))),
+        ),
+      ),
     h(
       'p',
       { className: 'planlej' },

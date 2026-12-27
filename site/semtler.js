@@ -301,7 +301,7 @@ export function semtYaz() {
     q.sem = k;
     q.ad = k ? k.ad : '';
     q.ev = null;
-    q.e.classList.remove('isyeri');
+    q.e.classList.remove('isyeri', 'oneri');
     q.e.textContent = q.ad;
     q.en = 0;
     if (k) {

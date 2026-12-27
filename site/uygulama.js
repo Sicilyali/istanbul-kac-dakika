@@ -66,7 +66,7 @@ async function basla() {
     n += k;
     $('#dolu').style.width = Math.min(96, n / 99500) + '%';
   };
-  const [v, j, z, y, sm, om, hm, gm, om2, km2, nm] = await Promise.all(
+  const [v, j, z, y, sm, om, hm, gm, om2, km2, nm, ym] = await Promise.all(
     [
       SEHIR.dosyalar.yol,
       SEHIR.dosyalar.bilgi,
@@ -79,6 +79,7 @@ async function basla() {
       SEHIR.dosyalar.otobus,
       SEHIR.dosyalar.kaza,
       SEHIR.dosyalar.nufus,
+      SEHIR.dosyalar.yerler,
     ].map(u => indir(u, il)),
   );
   ortak.b = JSON.parse(new TextDecoder().decode(j));
@@ -152,6 +153,18 @@ async function basla() {
   ortak.K.addEventListener('start', () => {
     ortak.ucus = null;
   });
+  ortak.bilinen = JSON.parse(new TextDecoder().decode(ym)).map(([ad, tur, x, y, il]) => ({
+    ad,
+    tur,
+    il,
+    x: x / 1000,
+    y: y / 1000,
+    o: 1.4,
+    cift: [...YER, ...HALK].some(([a, lo, la]) => {
+      const [u, v] = km(lo, la);
+      return (a === ad || (/İskele$/.test(a) && a + 'si' === ad)) && Math.hypot(u - x / 1000, v - y / 1000) < 0.7;
+    }),
+  }));
   ortak.yerler = [
     ...YER.map(([a, lo, la]) => {
       const [x, y] = km(lo, la);
@@ -161,6 +174,8 @@ async function basla() {
       const [x, y] = km(lo, la);
       return { ad: a, il, x, y, o: 1.5 };
     }),
+    // bilinen yerler (yerler.json); aynı yer yukarıda varsa aramada iki kez çıkmaz
+    ...ortak.bilinen.filter(q => !q.cift),
     ...ortak.b.yer.map(([a, il, x, y, o]) => ({ ad: a, il, x: x / 1000, y: y / 1000, o })),
   ];
   {

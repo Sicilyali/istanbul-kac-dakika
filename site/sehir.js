@@ -19,6 +19,7 @@ export const SEHIR = {
     otobus: 'otobus.json',
     kaza: 'kaza.json',
     nufus: 'nufus.json',
+    yerler: 'yerler.json',
   },
   // otoyol dışı yolların süre ayarı (null: ayarsız) ve merkez bölgesi: ortası [x, y] m; ic’ten yakını merkez, dis’tan uzağı çevre
   ayar: AYAR,

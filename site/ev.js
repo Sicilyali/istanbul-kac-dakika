@@ -213,6 +213,7 @@ export function evYaz() {
     q.ad = k ? k.ad : '';
     q.e.textContent = q.ad;
     q.e.classList.toggle('isyeri', !!k && I.includes(k));
+    q.e.classList.remove('oneri');
     q.en = 0;
     q.kh = 0.35;
     if (k) {
@@ -274,5 +275,5 @@ export function evCiz(dt) {
     D[i] += (evBoy(s) - D[i]) * k;
   });
   ortak.G.semtK.needsUpdate = true;
-  for (const q of st.semE) q.kh = (q.ev ? evBoy(q.ev) : st.ev.is.length > 1 ? 0 : 0.95) * 4.2 + 0.3;
+  for (const q of st.semE) q.kh = (q.ev ? evBoy(q.ev) || 0.05 : st.ev.is.length > 1 ? 0 : 0.95) * 4.2 + 0.3;
 }
