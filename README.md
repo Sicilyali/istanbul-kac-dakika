@@ -84,4 +84,4 @@ Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-sp
 
 ## Lisans
 
-Kod [MIT](LICENSE) lisanslıdır. `site/ayar.js` ile `site/kiyas.js` içindeki sayılar TomTom Traffic Index’ten türetilmiştir ve MIT kapsamında değildir; `semt.json` ve `olcu.json` da bu ayarla hesaplanmıştır. Projeyi ticari amaçla kullanacaksanız TomTom’dan izin alın ya da `ayar.js`’i `export const AYAR = null;` yapıp `semt.mjs`, `kapali.mjs` ve `olcu`’yu yeniden çalıştırın, `kiyas.js`’teki sayıları çıkarın. Veri dosyaları kendi kaynaklarının lisansını taşır; yukarıdaki listeye bakın.
+Kod [MIT](LICENSE) lisanslıdır. TomTom Traffic Index’ten gelen ya da onunla hesaplanan sayılar ve görseller MIT kapsamında değildir ve TomTom’dan izin alınmadan ticari amaçla kullanılmamalıdır; dosya listesi ve haritayı bu ayar olmadan çalıştırma adımları [NOTICE](NOTICE) dosyasında. Uyarlanmış sayıların yayımlanması için TomTom’dan ayrıca yazılı izin alınmadı. Veri dosyaları kendi kaynaklarının lisansını taşır; yukarıdaki listeye bakın.

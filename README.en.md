@@ -68,4 +68,4 @@ Traffic: Istanbul Metropolitan Municipality Open Data, curated by [Mazlum, Y. (2
 
 ## Licence
 
-Code: [MIT](LICENSE). The figures in `site/ayar.js` and `site/kiyas.js` are derived from the TomTom Traffic Index and are not covered by MIT; `semt.json` and `olcu.json` were computed with them. For commercial use, get TomTom’s permission, or set `export const AYAR = null;` in `ayar.js`, rerun `semt.mjs`, `kapali.mjs` and `olcu`, and remove the figures from `kiyas.js`. Data files keep the licences of their sources, listed above.
+Code: [MIT](LICENSE). Figures and images taken from or computed with the TomTom Traffic Index are not covered by MIT and must not be used commercially without TomTom’s permission; [NOTICE](NOTICE) lists the files and the steps to run the map without them. No separate written permission has been obtained for publishing the adapted figures. Data files keep the licences of their sources, listed above.

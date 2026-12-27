@@ -1,4 +1,4 @@
-// Boğaz geçişleri kapanırsa: her semtten karşı yakadaki semtlere ortalama süre. 15 birleşim (0 = hepsi açık, bit k = GECIS[k] kapalı) x 24 saat -> out/kapali.bin
+// Boğaz geçişleri kapanırsa: her semtten karşı yakadaki semtlere ortalama süre. 15 birleşim (0 = hepsi açık, bit k = GECIS[k] kapalı) x 24 saat -> out/kapali.f4
 // ilk 24xS: süre (0,5 dk birim); sonraki 14 x 24 x S: eklenen dakika (1/3 dk birim). Kullanım: node veri/kapali.mjs <çıktı> [baş] [adet]
 import fs from 'fs';
 import zlib from 'zlib';
