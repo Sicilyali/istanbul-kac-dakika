@@ -1,5 +1,5 @@
 // Otoyol dışı yollarda saatlik gecikmeyi TomTom'un merkez ve büyükşehir ortalamalarına göre ayarlar -> site/ayar.js
-// node veri/ayar.mjs [kaydedilmiş-tomtom-sayfası.html]   Denetimi: test/tomtom.mjs (yol türü sayıları ayarda kullanılmaz)
+// node veri/ayar.mjs <tarayıcıda-kaydedilmiş-tomtom-sayfası.html>   Denetimi: test/tomtom.mjs (yol türü sayıları ayarda kullanılmaz)
 import fs from 'fs';
 import { Worker, isMainThread, parentPort, workerData } from 'worker_threads';
 import { fileURLToPath } from 'url';
@@ -7,7 +7,7 @@ import { a, S } from '../test/yuk.mjs';
 import { oku, olc, cevre, GUNLER } from '../test/tomtom-oku.mjs';
 const KAY = [0, 2, 3]; // ayarda kullanılan yolculuk örnekleri; 1 denetim için ayrıldı
 if (isMainThread) {
-  const T = await oku(process.argv[2]),
+  const T = oku(process.argv[2]),
     H = Object.fromEntries(
       Object.entries(GUNLER).map(([g, G]) => [g, { metro: T.saat('metro', G), merkez: T.saat('center', G) }]),
     ),
@@ -35,7 +35,7 @@ if (isMainThread) {
   const yaz = q => q.map(v => +v.toFixed(2)).join(', ');
   fs.writeFileSync(
     new URL('../site/ayar.js', import.meta.url),
-    `// Otoyol dışı yollarda gecikme katsayısı, saat saat (veri/ayar.mjs üretir). 1 = İBB ölçümü olduğu gibi\n// merkez: Taksim'in 6 km çevresi, cevre: 10 km'den uzağı, arası kademeli\nexport const AYAR = {\n${Object.entries(
+    `// Otoyol dışı yollarda gecikme katsayısı, saat saat (veri/ayar.mjs üretir). 1 = İBB ölçümü olduğu gibi\n// Kaynak: TomTom Traffic Index, © TomTom International BV; yalnız ticari olmayan kullanım. MIT lisansı bu sayıları kapsamaz\n// merkez: Taksim'in 6 km çevresi, cevre: 10 km'den uzağı, arası kademeli\nexport const AYAR = {\n${Object.entries(
       K,
     )
       .map(([g, k]) => `  ${g}: {\n    merkez: [${yaz(k.merkez)}],\n    cevre: [${yaz(k.cevre)}],\n  },`)

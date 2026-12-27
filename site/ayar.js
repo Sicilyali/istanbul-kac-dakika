@@ -1,4 +1,5 @@
 // Otoyol dışı yollarda gecikme katsayısı, saat saat (veri/ayar.mjs üretir). 1 = İBB ölçümü olduğu gibi
+// Kaynak: TomTom Traffic Index, © TomTom International BV; yalnız ticari olmayan kullanım. MIT lisansı bu sayıları kapsamaz
 // merkez: Taksim'in 6 km çevresi, cevre: 10 km'den uzağı, arası kademeli
 export const AYAR = {
   hici: {

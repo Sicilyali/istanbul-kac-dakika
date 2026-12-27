@@ -83,6 +83,6 @@ export function kartResmi(v) {
   x.textAlign = 'right';
   x.font = `500 25px ${N}`;
   x.fillStyle = '#cbc6bc';
-  x.fillText(cev`Tahmin; İBB hız verisi, ${v.yil}`, w - 64, 1276);
+  x.fillText(cev`Tahmin; İBB hız verisi ${v.yil}, TomTom’a göre ayarlı`, w - 64, 1276);
   return new Promise(r => c.toBlob(r, 'image/png'));
 }

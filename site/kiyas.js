@@ -1,4 +1,5 @@
 // Bilgi penceresi: merkezde 10 km kaç dakika, 2024 hafta içi (test/tomtom.mjs çıktısının “merkez” satırları)
+// TT dizisinin ve ayarın kaynağı: TomTom Traffic Index, © TomTom International BV; yalnız ticari olmayan kullanım, MIT kapsamında değil
 import { cev } from './dil.js';
 import { $, tl } from './durum.js';
 const BIZ = [

@@ -1,10 +1,10 @@
-// Süreleri TomTom Traffic Index'le karşılaştırır (10 km kaç dakika, 2024 hafta içi). node test/tomtom.mjs [kaydedilmiş-sayfa.html]
+// Süreleri TomTom Traffic Index'le karşılaştırır (10 km kaç dakika, 2024 hafta içi). node test/tomtom.mjs <kaydedilmiş-sayfa.html>
 // Ayar (site/ayar.js) büyükşehrin ve merkezin saatlik ortalamasını gördü; yol türü sayılarını ve buradaki yolculukları (KAY) görmedi.
 // Aynı kaynaktan geldikleri ve toplamla örtüştükleri için bu, bağımsız sınama değil tutarlılık denetimidir.
-// İnternet ister; sayfanın düzeni değişirse durur. "Merkez" satırları site/kiyas.js'te
+// Sayfa tarayıcıdan elle kaydedilir (TomTom otomatik veri toplamaya izin vermez); düzeni değişirse betik durur. "Merkez" satırları site/kiyas.js'te
 import { a, S, nufus } from './yuk.mjs';
 import { oku, olc, cevre, GUNLER } from './tomtom-oku.mjs';
-const T = await oku(process.argv[2]),
+const T = oku(process.argv[2]),
   ayar = a.ayar,
   KAY = 1, // ayardakinden başka çıkış ve varış semtleri
   ort = q => q.reduce((x, y) => x + y, 0) / q.length,

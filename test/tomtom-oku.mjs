@@ -8,10 +8,11 @@ const coz = x =>
     : x && typeof x === 'object'
       ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, coz(v)]))
       : x;
-export async function oku(dosya) {
-  const h = (
-      dosya ? fs.readFileSync(dosya, 'utf8') : await (await fetch('https://www.tomtom.com/traffic-index/city/istanbul/')).text()
-    )
+export function oku(dosya) {
+  if (!dosya)
+    throw Error('Önce https://www.tomtom.com/traffic-index/city/istanbul/ sayfasını tarayıcıdan kaydedip dosyasını verin');
+  const h = fs
+      .readFileSync(dosya, 'utf8')
       .replace(/&quot;/g, '"')
       .replace(/&amp;/g, '&'),
     al = ad => {

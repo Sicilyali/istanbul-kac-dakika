@@ -78,10 +78,10 @@ Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-sp
 - Otobüs: İETT GTFS, İBB Açık Veri Portalı; [Metro-Istanbul-General-City-Map](https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map) derlemesi. Tek yön süreler: iett.istanbul, metro.istanbul, uab.gov.tr.
 - Yollar, binalar, kıyı: © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright) ([ODbL](https://opendatacommons.org/licenses/odbl/); yol ağı ve bina verisi, yani `veri-paket.json`, ve `nufus.json` bu lisansla paylaşılır) ve [Overture Maps](https://overturemaps.org).
 - Nüfus: [WorldPop](https://www.worldpop.org) R2025A (2025), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.tr), değiştirildi; ilçe toplamları TÜİK ADNKS 2025 ([derleme](https://www.nufusu.com/il/istanbul-nufusu)); ilçe sınırları [geoBoundaries](https://www.geoboundaries.org), © OpenStreetMap katkıcıları, ODbL.
-- Karşılaştırma: TomTom Traffic Index, Aralık 2026’da okundu.
+- Süre ayarı ve karşılaştırma: [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/), © TomTom International BV, Aralık 2026’da okundu. Kaynak gösterilerek [yalnız ticari olmayan kullanıma](https://www.tomtom.com/traffic-index/press/) izin verir. TomTom’un bu projeyle bağı yoktur.
 - Yükseklik: Terrain Tiles. Kar yağışı: ERA5, Copernicus İklim Değişikliği Servisi.
 - Fikir: Narinthon Yangngam, [Bangkok, 99 cameras](https://github.com/fournarin/bkk-cctv-dsde). Kod ve hesap baştan yazıldı.
 
 ## Lisans
 
-Kod [MIT](LICENSE) lisanslıdır. Veri dosyaları kendi kaynaklarının lisansını taşır; yukarıdaki listeye bakın.
+Kod [MIT](LICENSE) lisanslıdır. `site/ayar.js` ile `site/kiyas.js` içindeki sayılar TomTom Traffic Index’ten türetilmiştir ve MIT kapsamında değildir; `semt.json` ve `olcu.json` da bu ayarla hesaplanmıştır. Projeyi ticari amaçla kullanacaksanız TomTom’dan izin alın ya da `ayar.js`’i `export const AYAR = null;` yapıp `semt.mjs`, `kapali.mjs` ve `olcu`’yu yeniden çalıştırın, `kiyas.js`’teki sayıları çıkarın. Veri dosyaları kendi kaynaklarının lisansını taşır; yukarıdaki listeye bakın.
