@@ -2,7 +2,7 @@
 import { cev } from './dil.js';
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
-import { ac, Ag } from './hesap.js';
+import { coz, Ag } from './hesap.js';
 import { sahneKur, BUYUT } from './sahne.js';
 import { Toplu } from './toplu.js';
 import { kartResmi } from './resim.js';
@@ -41,7 +41,7 @@ async function indir(u, ilerle) {
   }
   return a;
 }
-// veri-paket.json: gzip’lenmiş ikili veri, base64 metin olarak
+// yol-paket.json: gzip’lenmiş ikili veri, base64 metin olarak
 async function ac_gz(a) {
   const m = atob(JSON.parse(new TextDecoder().decode(a)).gzip),
     c = new Uint8Array(m.length);
@@ -49,7 +49,7 @@ async function ac_gz(a) {
   return new Response(new Blob([c]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 async function resim(a) {
-  const i = await createImageBitmap(new Blob([a], { type: 'image/png' }), {
+  const i = await createImageBitmap(new Blob([a], { type: 'image/webp' }), {
     colorSpaceConversion: 'none',
     premultiplyAlpha: 'none',
   });
@@ -64,9 +64,9 @@ async function basla() {
   let n = 0;
   const il = k => {
     n += k;
-    $('#dolu').style.width = Math.min(96, n / 99500) + '%';
+    $('#dolu').style.width = Math.min(96, n / (telefon ? 57600 : 72500)) + '%';
   };
-  const [v, j, z, y, sm, om, hm, gm, om2, km2, nm, ym] = await Promise.all(
+  const [v, j, z, y, sm, om, hm, gm, om2, km2, nm, ym, bm] = await Promise.all(
     [
       SEHIR.dosyalar.yol,
       SEHIR.dosyalar.bilgi,
@@ -80,10 +80,20 @@ async function basla() {
       SEHIR.dosyalar.kaza,
       SEHIR.dosyalar.nufus,
       SEHIR.dosyalar.yerler,
-    ].map(u => indir(u, il)),
+      ...(telefon ? [] : [SEHIR.dosyalar.bina]),
+    ].map(u => (u === SEHIR.dosyalar.bina ? indir(u, il).catch(() => null) : indir(u, il))), // uzak binalar inmezse harita yine açılır
   );
   ortak.b = JSON.parse(new TextDecoder().decode(j));
-  ortak.d = ac(await ac_gz(v), ortak.b);
+  ortak.d = coz(await ac_gz(v), ortak.b);
+  if (bm) {
+    const B = coz(await ac_gz(bm), { p: ortak.b.pb });
+    for (const k in B) {
+      const c = new ortak.d[k].constructor(ortak.d[k].length + B[k].length);
+      c.set(ortak.d[k]);
+      c.set(B[k], ortak.d[k].length);
+      ortak.d[k] = c;
+    }
+  }
   ortak.gun = JSON.parse(new TextDecoder().decode(gm));
   {
     const n = ortak.b.NX * ortak.b.NY * 24,

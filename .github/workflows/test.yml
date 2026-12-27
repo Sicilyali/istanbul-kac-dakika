@@ -17,6 +17,7 @@ jobs:
       - run: node test/plan.mjs
       - run: node test/tutarlilik.mjs
       - run: node test/dil.mjs
+      - run: node test/paket.mjs
       - name: Haftalık yenileme gerçek kaynakla çalışıyor mu
         continue-on-error: true # kaynak durmuşsa bu, koddaki bir hata değildir
         run: python3 veri/yenile.py

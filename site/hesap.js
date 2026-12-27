@@ -1,9 +1,54 @@
 // Hesap çekirdeği: veriyi açar, yol sürelerini ve "buradan kaç dakika" sorusunu hesaplar.
 // Süre = parça uzunluğu / (parçanın gece hızı x o hücrenin o saatteki hız oranı)
-export function ac(tampon, bilgi) {
+// veri/paketle.py’nin sıkıştırmak için farka çevirdiği dizileri kayıpsız geri kurar
+export function coz(tampon, { p, NX, NY }) {
   const T = { u1: Uint8Array, i2: Int16Array, u2: Uint16Array, f4: Float32Array },
+    u = new Uint8Array(tampon),
+    H = NX * NY,
     d = {};
-  for (const [ad, [yer, adet, tur]] of Object.entries(bilgi.p)) d[ad] = new T[tur](tampon, yer, adet);
+  // işaretli 16 bit farklar: n üst bayt, sonra n alt bayt
+  const fark = (yer, n) => i => {
+    const v = (u[yer + i] << 8) | u[yer + n + i];
+    return (v >> 1) ^ -(v & 1);
+  };
+  for (const [ad, [yer, adet, tur, kod]] of Object.entries(p)) {
+    if (!kod) {
+      d[ad] = new T[tur](tampon, yer, adet);
+      continue;
+    }
+    const c = (d[ad] = new T[tur](adet));
+    if (kod === 's') {
+      for (let g = 0, i = yer; g < adet; g += 24 * H)
+        for (let h = 0; h < H; h++) for (let s = 0, v = 0; s < 24; s++) c[g + s * H + h] = v = (v + u[i++]) & 255;
+    } else if (kod === 'b') {
+      const B = d.bn.length,
+        n = adet / 2;
+      for (let e = 0; e < 2; e++) {
+        const ilk = fark(yer + e * 2 * n, B),
+          ic = fark(yer + e * 2 * n + 2 * B, n - B);
+        for (let b = 0, i = 0, j = 0, bas = 0; b < B; b++) {
+          let v = (bas += ilk(b)),
+            f1 = 0,
+            f2 = 0;
+          c[i++ * 2 + e] = v;
+          for (let k = 1; k < d.bn[b]; k++) {
+            const f = ic(j++) - (k > 2 ? f2 : 0);
+            c[i++ * 2 + e] = v += f;
+            f2 = f1;
+            f1 = f;
+          }
+        }
+      }
+    } else {
+      if (!/^f[1-9]$/.test(kod)) throw new Error('bilinmeyen kod: ' + ad + ' ' + kod); // eski sayfa, yeni veri
+      const w = +kod[1],
+        n = adet / w;
+      for (let e = 0; e < w; e++) {
+        const f = fark(yer + e * 2 * n, n);
+        for (let i = 0, v = 0; i < n; i++) c[i * w + e] = v += f(i);
+      }
+    }
+  }
   return d;
 }
 // hangi günün yavaşlaması hangi ayarla; özel günler kendi gün türünün ayarını kullanır

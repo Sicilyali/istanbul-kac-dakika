@@ -3,13 +3,13 @@ import fs from 'fs';
 import zlib from 'zlib';
 import { Worker, isMainThread, parentPort, workerData } from 'worker_threads';
 import { fileURLToPath } from 'url';
-import { ac, Ag } from '../site/hesap.js';
+import { coz, Ag } from '../site/hesap.js';
 import { SEHIR } from '../site/sehir.js';
 const S = new URL('../site/', import.meta.url),
   oku = f => fs.readFileSync(new URL(f, S)),
-  b = JSON.parse(oku('veri.json')),
-  h = zlib.gunzipSync(Buffer.from(JSON.parse(oku('veri-paket.json')).gzip, 'base64')),
-  a = new Ag(ac(h.buffer.slice(h.byteOffset, h.byteOffset + h.length), b), b, SEHIR);
+  b = JSON.parse(oku('bilgi.json')),
+  h = zlib.gunzipSync(Buffer.from(JSON.parse(oku('yol-paket.json')).gzip, 'base64')),
+  a = new Ag(coz(h.buffer.slice(h.byteOffset, h.byteOffset + h.length), b), b, SEHIR);
 const sade = s =>
   s
     .replace(/\(.*\)/, '')

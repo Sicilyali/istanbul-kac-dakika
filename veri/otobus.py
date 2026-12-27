@@ -2,7 +2,7 @@
 # Süresi okunmayan hatlarda km ve durak sayısından, okunanlara uydurulan modelle. Metrobüs (34…) hat.py’de.
 import json,re,numpy as np,pathlib
 from ag_sabit import *
-R=pathlib.Path(__file__).resolve().parent.parent/'site'; J=json.load(open('../dis/Metro-Istanbul-General-City-Map/transit_data/bus-data-istanbul.json')); xy=lambda la,lo:((lo-O[0])*M[0],(la-O[1])*M[1]); bb=json.load(open(R/'veri.json'))['bb']
+R=pathlib.Path(__file__).resolve().parent.parent/'site'; J=json.load(open('../dis/Metro-Istanbul-General-City-Map/transit_data/bus-data-istanbul.json')); xy=lambda la,lo:((lo-O[0])*M[0],(la-O[1])*M[1]); bb=json.load(open(R/'bilgi.json'))['bb']
 MB=re.compile(r'34(A|AS|B|BZ|C|G|T|U|Z)?$'); BOG=[(28.985,40.985),(29.006,41.020),(29.024,41.040),(29.036,41.050),(29.050,41.066),(29.061,41.080),(29.054,41.092),(29.066,41.110),(29.068,41.128),(29.055,41.145),(29.080,41.165),(29.095,41.190),(29.125,41.235)]
 def bogaz(p,q): # iki durak arası Boğaz’ı geçiyorsa hangi geçiş: 0 15 Temmuz, 1 FSM, 2 Avrasya, 3 Yavuz Selim
     for a,b in zip(BOG,BOG[1:]):

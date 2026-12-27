@@ -3,13 +3,13 @@
 // ardından: node test/otobus-olcum.mjs [ölçüm dosyası]
 import fs from 'node:fs';
 import { Toplu } from '../site/toplu.js';
-import { ac } from '../site/hesap.js';
+import { coz } from '../site/hesap.js';
 import { SEHIR } from '../site/sehir.js';
 import zlib from 'node:zlib';
 const oku = f => JSON.parse(fs.readFileSync(new URL('../site/' + f, import.meta.url), 'utf8')),
-  b = oku('veri.json'),
-  z = zlib.gunzipSync(Buffer.from(oku('veri-paket.json').gzip, 'base64')),
-  d = ac(z.buffer.slice(z.byteOffset, z.byteOffset + z.byteLength), b),
+  b = oku('bilgi.json'),
+  z = zlib.gunzipSync(Buffer.from(oku('yol-paket.json').gzip, 'base64')),
+  d = coz(z.buffer.slice(z.byteOffset, z.byteOffset + z.byteLength), b),
   dosya = process.argv[2] || new URL('../veri/sefer.json', import.meta.url);
 if (!fs.existsSync(dosya)) {
   console.log('Ölçüm dosyası yok; başındaki açıklamaya bakın.');

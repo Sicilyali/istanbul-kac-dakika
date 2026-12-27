@@ -84,7 +84,7 @@
   <button type="button" data-kip="buk" aria-pressed="false">Şehri bük</button>
   <button type="button" data-kip="semt" aria-pressed="false">Semtler</button>
 </nav>
-<div id="lejant"></div>
+<section id="lejant" aria-label="Renklerin anlamı"></section>
 
 <div id="alet"><button type="button" id="menu">Menü</button><button type="button" id="dil" lang="en">EN</button><button type="button" id="hikaye">Hikâyeler</button><button type="button" id="yakin" aria-label="Yaklaş">+</button><button type="button" id="uzak" aria-label="Uzaklaş">−</button><button type="button" id="basla" aria-label="Başlangıç görünümü">⌂</button><button type="button" id="hakkinda" aria-label="Veri hakkında">i</button></div>
 
@@ -94,7 +94,7 @@
   <div id="gunler" role="group" aria-label="Gün"></div>
 </footer>
 
-<section id="giris">
+<section id="giris" aria-label="Giriş">
   <h1>İstanbul kaç dakika?</h1>
   <p id="girissoz">Haritalar kilometreyi çizer. Bu harita dakikayı çiziyor.</p>
   <p id="yukle"><span id="dolu"></span></p>
@@ -151,7 +151,7 @@
   <h3>Dakikalar nasıl hesaplanıyor?</h3>
   <p>Yaklaşık 8.000 kilometrelik ana yol ağında her parçaya bir gece hızı verildi, sonra o karenin o saatteki yavaşlamasıyla çarpıldı. Yolculuk boyunca saat ilerler: her parça, oradan geçilen andaki hızla geçilir. Grafikteki 08 sütunu 08.30’da çıkanın süresidir; yol bir karar sorusundan açıldıysa o sütun, sorudaki çıkış saatini kullanır. Başlangıç ve varış, 600 metre içindeki uygun kavşaklara ara sokaktan saatte 20 kilometreyle bağlanır; araba yolu en az 5 dakika sayılır. Hesap bütün ekranlarda aynıdır; yalnız hastane görünümünde 5 dakikalık alt sınır yoktur.</p>
   <p>Yıllık kayıp, 230 iş günü boyunca tam saatte çıkış ve on saat sonra dönüşün, yol boyunca ilerleyen saatin hızıyla, 2024’ün ortalama hafta içi hızlarıyla, gece 04’teki en kısa süreden fazlasıdır. Her saat kendi en kısa yolunu izler. Saat kaydırmanın kazancı tek kişi içindir; herkes kaydırırsa trafik de kayar. Köprü ve tünel ücretleri hesaba katılmaz.</p>
-  <p>“Yavaş gün”, on günde yaklaşık bir yaşanan kötü gündür. Çıkış önerisi varıştan geriye doğru, yolun her parçası oradan geçilen saatin hızıyla hesaplanır. 146 yolda, 2024’ün gerçek günleriyle sınandı: önerilen saatte çıkan, hafta içi günlerin yaklaşık %4’ünde geç kalırdı; yalnız ortalamaya güvenen ise yarısında. En kötü çıkan yolda bu oran %18’di. Park ve kavşak payını siz ekleyin.</p>
+  <p>“Yavaş gün”, on günde yaklaşık bir yaşanan kötü gündür. Çıkış önerisi varıştan geriye doğru, yolun her parçası oradan geçilen saatin hızıyla hesaplanır. 146 yolda, 2024’ün gerçek günleriyle sınandı: önerilen saatte çıkan, hafta içi günlerin yaklaşık %4’ünde geç kalırdı; yalnız ortalamaya güvenen ise yarısında. En kötü yol ve saatte bu oran %19’du. Süre günden güne de oynar: ortalama günden farkı, günlerin yarısında 2 dakikadan az, onda dokuzunda 6 dakikadan azdı; şehri boydan boya geçen yollarda 13 dakikayı buldu. Bu sınama TomTom ayarı olmadan, yalnız İBB ölçümüyle yapıldı ve hız ölçümünün kendi hatasını göstermez. Ekrandaki süreler ayarlıdır; akşam yolları çoğunlukla 4–5 dakika daha uzundur. Park ve kavşak payını siz ekleyin.</p>
   <p>“Semtler” görünümünde her sütun, o semtten öteki bütün semtlere giden yolların ortalamasıdır; sütunun boyu, bu süreye gece 04’e göre yüzde kaç eklendiğidir. İlçe seçilirse mahallelerinin ortalaması gösterilir. Bütün semtler eşit sayıldı, nüfus hesaba katılmadı. Komşu sıralardaki semtlerin farkı çok küçüktür.</p>
   <p>“Nerede otursam?” her semt için 09’da işte olmayı ve 18’de çıkışı hesaplar, ikisinden uzununu gösterir. “Kötü gün”, on günde yaklaşık bir yaşanan yavaş gündür. İki iş yeri varsa en geç kalan esas alınır. Kira ve park yoktur.</p>
   <h3>Kaç kişiye ulaşılıyor?</h3>
@@ -177,6 +177,14 @@
   <p>Fikir: Narinthon Yangngam’ın <a href="https://github.com/fournarin/bkk-cctv-dsde">Bangkok, 99 cameras</a> projesi. Bu sayfanın kodu ve hesabı baştan yazıldı.</p>
   <button type="button" id="bilgikapat">Kapat</button>
 </dialog>
+<script>
+addEventListener('error', e => {
+  // modüller bağlanamadı (ör. yayın sırasında eski ve yeni dosya karıştı): boş ekran yerine açıklama
+  if (document.body.dataset.hazir || !(e.error instanceof SyntaxError || e.target?.tagName === 'SCRIPT')) return;
+  document.querySelector('#yukle').hidden = true;
+  document.querySelector('#girissoz').textContent = /^tr/i.test(navigator.language) ? 'Sayfa yarım yüklendi. Birkaç dakika sonra yenileyin.' : 'The page loaded only partly. Please refresh in a few minutes.';
+}, true);
+</script>
 <script type="module" src="dil.js"></script>
 <script type="module" src="uygulama.js"></script>
 </body>

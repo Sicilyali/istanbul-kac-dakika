@@ -1,16 +1,16 @@
 // Sayfanın önerdiği çıkış saatlerini ve yolları dışa verir; yavas-gun.py gerçek günlerde sınar. node yavas-gun.mjs çıktı.json [ayar: hici,cum,hsonu,ramazan]
 import fs from 'fs';
 import zlib from 'zlib';
-import { ac, Ag } from '../site/hesap.js';
+import { coz, Ag } from '../site/hesap.js';
 import { SEHIR } from '../site/sehir.js';
 const oku = f => fs.readFileSync(new URL('../site/' + f, import.meta.url)),
-  b = JSON.parse(oku('veri.json')),
-  h = zlib.gunzipSync(Buffer.from(JSON.parse(oku('veri-paket.json')).gzip, 'base64')),
-  d = ac(h.buffer.slice(h.byteOffset, h.byteOffset + h.length), b),
+  b = JSON.parse(oku('bilgi.json')),
+  h = zlib.gunzipSync(Buffer.from(JSON.parse(oku('yol-paket.json')).gzip, 'base64')),
+  d = coz(h.buffer.slice(h.byteOffset, h.byteOffset + h.length), b),
   a = new Ag(d, b, SEHIR),
   AY = (process.argv[3] || '1,1,1,1').split(',').map(Number);
 a.ayar = null; // gerçek günler de İBB ölçümü: ikisi de ayarsız karşılaştırılır
-const k = (la, lo) => a.yakin((lo - 29) * 111320 * Math.cos((41.02 * Math.PI) / 180), (la - 41.02) * 111070);
+const k = (la, lo) => ({ x: (lo - 29) * 111.32 * Math.cos((41.02 * Math.PI) / 180), y: (la - 41.02) * 111.07 }); // km
 // ayar için 10 yer; sınama için hiç kullanılmamış 8 yer
 const P = [
     {
@@ -46,16 +46,19 @@ const P = [
   P.forEach((Q, yeni) => {
     for (const x in Q) {
       const A = k(...Q[x]),
-        R = W.map(w => a.ulas(A, w, true).Y);
+        R = W.map((_, h) => a.ulas(a.kapi(A), W, true, [h + 0.5, 1])); // sayfadaki enGec ile aynı (site/sureler.js)
       for (const y in Q)
         if (x !== y) {
           const Z = k(...Q[y]),
-            ys = R.map(r => a.yol(A, Z, r));
+            ys = R.map(r => a.guzergah(r, Z).yol);
           for (const v of [7, 8, 9, 10, 13, 18, 19, 21]) {
-            const { cikis: c, yol: p } = a.enGecCikis(Z, ys, v, Y, 0),
-              ort = a.geriYuru(Z, p, v, d.hiz, gu * n);
+            const { cikis: o1, yol: p1 } = a.enGecCikis(null, ys, v, d.hiz, gu * n),
+              { cikis: y1, yol: p2 } = a.enGecCikis(null, ys, v, Y, 0),
+              c = Math.min(o1, y1),
+              p = o1 < y1 ? p1 : p2,
+              ort = a.geriYuru(null, p, v, d.hiz, gu * n);
             let l = [];
-            let m = A;
+            let m = p.uc.a;
             for (const e of p) {
               const duz = d.yd[e * 2] === m,
                 i0 = a.bas[e],
@@ -68,7 +71,7 @@ const P = [
               }
               m = duz ? d.yd[e * 2 + 1] : d.yd[e * 2];
             }
-            o.push({ g, yeni, ad: x + '-' + y, v, c, ort, l });
+            o.push({ g, yeni, ad: x + '-' + y, v, c, ort, l, uc: [p.uc.ta, p.uc.tz] });
           }
         }
     }

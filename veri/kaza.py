@@ -2,7 +2,7 @@
 # 2024 Ocak – 2026 Ekim, ~150 m’lik karelerden en az 8 duyurulu olanlar + Ekim 2026’nın bütün olayları. Sayılar duyurudur; araç sayısına bölünmemiştir.
 import pandas as pd, numpy as np, json, pathlib
 from ag_sabit import *
-R=pathlib.Path(__file__).resolve().parent.parent/'site'; bb=json.load(open(R/'veri.json'))['bb']
+R=pathlib.Path(__file__).resolve().parent.parent/'site'; bb=json.load(open(R/'bilgi.json'))['bb']
 k=pd.read_parquet('../dis/hf/kaza_kara_noktalari.parquet'); x=((k.lon-O[0])*M[0]).values; y=((k.lat-O[1])*M[1]).values; n=k.kaza_sayisi.values; ic=(x>bb[0])&(x<bb[2])&(y>bb[1])&(y<bb[3])
 yol=k.yer.str.extract(r'(D100|TEM|O-3|Basın Ekspres)')[0].fillna('öteki'); print(len(k),n.sum(),'harita içi',ic.sum(),k.kaza_sayisi.groupby(yol).sum().to_dict())
 sol=ic.copy(); yer=[]

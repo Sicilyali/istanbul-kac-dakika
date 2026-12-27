@@ -2,7 +2,7 @@
 import numpy as np,pandas as pd,json,glob,random,pickle
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
-D='z/y8-istanbul-rain-speed/01_VERI/'; b=json.load(open('site/veri.json')); bl=open('out/veri.bin','rb').read(); T={'u1':'u1','i2':'<i2','u2':'<u2','f4':'<f4'}
+D='z/y8-istanbul-rain-speed/01_VERI/'; b=json.load(open('out/veri.json')); bl=open('out/veri.bin','rb').read(); T={'u1':'u1','i2':'<i2','u2':'<u2','f4':'<f4'}
 g={k:np.frombuffer(bl,T[t],n,o) for k,(o,n,t) in b['p'].items()}; H=pd.read_csv(D+'hucreler_cok_yil.csv')
 P=[]
 for f in sorted(glob.glob(D+'PANEL_AYLIK/panel_2024*.npz'))+[D+'PANEL_AYLIK/panel_202201.npz',D+'PANEL_AYLIK/panel_202004.npz']:

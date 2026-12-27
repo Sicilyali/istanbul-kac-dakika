@@ -528,6 +528,8 @@ export const METIN = {
 };
 // index.html'deki sabit yazılar
 export const SAYFA = {
+  'Renklerin anlamı': 'What the colours mean',
+  Giriş: 'Start',
   'Hafta içi': 'Weekdays',
   '2015’ten bugüne': '2015 to today',
   'Kaza noktaları': 'Crash hotspots',
@@ -616,7 +618,7 @@ export const BILGI = `
 <h3>How are the minutes calculated?</h3>
 <p>Every segment of a main road network of about 8,000 kilometres was given a night speed, then multiplied by the slowdown of its cell at that hour. The clock advances along the way: each segment is driven at the speed of the moment you reach it. The 08 bar in the chart is a departure at 08:30; if you opened the route from one of the questions, that bar uses the question’s departure time. Start and destination connect to suitable junctions within 600 metres by side streets at 20 km/h, and a car trip counts as at least 5 minutes. Every screen uses the same calculation; only the hospital view has no 5-minute minimum.</p>
 <p>Yearly loss is the time above the fastest 4 am trip over 230 workdays, leaving on the hour and returning ten hours later, with 2024’s average weekday speeds and the clock advancing along the way. Each hour takes its own fastest route. The gain from shifting your hours holds for one person; if everyone shifts, so does the traffic. Bridge and tunnel tolls are not included.</p>
-<p>A “slow day” is the kind of bad day that comes about once in ten. The departure advice is computed backwards from arrival, using the speed at the hour each part of the road is passed. It was tested on 146 routes with the real days of 2024: leaving at the suggested time you would have been late on about 4% of weekdays; trusting the average alone, on half of them. On the worst route it was 18%. Add your own margin for parking and junctions.</p>
+<p>A “slow day” is the kind of bad day that comes about once in ten. The departure advice is computed backwards from arrival, using the speed at the hour each part of the road is passed. It was tested on 146 routes with the real days of 2024: leaving at the suggested time you would have been late on about 4% of weekdays; trusting the average alone, on half of them. For the worst route and hour it was 19%. Trips also vary from day to day: the difference from the average day was under 2 minutes on half of the days and under 6 minutes on nine out of ten, reaching about 13 on cross-city trips. The test used the city’s measurements alone, without the TomTom adjustment, and does not show error in the speed measurements themselves. The times on screen are adjusted; evening trips are typically 4–5 minutes longer. Add your own margin for parking and junctions.</p>
 <p>In “Areas”, each column is the average of the trips from that neighbourhood to all the others; its height is the percentage added compared with 4 am. If a district is selected, the average of its neighbourhoods is shown. All neighbourhoods count equally; population is not considered. Differences between neighbours in the ranking are very small.</p>
 <p>“Where to live?” computes arriving at work by 09:00 and leaving at 18:00 for every neighbourhood and shows the longer one. With two workplaces, the later arrival counts. Rent and parking are not included.</p>
 <h3>How many people are within reach?</h3>

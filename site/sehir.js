@@ -8,10 +8,11 @@ export const SEHIR = {
   saatDilimi: 'Europe/Istanbul',
   orta: [29, 41.02], // boylam, enlem: km koordinatlarının sıfırı
   dosyalar: {
-    yol: 'veri-paket.json',
-    bilgi: 'veri.json',
-    zemin: 'zemin.png',
-    yukselti: 'yukselti.png',
+    yol: 'yol-paket.json',
+    bina: 'bina-paket.json', // telefonda çizilmeyen binalar
+    bilgi: 'bilgi.json',
+    zemin: 'zemin.webp',
+    yukselti: 'yukselti.webp',
     semt: 'semt.json',
     olcu: 'olcu.json',
     hat: 'hat.json',
