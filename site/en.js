@@ -19,8 +19,8 @@ export const METIN = {
   'Fatih Sultan Mehmet Köprüsü': 'Fatih Sultan Mehmet Bridge',
   'Avrasya Tüneli': 'Eurasia Tunnel',
   'Yavuz Sultan Selim Köprüsü': 'Yavuz Sultan Selim Bridge',
-  'Taksim’den yarım saatte, sabaha karşı dörtte {0} kişinin oturduğu yere varılır. Akşam altıda bu haritaya göre {1}.':
-    'At four in the morning, a half-hour drive from Taksim reaches the homes of {0} people. At six in the evening, {1} on this map.',
+  'Taksim’den yarım saatte, sabaha karşı dörtte {0} kişinin oturduğu yere varılır. Akşam altıda bu haritaya göre {1}; gerçekte büyük olasılıkla daha az.':
+    'At four in the morning, a half-hour drive from Taksim reaches the homes of {0} people. At six in the evening, {1} on this map; probably fewer in reality.',
   '{0} milyon': '{0} million',
   '{0} kişi': '{0} people',
   Ocak: 'January',
@@ -99,7 +99,7 @@ export const METIN = {
   'Saat saat, geç varanın süresi': 'Hour by hour, time of the later arrival',
   'Renkler ikisinin de vardığı dakikayı gösterir.': 'Colours show the minute by which both have arrived.',
   'En uzun ': 'Longest ',
-  ' ({0}). Gündüz en az ': ' ({0}). Shortest in daytime ',
+  'Gündüz en az ': 'Shortest by day: ',
   'Yaklaşık {0} km. Dakikalar tahmindir.{1}': 'About {0} km. Minutes are estimates.{1}',
   ' Geçiş ücretleri hesapta yok.': ' Tolls are not included.',
   'Başka bir varış için haritaya dokunun.': 'Tap the map to pick another destination.',
@@ -303,6 +303,7 @@ export const METIN = {
   'İstanbul kaç dakika?': 'How many minutes is Istanbul?',
   'Tahmin; İBB hız verisi, {0}': 'Estimate; municipal speed data, {0}',
   '; iyimser': ', optimistic',
+  '; akşam iyimser': '; evenings optimistic',
   '+%0': '+0%',
   '+%40': '+40%',
   '+%70': '+70%',
@@ -395,7 +396,7 @@ export const BILGI = `
 <p>Istanbul Metropolitan Municipality (İBB) divides the city into cells of about 900 × 600 metres and publishes the average speed of the vehicles in each one, every hour, as open data. This page uses the records from January 2020 to January 2025. A cell’s “night speed” is its median speed between 02:00 and 05:00 in 2024.</p>
 <p><b>How up to date is it?</b> İBB has not published cell-level speeds since January 2025; days such as “Weekdays” and “Friday” are 2024 averages. The city-wide Traffic Index is still published. “Last four weeks” and “Right now” scale the delay measured in each cell in 2024 by that index: they are <b>estimates, not measurements</b>, and cannot see a recent change in a single neighbourhood. The conversion was built on 2022–2023; over 220 days of 2024 it predicted the <i>daily, city-wide</i> travel time with an average error of 1.3% (3.2% when the index is ignored). It could not be tested for single hours or neighbourhoods. According to the index, delay over the past year is about <span id="duzey">5% more</span> than in 2024. “Right now” uses the live index if the page can reach it, otherwise the same hour of the last four weeks.</p>
 <h3>Why are evenings optimistic?</h3>
-<p>In the evening rush, especially off the motorways, real trips probably take longer than shown here. One likely reason is that İBB publishes a single average per cell for both directions, so slow traffic one way is averaged with the emptier side. The <a href="https://www.tomtom.com/traffic-index/city/istanbul/">TomTom Traffic Index</a>, which uses its own drivers’ trips, also shows Istanbul’s evenings as slower than this map does. We did not adjust the times here to match it.</p>
+<p>In the evening rush (16:00–19:00), especially off the motorways, real trips probably take longer than shown here. One likely reason is that İBB publishes a single average per cell for both directions, so slow traffic one way is averaged with the emptier side. The <a href="https://www.tomtom.com/traffic-index/city/istanbul/">TomTom Traffic Index</a>, which uses its own drivers’ trips, also shows Istanbul’s evenings as slower than this map does. So the number of people within half an hour in the evening is probably too high as well. We did not adjust the times here.</p>
 <h3>How are the minutes calculated?</h3>
 <p>Every segment of a main road network of about 8,000 kilometres was given a night speed, then multiplied by the slowdown of its cell at that hour. The clock does not advance during the trip.</p>
 <p>Yearly loss is the time above the fastest 4 am trip over 230 workdays, leaving on the hour and returning ten hours later, with 2024’s average weekday speeds and the clock advancing along the way. Each hour takes its own fastest route. The gain from shifting your hours holds for one person; if everyone shifts, so does the traffic. Bridge and tunnel tolls are not included.</p>

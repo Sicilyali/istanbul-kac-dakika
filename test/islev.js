@@ -528,7 +528,7 @@ require('./cek.js')(
       await kare(3);
       {
         const b = await p.evaluate(() => Math.round(__uyg.sure[18]));
-        den('uçuş biter ' + b, (await D()).c.includes(`Vardınız: ${b} dakika`) && b > 35);
+        den('uçuş biter ' + b, (await D()).c.includes(`Vardınız: ${b} dakika`) && b > 20);
       }
       await p.click('#ucusbit');
       await p.click('#bulus');

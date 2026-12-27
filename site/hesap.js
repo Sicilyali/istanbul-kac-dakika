@@ -7,7 +7,7 @@ export function ac(tampon, bilgi) {
   for (const [ad, [yer, adet, tur]] of Object.entries(bilgi.p)) d[ad] = new T[tur](tampon, yer, adet);
   return d;
 }
-// hangi günün yavaşlaması hangi ayarla; özel günler kendi gün türünün ayarını kullanır (bu sürümde ayar kapalı, ayar.js)
+// hangi günün yavaşlaması hangi ayarla; özel günler kendi gün türünün ayarını kullanır (bu sürümde kapalı: ayar.js null)
 const AYAR_GUN = {
     hici: 'hici',
     ramazan: 'hici',
@@ -31,7 +31,7 @@ export class Ag {
     const { NX, NY } = b,
       U = 1.25;
     this.hucre = NX * NY;
-    // ayar bölgesi: Taksim'e 6 km'den yakın hücre merkez (4), 10 km'den uzak çevre (0), arası kademeli. Çizelgedeki yer = bölge x 256
+    // ayar bölgesi (sınırlar bizim varsayımımız, ayar kapalıyken etkisiz): Taksim'e 6 km'den yakın hücre merkez (4), 10 km'den uzak çevre (0), arası kademeli. Çizelgedeki yer = bölge x 256
     this.bolge = Uint16Array.from({ length: this.hucre }, (_, h) => {
       const m = Math.hypot(b.x0 + ((h % NX) + 0.5) * b.dx + 1000, b.y0 + (Math.floor(h / NX) + 0.5) * b.dy - 1000);
       return Math.round(Math.min(1, Math.max(0, (10000 - m) / 4000)) * 4) * 256;

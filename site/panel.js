@@ -104,7 +104,9 @@ export function yazilar() {
     a.textContent =
       arter[dilim()] >= 2 ? cev`Otoyol ve ekspres yollarda %${arter[dilim()]}. ${GUN[st.gun][1]}.` : GUN[st.gun][1] + '.';
   }
-  $('#gunadi').textContent = GUN[st.gun][st.kip === 'trafik' ? 0 : 1];
+  $('#gunadi').textContent =
+    GUN[st.gun][st.kip === 'trafik' ? 0 : 1] +
+    (st.org && st.kip !== 'trafik' && st.kip !== 'semt' && iyimser(dilim()) ? cev('; akşam iyimser') : '');
   if (st.kip === 'semt' && st.olcu === 'yil') {
     $('#gunadi').textContent = cev('Ocak–Şubat, hafta içi yoğun saatler');
     $('#saat').textContent = '2020–24';
@@ -137,6 +139,8 @@ export function egriCiz() {
     `<g class="im"><path d="M0 -4V${h}" stroke="#fff" stroke-width="2"/><circle cy="${h}" r="6" fill="#fff"/></g>`;
   imKoy();
 }
+// İBB'nin iki yönlü ortalaması iş günü akşamını olduğundan hızlı gösterir (bilgi penceresi, “Akşam saatleri neden iyimser?”)
+const iyimser = s => s > 15 && s < 19 && !['yasak', 'kar', 'hsonu'].includes(st.gun);
 export function kartCiz() {
   const k = $('#kart');
   $('#evkart').hidden = !st.ev;
@@ -187,7 +191,8 @@ export function kartCiz() {
     $('#kartsoz').replaceChildren(
       cev`En uzun `,
       B(cev`${Math.round(mx)} dk`),
-      cev` (${s2(ek)}). Gündüz en az `,
+      ` (${s2(ek)}${iyimser(ek) ? cev('; iyimser') : ''}). `,
+      cev('Gündüz en az '),
       B(cev`${Math.round(a[en])} dk`),
       ` (${s2(en)}).`,
     );
@@ -201,7 +206,7 @@ export function kartCiz() {
       B(cev`${nufusYaz(mx)} kişi`),
       cev` (${s2(eb)}), en az `,
       B(cev`${nufusYaz(a[ek])} kişi`),
-      ` (${s2(ek)}${ek > 15 && ek < 19 && !['yasak', 'kar'].includes(st.gun) ? cev('; iyimser') : ''}).${a[ek] / mx > 0.85 ? cev(' Gün boyu neredeyse aynı.') : ''}`,
+      ` (${s2(ek)}${iyimser(ek) ? cev('; iyimser') : ''}).${a[ek] / mx > 0.85 ? cev(' Gün boyu neredeyse aynı.') : ''}`,
     );
     $('#kartnot').textContent = cev('Saat saat, arabayla 30 dakikada varılan yerlerde oturan kişi sayısı');
     $('#kartipuc').textContent = cev('Nereye gideceksiniz? Haritaya dokunun.');
