@@ -39,7 +39,7 @@ function sutunBul(cx, cy) {
   return en;
 }
 export function noktaYap(y) {
-  return { ad: y.ad, x: y.x, y: y.y, n: ortak.ag.yakin(y.x * 1000, y.y * 1000), kapi: ortak.ag.kapi(y) }; // n: kimlik; süre kapi’den hesaplanır
+  return { ad: y.ad, not: y.not, x: y.x, y: y.y, n: ortak.ag.yakin(y.x * 1000, y.y * 1000), kapi: ortak.ag.kapi(y) }; // n: kimlik; süre kapi’den hesaplanır
 }
 export function kazaKoy(v) {
   st.kaza = v;

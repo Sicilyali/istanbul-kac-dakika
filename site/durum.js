@@ -10,6 +10,9 @@ export const telefon = matchMedia('(max-width:760px),(pointer:coarse)').matches,
   az = matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const M = [111320 * Math.cos((SEHIR.orta[1] * Math.PI) / 180), 111070],
   km = (lo, la) => [((lo - SEHIR.orta[0]) * M[0]) / 1000, ((la - SEHIR.orta[1]) * M[1]) / 1000];
+// aynı adlı yerleri ayıran açıklamayla ad: “Kozyatağı (metro çevresi)”
+export const acik = y => (y.not ? `${y.ad} (${y.not})` : y.ad),
+  cift = (a, b) => `${acik(a)} – ${acik(b)}`;
 export const YER = SEHIR.yerler,
   HALK = SEHIR.halk,
   KAR = SEHIR.kar,

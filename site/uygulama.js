@@ -161,15 +161,17 @@ async function basla() {
     x: x / 1000,
     y: y / 1000,
     o: 1.4,
-    cift: [...YER, ...HALK].find(([a, lo, la]) => {
-      const [u, v] = km(lo, la);
-      return (a === ad || (/İskele$/.test(a) && a + 'si' === ad)) && Math.hypot(u - x / 1000, v - y / 1000) < 0.7;
+    cift: [...YER, ...HALK].find(([a, lo, la, not]) => {
+      const [u, v] = km(lo, la),
+        m = Math.hypot(u - x / 1000, v - y / 1000);
+      if (/^(meydan|iskele)/.test(not) && (ad === a + ' Meydanı' || ad === a + ' İskelesi')) return m < 0.3;
+      return (a === ad || (/İskele$/.test(a) && a + 'si' === ad)) && m < 0.7;
     }),
   }));
   ortak.yerler = [
-    ...YER.map(([a, lo, la]) => {
+    ...YER.map(([a, lo, la, not]) => {
       const [x, y] = km(lo, la);
-      return { ad: cev(a), tr: a, il: '', x, y, o: 2 };
+      return { ad: cev(a), tr: a, il: '', not: not && cev(not), x, y, o: 2 };
     }),
     ...HALK.map(([a, lo, la, il]) => {
       const [x, y] = km(lo, la);
@@ -179,15 +181,32 @@ async function basla() {
     ...ortak.bilinen.filter(q => !q.cift),
     ...ortak.b.yer.map(([a, il, x, y, o]) => ({ ad: a, il, x: x / 1000, y: y / 1000, o })),
   ];
-  {
-    const q = ortak.yerler.find(y => y.ad === 'Beykoz' && y.o === 1);
-    if (q) [q.x, q.y] = km(29.0985, 41.1235);
-  } // merkez: ilçe ortası ormana düşüyor
-  for (const q of ortak.bilinen) if (q.cift && q.takma) ortak.yerler.find(y => (y.tr || y.ad) === q.cift[0]).takma = q.takma;
+  for (const y of ortak.yerler) if (y.o === 1 && SEHIR.ilceMerkez[y.ad]) [y.x, y.y] = km(...SEHIR.ilceMerkez[y.ad]);
+  for (const q of ortak.bilinen)
+    if (q.cift) {
+      const y = ortak.yerler.find(y => (y.tr || y.ad) === q.cift[0]);
+      y.takma = [y.takma, q.ad !== y.ad && q.ad, q.takma].filter(Boolean).join(', ');
+    }
   for (const y of ortak.yerler) {
     y.n = ortak.ag.yakin(y.x * 1000, y.y * 1000);
     const c = ortak.ag.dugum(y.n);
     y.uzak = Math.hypot(c[0] / 1000 - y.x, c[1] / 1000 - y.y) > 1.5;
+  }
+  {
+    // aynı ad iki kez çıkmasın: 300 m’den yakınsa tek yer sayılır, uzaksa hangisi olduğu yazılır
+    const ayni = y => ortak.yerler.filter(q => q !== y && (q.tr || q.ad) === y.ad && Math.hypot(q.x - y.x, q.y - y.y) < 2.5),
+      fazla = new Set();
+    for (const y of ortak.yerler) {
+      if (y.o === 1) y.not = cev('ilçe merkezi');
+      if (y.o) continue;
+      const L = ayni(y),
+        k = L.find(q => q.o !== 1 && Math.hypot(q.x - y.x, q.y - y.y) < 0.3); // ilçe kaydı Semtler’de bütün ilçeyi açar, mahalleyle birleşmez
+      if (k) {
+        fazla.add(y);
+        k.il ||= y.il;
+      } else if (L.some(q => q.o)) y.not = cev`${y.il}, mahalle`;
+    }
+    ortak.yerler = ortak.yerler.filter(y => !fazla.has(y));
   }
   etiketKur();
   ortak.yerler = ortak.yerler.filter(y => !y.uzak);

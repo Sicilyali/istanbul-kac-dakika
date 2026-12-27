@@ -72,7 +72,34 @@ require('./cek.js')(
       );
       await p.click('#plandon');
     } else if (bolum === 'yer') {
+      // aynı adlı yakın yerler ayırt edilir; aynı ad ve açıklama iki kez yazılmaz
+      den(
+        'aynı adlı yerlerin açıklaması farklı',
+        await p.evaluate(() => {
+          const L = __uyg.yerler,
+            yakin = (a, b) => a !== b && a.ad === b.ad && Math.hypot(a.x - b.x, a.y - b.y) < 2.5;
+          return L.every(a => L.every(b => !yakin(a, b) || (a.not || a.il) !== (b.not || b.il)));
+        }),
+      );
+      // ilçe merkezi noktası, o ilçenin çarşısından uzakta olmasın
+      den(
+        'ilçe merkezleri yerinde',
+        await p.evaluate(() => {
+          const L = __uyg.yerler,
+            uz = (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
+            m = a => L.find(y => y.o === 1 && y.ad === a),
+            b = a => L.find(y => y.ad === a && y.o !== 1);
+          return (
+            uz(m('Pendik'), b('Pendik Sahil Meydanı')) < 1 &&
+            uz(m('Eyüpsultan'), b('Eyüpsultan Meydanı')) < 1 &&
+            uz(m('Beykoz'), b('Beykoz İskelesi')) < 3
+          );
+        }),
+      );
       await sor('bulus');
+      await I.nth(0).fill('kozyata');
+      const iki = await p.locator('.yerler [role=option]').allInnerTexts();
+      den('iki Kozyatağı: ' + iki.join(' / ').replaceAll('\n', ' '), /metro çevresi/.test(iki[0]) && /mahalle/.test(iki[1]));
       await yaz(0, 'taksim');
       await yaz(1, 'kozyata');
       await bekle(/En uygun buluşma yeri/);

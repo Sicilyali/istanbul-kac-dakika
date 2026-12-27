@@ -1,7 +1,7 @@
 // Paylaşım kartı ve bağlantı
 import { cev, dil } from './dil.js';
 import { kartResmi } from './resim.js';
-import { $, telefon, GUN, st, ortak } from './durum.js';
+import { cift, $, telefon, GUN, st, ortak } from './durum.js';
 import { dilim, aralik } from './zaman.js';
 import { kapaliAd, kapaliKoy, topluSimdi, hatAd, kesinCikis, yenidenHesapla } from './sureler.js';
 import { uc, girisKapat } from './cizim.js';
@@ -25,7 +25,7 @@ export async function resimYap() {
   t.height = ortak.G.R.domElement.height;
   t.getContext('2d').drawImage(ortak.G.R.domElement, 0, 0);
   const v = {
-    ad: `${st.org.ad} – ${st.son.ad}`,
+    ad: cift(st.org, st.son),
     buyuk: yilli ? cev`Trafik bu yolda yılda ${T} saatimi alıyor` : cev`${Math.round(ortak.sure[h])} dakika`,
     alt: yilli
       ? cev`Her iş günü 08’de gidip 18’de dönünce. Saat ${String(h).padStart(2, '0')}’de ${Math.round(ortak.sure[h])} dakika, en açık saatte ${Math.round(g)}.${r && r.adim.length ? cev` ${hatAd(r)} ${Math.round(r.dk)} dakika.` : ''}`

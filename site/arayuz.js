@@ -293,7 +293,7 @@ export function arayuz() {
         x.setAttribute('aria-selected', i === sec);
         x.textContent = y.ad;
         const s = document.createElement('span');
-        s.textContent = y.il;
+        s.textContent = y.o === 1 && st.kip === 'semt' && !st.ev ? cev('ilçe geneli') : y.not || y.il;
         x.append(s);
         x.onpointerdown = e => {
           e.preventDefault();

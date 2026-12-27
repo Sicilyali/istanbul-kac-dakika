@@ -72,18 +72,21 @@ export const SEHIR = {
     ['Avrasya Tüneli', '#b99bff'],
     ['Yavuz Sultan Selim Köprüsü', '#a8cf6a'],
   ],
+  // verideki orta noktası çarşıdan çok uzağa, ormana ya da kırsala düşen ilçeler
+  ilceMerkez: { Beykoz: [29.0985, 41.1235], Eyüpsultan: [28.934, 41.048], Pendik: [29.2352, 40.8761] },
+  // dördüncü: aynı adlı mahalleden ayıran not (aramada görünür)
   yerler: [
     ['Taksim', 28.985, 41.037],
     ['Kadıköy İskele', 29.0235, 40.9925],
-    ['Levent', 29.011, 41.079],
+    ['Levent', 29.011, 41.079, 'Büyükdere Caddesi'],
     ['Eminönü', 28.971, 41.017],
     ['Üsküdar İskele', 29.015, 41.027],
     ['Beşiktaş İskele', 29.007, 41.0415],
-    ['Mecidiyeköy', 28.995, 41.067],
+    ['Mecidiyeköy', 28.995, 41.067, 'meydan'],
     ['Maslak', 29.02, 41.111],
     ['Sabiha Gökçen Havalimanı', 29.3095, 40.906],
     ['İstanbul Havalimanı', 28.742, 41.26],
-    ['Bostancı', 29.094, 40.953],
+    ['Bostancı', 29.094, 40.953, 'iskele çevresi'],
     ['Yenikapı', 28.951, 41.005],
     ['Bakırköy Meydan', 28.872, 40.98],
     ['Ümraniye Meydan', 29.098, 41.026],
@@ -93,8 +96,8 @@ export const SEHIR = {
     ['Eski Atatürk Havalimanı', 28.816, 40.979],
     ['Haydarpaşa', 29.019, 40.9965],
     ['Zincirlikuyu', 29.013, 41.067],
-    ['Kozyatağı', 29.098, 40.976],
-    ['Mahmutbey', 28.808, 41.056],
+    ['Kozyatağı', 29.098, 40.976, 'metro çevresi'],
+    ['Mahmutbey', 28.8306, 41.0551, 'metro çevresi'],
   ],
   // halkın kullandığı, resmî mahalle listesinde olmayan semt adları (yaklaşık orta nokta)
   halk: [

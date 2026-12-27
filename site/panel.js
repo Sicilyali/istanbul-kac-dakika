@@ -1,6 +1,6 @@
 // Üst yazılar, yol kartı, zaman çizgisi, gün ve görünüm seçimi
 import { cev, dil } from './dil.js';
-import { $, tl, nufusYaz, az, GUN, ortak, st, GECIS } from './durum.js';
+import { acik, cift, $, tl, nufusYaz, az, GUN, ortak, st, GECIS } from './durum.js';
 import { guncelKur, yavasNo, tekGun, dilim, ara, aralik, arter, MESAI } from './zaman.js';
 import { yenidenHesapla, kapaliAd, kapaliKoy, topluSimdi, topluYaz, hatAd } from './sureler.js';
 import { ucusBitir } from './ucus.js';
@@ -78,7 +78,10 @@ export function yazilar() {
       c.append(cev('Ortada: '), B(q.y.ad));
       a.textContent = cev`Saat ${aralik(dilim())} arasında iki taraf da en geç ${Math.round(Math.max(q.a, q.b))} dakikada varır.`;
     } else if (st.son) {
-      c.append(`${st.org.ad} – ${st.son.ad} `, B(cev`${Math.round(ara(ortak.sure))} dakika`));
+      c.append(
+        `${st.org.ad === st.son.ad ? cift(st.org, st.son) : `${st.org.ad} – ${st.son.ad}`} `,
+        B(cev`${Math.round(ara(ortak.sure))} dakika`),
+      );
       const r = topluSimdi();
       a.textContent = cev`Saat ${aralik(dilim())} arası. ${r && r.adim.length ? cev`${hatAd(r)} ${Math.round(r.dk)} dakika.` : cev`Günün en kısası ${Math.round(Math.min(...ortak.sure))} dakika.`}`;
     } else {
@@ -168,7 +171,7 @@ export function kartCiz() {
   let mx = Math.max(...a);
   const eb = st.son ? a.indexOf(Math.min(...a)) : a.indexOf(mx),
     ek = st.son ? a.indexOf(mx) : a.indexOf(Math.min(...a));
-  $('#kartbas').textContent = st.son ? `${st.org.ad} – ${st.son.ad}` : cev`${st.org.ad}: yarım saatte neresi?`;
+  $('#kartbas').textContent = st.son ? cift(st.org, st.son) : cev`${acik(st.org)}: yarım saatte neresi?`;
   const B = t => {
       const e = document.createElement('b');
       e.textContent = t;
@@ -362,7 +365,12 @@ function dilimYaz() {
   };
   if (st.bulus && ortak.bulusS[i])
     ortak.bulusS[i].forEach((q, k) =>
-      sat(k ? '#6d7376' : '#fff', q.y.ad + (q.y.il ? `, ${q.y.il}` : ''), cev`${Math.round(q.a)} + ${Math.round(q.b)} dk`, !k),
+      sat(
+        k ? '#6d7376' : '#fff',
+        q.y.ad + (q.y.not || q.y.il ? `, ${q.y.not || q.y.il}` : ''),
+        cev`${Math.round(q.a)} + ${Math.round(q.b)} dk`,
+        !k,
+      ),
     );
   else if (ortak.gecisS[i])
     ortak.gecisS[i]

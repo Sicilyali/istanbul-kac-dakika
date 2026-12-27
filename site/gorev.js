@@ -60,7 +60,7 @@ const B = t => h('b', {}, t),
     if (d < 60) return cev`${d} dk`;
     return d % 60 ? cev`${Math.floor(d / 60)} sa ${d % 60} dk` : cev`${d / 60} sa`;
   },
-  yerAd = y => (y.il ? `${y.ad}, ${y.il}` : y.ad),
+  yerAd = y => (y.not || y.il ? `${y.ad}, ${y.not || y.il}` : y.ad),
   kisiler = () => g.kisi.slice(0, g.is === 'iki' ? 2 : 1),
   kisiAd = i => (g.is === 'iki' ? cev`${i + 1}. kişi` : cev('Siz')),
   aracAd = a => (a === 'araba' ? cev('Otomobil') : cev('Toplu taşıma'));
@@ -153,7 +153,7 @@ function yerAlani(ad, al, koy, ipucu = cev('Mahalle, meydan, iskele, AVM…')) {
               },
             },
             y.ad,
-            h('span', {}, y.il),
+            h('span', {}, y.not || y.il),
           ),
         ),
       );
@@ -164,7 +164,7 @@ function yerAlani(ad, al, koy, ipucu = cev('Mahalle, meydan, iskele, AVM…')) {
     sec = y => {
       bul = [];
       ciz();
-      koy({ ad: y.ad, il: y.il, x: y.x, y: y.y });
+      koy({ ad: y.ad, il: y.il, not: y.not, x: y.x, y: y.y });
       i.value = yerAd(y);
       uyari.textContent = '';
       degis();
