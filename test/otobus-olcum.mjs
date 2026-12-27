@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import { Toplu } from '../site/toplu.js';
 import { ac } from '../site/hesap.js';
+import { SEHIR } from '../site/sehir.js';
 import zlib from 'node:zlib';
 const oku = f => JSON.parse(fs.readFileSync(new URL('../site/' + f, import.meta.url), 'utf8')),
   b = oku('veri.json'),
@@ -20,7 +21,7 @@ const hucre = (x, y) =>
   yavas = Object.assign((x, y, h, g = 0) => Math.max(1, 200 / Math.max(40, d.hiz[(g * 24 + h) * b.NY * b.NX + hucre(x, y)])), {
     hucre,
   }),
-  T = new Toplu(oku('hat.json'), oku('otobus.json'), yavas),
+  T = new Toplu(oku('hat.json'), oku('otobus.json'), yavas, SEHIR),
   O = JSON.parse(fs.readFileSync(dosya, 'utf8'));
 // yön kodları iki kaynakta farklı olabilir; hat iki yönün ortalamasıyla karşılaştırılır
 const M = new Map(),

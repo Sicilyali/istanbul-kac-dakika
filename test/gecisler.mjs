@@ -1,11 +1,12 @@
 import fs from 'fs';
 import zlib from 'zlib';
 import { ac, Ag } from '../site/hesap.js';
+import { SEHIR } from '../site/sehir.js';
 const b = JSON.parse(fs.readFileSync(new URL('../site/veri.json', import.meta.url))),
   f = zlib.gunzipSync(
     Buffer.from(JSON.parse(fs.readFileSync(new URL('../site/veri-paket.json', import.meta.url))).gzip, 'base64'),
   ),
-  a = new Ag(ac(f.buffer.slice(f.byteOffset, f.byteOffset + f.length), b), b),
+  a = new Ag(ac(f.buffer.slice(f.byteOffset, f.byteOffset + f.length), b), b, SEHIR),
   W = a.sureler(0),
   k = (la, lo) => a.yakin((lo - 29) * 111320 * Math.cos((41.02 * Math.PI) / 180), (la - 41.02) * 111070);
 a.bogaz();

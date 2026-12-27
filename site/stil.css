@@ -1731,3 +1731,420 @@ dialog a {
   height: 0;
   border-top: 2px dashed #9aa3a6;
 }
+
+/* ana ekran: sorular */
+#giris {
+  overflow-y: auto;
+  align-content: safe center;
+}
+#girisdugme {
+  display: block;
+  width: min(760px, 100%);
+  margin-top: 22px;
+}
+#girisdugme h2 {
+  font: 600 26px/1.1 var(--bas);
+}
+#girisdugme h2:focus,
+#planbas:focus,
+.secilen h4:focus {
+  outline: none;
+}
+#giris h1 {
+  font-size: clamp(44px, 7vw, 92px);
+}
+#girissoz {
+  margin-top: 12px;
+  font-size: clamp(16px, 1.6vw, 20px);
+  text-wrap: balance;
+}
+#isler {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 14px 0 0;
+  text-align: left;
+}
+#isler button {
+  width: 100%;
+  height: 100%;
+  min-height: 64px;
+  padding: 10px 16px;
+  background: rgba(35, 47, 54, 0.92);
+  text-align: left;
+  line-height: 1.25;
+}
+#isler button:hover {
+  background: #33424b;
+}
+#isler b {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+}
+#isler span {
+  display: block;
+  margin-top: 3px;
+  color: var(--sol);
+  font-size: 14px;
+}
+#isler li:first-child {
+  grid-column: 1 / -1;
+}
+#isler li:first-child button {
+  background: var(--altin);
+  color: #10181c;
+}
+#isler li:first-child span {
+  color: #3a3222;
+}
+#gelismis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  margin-top: 18px;
+}
+#gelismis h3 {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--sol);
+}
+#gelismis :is(#goster, #gec) {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  background: rgba(35, 47, 54, 0.92);
+}
+/* soru paneli */
+.planda :is(#ust, #kip, #zaman, #alet, #lejant) {
+  display: none !important;
+}
+#plan {
+  position: fixed;
+  z-index: 4;
+  left: 20px;
+  top: 20px;
+  bottom: 20px;
+  width: 420px;
+  padding: 8px 20px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(13, 20, 24, 0.93);
+  border-radius: 14px;
+}
+#planust {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 -12px;
+}
+#planharita {
+  display: none;
+}
+#plan h2 {
+  font: 600 28px/1.08 var(--bas);
+  text-wrap: balance;
+}
+#plansoz {
+  margin: 6px 0 14px;
+  color: var(--sol);
+}
+#plan h4 {
+  font: 600 20px/1.15 var(--bas);
+  margin: 0;
+}
+#plan fieldset {
+  margin: 0 0 12px;
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--cizgi);
+}
+#plan legend {
+  padding: 0 0 6px;
+  font: 600 20px/1.15 var(--bas);
+  color: var(--altin);
+}
+#plan .alan {
+  position: relative;
+  margin-bottom: 10px;
+}
+#plan label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+#plan :is(input[type='search'], select) {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  font: inherit;
+  color: var(--ink);
+  background: #1c272d;
+  border: 1px solid #5c6a71;
+  border-radius: 8px;
+}
+#plan ::placeholder {
+  color: #a9b0b1;
+}
+#plan input[type='range'] {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  accent-color: var(--altin);
+}
+#plan .yerler {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: 72px;
+  background: #22303a;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+#plan .yerler li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+#plan .yerler li[aria-selected='true'] {
+  background: #33424b;
+}
+#plan .yerler span {
+  margin-left: auto;
+  color: var(--sol);
+  font-size: 14px;
+}
+#plan .uyari:not(:empty) {
+  margin-top: 4px;
+  color: var(--altin);
+  font-size: 14px;
+}
+#plan .ikili {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 10px;
+  padding: 2px;
+  background: #1c272d;
+  border-radius: 8px;
+}
+#plan .ikili button {
+  flex: 1 1 0;
+  padding: 4px 6px;
+  line-height: 1.15;
+  color: var(--sol);
+}
+#plan .ikili button[aria-pressed='true'] {
+  background: #3d4f59;
+  color: var(--ink);
+  font-weight: 600;
+}
+#plan summary {
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+  font-size: 15px;
+}
+#plan .izgara {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+  align-items: end;
+}
+#plansonuc:not(:empty) {
+  margin-top: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--cizgi);
+}
+#plansonuc > * + * {
+  margin-top: 10px;
+}
+.cevap {
+  font: 600 25px/1.12 var(--bas);
+}
+.cevap b,
+.kazanc b,
+.zaman > p b {
+  color: var(--altin);
+}
+.kucuk {
+  color: var(--sol);
+  font-size: 14px;
+}
+.asan {
+  color: var(--altin);
+}
+.sonuclar {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sonuclar :is(button, .duz) {
+  display: block;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 10px 14px;
+  text-align: left;
+  line-height: 1.3;
+  background: #22303a;
+  border-radius: 8px;
+}
+.sonuclar button:hover {
+  background: #33424b;
+}
+.sonuclar b {
+  display: block;
+  font-size: 16px;
+}
+.sonuclar span {
+  display: block;
+  color: var(--sol);
+}
+.secilen,
+.zaman {
+  padding: 14px;
+  background: #1c272d;
+  border-radius: 10px;
+}
+.secilen .zaman {
+  padding: 12px 0 0;
+}
+:is(.secilen, .zaman) > * + * {
+  margin-top: 8px;
+}
+#plan table {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+}
+#plan caption:not(.gizli) {
+  text-align: left;
+  padding-bottom: 4px;
+}
+#plan :is(th, td) {
+  padding: 6px 4px;
+  text-align: right;
+  font-weight: 400;
+  border-top: 1px solid var(--cizgi);
+}
+#plan th[scope='row'] {
+  text-align: left;
+  color: var(--sol);
+}
+#plan td {
+  white-space: nowrap;
+}
+#plan thead :is(th, td) {
+  border-top: 0;
+  color: var(--sol);
+}
+.dugmeler {
+  display: grid;
+  gap: 6px;
+}
+.dugmeler button {
+  background: #33424b;
+}
+.oneriler button {
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 10px 14px;
+  text-align: left;
+  line-height: 1.35;
+  background: #22303a;
+}
+.oneriler li {
+  margin-bottom: 6px;
+}
+.planlej {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 14px;
+}
+.planlej i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.planlej i + i,
+.planlej i:not(:first-child) {
+  margin-left: 8px;
+}
+.planlej .ilk {
+  background: #ffcc47;
+}
+.planlej .sigan {
+  background: #2980bd;
+}
+.dayanak ul {
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+}
+.dayanak .tur {
+  color: var(--altin);
+  font-weight: 600;
+}
+.cubuklar li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin-bottom: 10px;
+}
+.cubuklar i {
+  grid-column: 1 / -1;
+  height: 10px;
+  margin-top: 4px;
+  border-radius: 0 4px 4px 0;
+}
+.cubuklar .araba {
+  background: #ffcc47;
+}
+.cubuklar .toplu {
+  background: #4aa3dd;
+}
+@media (max-width: 760px) {
+  #giris {
+    padding: 20px 14px;
+  }
+  #isler {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  #isler button {
+    min-height: 56px;
+    padding: 7px 14px;
+  }
+  #isler b {
+    font-size: 16px;
+  }
+  #plan {
+    inset: 0;
+    width: auto;
+    padding: 4px 16px 32px;
+    border-radius: 0;
+    background: rgba(13, 20, 24, 0.985);
+  }
+  #planharita {
+    display: block;
+    color: var(--altin);
+  }
+  .haritada #plan {
+    top: auto;
+    max-height: 46vh;
+    border-radius: 14px 14px 0 0;
+  }
+  .haritada :is(#planform, #plansoz, #planbas) {
+    display: none;
+  }
+}

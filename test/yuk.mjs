@@ -2,6 +2,7 @@
 import fs from 'fs';
 import zlib from 'zlib';
 import { ac, Ag } from '../site/hesap.js';
+import { SEHIR } from '../site/sehir.js';
 import { Toplu } from '../site/toplu.js';
 const oku = f => fs.readFileSync(new URL('../site/' + f, import.meta.url)),
   J = f => JSON.parse(oku(f)),
@@ -16,8 +17,8 @@ const hucre = (x, y) => {
   yavas = Object.assign((x, y, s, g = 0) => a.yavas(hucre(x, y), s, g), {
     hucre,
   });
-export const a = new Ag(d, b),
-  t = new Toplu(J('hat.json'), J('otobus.json'), yavas),
+export const a = new Ag(d, b, SEHIR),
+  t = new Toplu(J('hat.json'), J('otobus.json'), yavas, SEHIR),
   S = J('semt.json'),
   ol = J('olcu.json'),
   nufus = J('nufus.json');

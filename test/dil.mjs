@@ -38,7 +38,7 @@ for (const m of kod.matchAll(/\bcev(?:\(\s*(['"])((?:\\.|(?!\1).)*)\1|(`))/g)) {
   }
   K.add(k);
 }
-for (const m of oku('durum.js').matchAll(/^  \['([^']+)', \d/gm)) if (m[1] in METIN) K.add(m[1]); // yer adları yüklenirken çevrilir
+for (const m of oku('sehir.js').matchAll(/'([^']*)'/g)) if (m[1] in METIN) K.add(m[1]); // şehir dosyasındaki adlar yüklenirken çevrilir
 for (const k of K) if (!(k in METIN)) hata('İngilizcesi yok:', k);
 for (const [k, v] of Object.entries(METIN)) {
   if (!K.has(k)) hata('kodda yok:', k);

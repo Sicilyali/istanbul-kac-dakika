@@ -39,7 +39,7 @@ function sutunBul(cx, cy) {
   return en;
 }
 export function noktaYap(y) {
-  return { ad: y.ad, x: y.x, y: y.y, n: ortak.ag.yakin(y.x * 1000, y.y * 1000) };
+  return { ad: y.ad, x: y.x, y: y.y, n: y.nokta ?? ortak.ag.yakin(y.x * 1000, y.y * 1000) }; // nokta: plan.js’in seçtiği şerit
 }
 export function kazaKoy(v) {
   st.kaza = v;
@@ -119,7 +119,8 @@ export function adBul(x, y) {
 export function tikla(e) {
   if (st.kip === 'semt') {
     const i = sutunBul(e.clientX, e.clientY);
-    if (i) st.ev ? (st.ev.is.length ? evSec(i) : evIs(i)) : semtSec(i);
+    if (i && st.ev?.plan) st.ev.sec(i);
+    else if (i) st.ev ? (st.ev.is.length ? evSec(i) : evIs(i)) : semtSec(i);
     return;
   }
   const r = new THREE.Raycaster();

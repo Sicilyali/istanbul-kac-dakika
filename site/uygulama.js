@@ -7,6 +7,7 @@ import { sahneKur, BUYUT } from './sahne.js';
 import { Toplu } from './toplu.js';
 import { kartResmi } from './resim.js';
 import { $, tl, nufusYaz, telefon, az, km, YER, HALK, GUN, ortak, st, nefes } from './durum.js';
+import { SEHIR } from './sehir.js';
 import { guncelKur } from './zaman.js';
 import { kapaliKoy, yavasla } from './sureler.js';
 import { dongu, boyut, uc, bakis, etiketKur } from './cizim.js';
@@ -67,17 +68,17 @@ async function basla() {
   };
   const [v, j, z, y, sm, om, hm, gm, om2, km2, nm] = await Promise.all(
     [
-      'veri-paket.json',
-      'veri.json',
-      'zemin.png',
-      'yukselti.png',
-      'semt.json',
-      'olcu.json',
-      'hat.json',
-      'guncel.json',
-      'otobus.json',
-      'kaza.json',
-      'nufus.json',
+      SEHIR.dosyalar.yol,
+      SEHIR.dosyalar.bilgi,
+      SEHIR.dosyalar.zemin,
+      SEHIR.dosyalar.yukselti,
+      SEHIR.dosyalar.semt,
+      SEHIR.dosyalar.olcu,
+      SEHIR.dosyalar.hat,
+      SEHIR.dosyalar.guncel,
+      SEHIR.dosyalar.otobus,
+      SEHIR.dosyalar.kaza,
+      SEHIR.dosyalar.nufus,
     ].map(u => indir(u, il)),
   );
   ortak.b = JSON.parse(new TextDecoder().decode(j));
@@ -97,7 +98,7 @@ async function basla() {
     guncelKur('ay');
   }
   await nefes();
-  ortak.ag = new Ag(ortak.d, ortak.b);
+  ortak.ag = new Ag(ortak.d, ortak.b, SEHIR);
   await nefes();
   ortak.semt = JSON.parse(new TextDecoder().decode(sm)).map(([ad, il, x, y, ...t]) => ({
     ad,
@@ -116,7 +117,9 @@ async function basla() {
       ortak.semt[i].yb = b;
       ortak.semt[i].yl = new Array(24).fill(b ? Math.abs(v) : 0);
     });
-    ortak.tp = new Toplu(J(hm), J(om2), yavasla);
+    const [H, O] = [J(hm), J(om2)];
+    ortak.tp = new Toplu(H, O, yavasla, SEHIR);
+    ortak.tpTers = () => (ortak.tpT ||= new Toplu(H, O, yavasla, { ...SEHIR, ters: true })); // yalnız gerekirse
     ortak.kz = J(km2);
     ortak.ag.nufusKur(J(nm));
   }

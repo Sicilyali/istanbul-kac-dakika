@@ -76,8 +76,8 @@ void main(){ int tip=int(iTip+.5), k=tip&7; vK=float(k); vTun=float((tip>>3)&1);
 const YOL_F =
   ORTAK +
   `uniform float uHalo,uVar; in vec2 vP; in float vD,vT,vM,vS,vA; flat in float vK,vYon,vTun,vSec; out vec4 renk;
-vec3 yavas(float s){ vec3 c=mix(vec3(.34,.55,.62),vec3(.95,.86,.68),smoothstep(.02,.15,s)); c=mix(c,vec3(1.,.47,.16),smoothstep(.14,.27,s)); return mix(c,vec3(.93,.07,.13),smoothstep(.26,.44,s)); }
-vec3 bant(float t){ vec3 c=mix(vec3(1.,.9,.6),vec3(1.,.66,.2),smoothstep(4.,15.,t)); c=mix(c,vec3(.98,.3,.2),smoothstep(15.,30.,t)); c=mix(c,vec3(.66,.16,.5),smoothstep(30.,45.,t)); return mix(c,vec3(.22,.2,.5),smoothstep(45.,62.,t)); }
+vec3 yavas(float s){ vec3 c=mix(vec3(.34,.55,.62),vec3(.95,.86,.68),smoothstep(.02,.15,s)); c=mix(c,vec3(1.,.6,.24),smoothstep(.14,.27,s)); return mix(c,vec3(.77,.07,.18),smoothstep(.26,.44,s)); }
+vec3 bant(float t){ vec3 c=mix(vec3(1.,.9,.6),vec3(1.,.66,.2),smoothstep(4.,15.,t)); c=mix(c,vec3(.98,.3,.2),smoothstep(15.,30.,t)); c=mix(c,vec3(.66,.16,.5),smoothstep(30.,45.,t)); return mix(c,vec3(.1,.32,.56),smoothstep(45.,62.,t)); }
 void main(){ float r=oran(vP), y=1.-r; vec3 c=yavas(y); float al=vA;
   if(uErisim>.001){ vec3 b=bant(vT); float cz=0.; for(int i=1;i<5;i++){ float f=abs(vT-float(i)*15.); cz=max(cz,1.-smoothstep(0.,.45,f)); } b=mix(b,vec3(1.),cz*.8); float son=1.-smoothstep(60.,75.,vT)*.86; c=mix(c,b*mix(.18,1.,son),uErisim); al=mix(al,al*mix(.35,1.,son),uErisim); }
   if(vSec>.5){ c=mix(vec3(1.),yavas(y)*1.1,uVar); al=1.; }
@@ -100,9 +100,9 @@ const SEMT_V =
 const SEMT_F =
   ORTAK +
   `in vec3 vN; in float vK,vY,vD,vS,vR; in vec2 vP; out vec4 renk;
-vec3 sure(float t){ vec3 c=mix(vec3(1.,.9,.6),vec3(1.,.66,.2),smoothstep(4.,15.,t)); c=mix(c,vec3(.98,.3,.2),smoothstep(15.,30.,t)); c=mix(c,vec3(.66,.16,.5),smoothstep(30.,45.,t)); return mix(c,vec3(.4,.32,.75),smoothstep(45.,62.,t)); }
-void main(){ vec3 c=mix(vec3(.2,.42,.5),vec3(.96,.84,.6),smoothstep(.1,.4,vK)); c=mix(c,vec3(1.,.45,.15),smoothstep(.4,.7,vK)); c=mix(c,vec3(.9,.06,.16),smoothstep(.7,1.,vK));
-  c=mix(c,mix(vec3(.13,.19,.22),sure(vR),smoothstep(.01,.06,vK)),uEv); c=mix(c,vR>.5?mix(vec3(.95,.62,.4),vec3(.9,.1,.16),smoothstep(.2,.9,vK)):vR<-.5?mix(vec3(.55,.8,.85),vec3(.12,.62,.86),smoothstep(.2,.8,vK)):vec3(.24,.29,.32),uIki); c=mix(c,vec3(1.),vS*.75); float g=vN.y>.5?1.15:(.62+.3*dot(vN,normalize(vec3(.6,0.,.8))))*mix(.3,1.,vY); renk=vec4(mix(uUfuk,c*g,exp(-pow(vD/uUzak,1.6)*.45)),1.); }`;
+vec3 sure(float t){ vec3 c=mix(vec3(1.,.9,.6),vec3(1.,.66,.2),smoothstep(4.,15.,t)); c=mix(c,vec3(.98,.3,.2),smoothstep(15.,30.,t)); c=mix(c,vec3(.66,.16,.5),smoothstep(30.,45.,t)); return mix(c,vec3(.18,.44,.72),smoothstep(45.,62.,t)); }
+void main(){ vec3 c=mix(vec3(.2,.42,.5),vec3(.96,.84,.6),smoothstep(.1,.4,vK)); c=mix(c,vec3(1.,.56,.2),smoothstep(.4,.7,vK)); c=mix(c,vec3(.75,.06,.19),smoothstep(.7,1.,vK));
+  c=mix(c,mix(vec3(.13,.19,.22),vR>950.?vec3(1.,.8,.28):vR>850.?vec3(.16,.5,.74):sure(vR),smoothstep(.01,.06,vK)),uEv); c=mix(c,vR>.5?mix(vec3(.95,.62,.4),vec3(.9,.1,.16),smoothstep(.2,.9,vK)):vR<-.5?mix(vec3(.55,.8,.85),vec3(.12,.62,.86),smoothstep(.2,.8,vK)):vec3(.24,.29,.32),uIki); c=mix(c,vec3(1.),vS*.75); float g=vN.y>.5?1.15:(.62+.3*dot(vN,normalize(vec3(.6,0.,.8))))*mix(.3,1.,vY); renk=vec4(mix(uUfuk,c*g,exp(-pow(vD/uUzak,1.6)*.45)),1.); }`;
 
 export function sahneKur(tuval, d, b, ag, res, telefon) {
   const R = new THREE.WebGLRenderer({ canvas: tuval, antialias: true, powerPreference: 'high-performance' });

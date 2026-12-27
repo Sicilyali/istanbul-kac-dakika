@@ -31,6 +31,10 @@ export function evAc(y, sakli) {
   $('#evbas').focus({ preventScroll: true });
 }
 export function evBirak() {
+  if (st.ev?.plan) {
+    document.body.classList.remove('planda', 'haritada');
+    $('#plan').hidden = true;
+  }
   st.ev = null;
   document.body.classList.remove('evde');
   ortak.G.semtS.array.fill(0);
@@ -240,6 +244,7 @@ export function evYol() {
   $('#kartbas').focus({ preventScroll: true });
 }
 export function evYazi() {
+  if (st.ev.plan) return;
   const e = st.ev,
     bos = !e.is.length,
     x = document.createElement('b');
@@ -253,13 +258,15 @@ export function evYazi() {
 }
 // sığan semtler yükselir: en yakın semt hep aynı boyda, sınırdakiler en kısa
 const evBoy = s =>
-  s.em > st.ev.sinir
-    ? s === st.ev.sec
-      ? 0.12
-      : 0
-    : st.ev.is.length
-      ? 0.12 + (0.95 * (st.ev.sinir - s.em)) / Math.max(5, st.ev.sinir - st.ev.en)
-      : 0;
+  st.ev.plan
+    ? s.boy || 0
+    : s.em > st.ev.sinir
+      ? s === st.ev.sec
+        ? 0.12
+        : 0
+      : st.ev.is.length
+        ? 0.12 + (0.95 * (st.ev.sinir - s.em)) / Math.max(5, st.ev.sinir - st.ev.en)
+        : 0;
 export function evCiz(dt) {
   const D = ortak.G.semtK.array,
     k = az ? 1 : Math.min(1, dt * 5);

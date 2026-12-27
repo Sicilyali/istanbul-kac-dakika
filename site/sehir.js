@@ -1,0 +1,113 @@
+// Şehre özgü her şey: yer adları, geçişler, günler, saat dilimi, süre ayarı ve veri dosyaları. Çekirdek (hesap.js, toplu.js, plan.js)
+// bunların hiçbirini bilmez, dışarıdan alır. Başka bir şehir için bu dosyanın ve veri dosyalarının karşılığı hazırlanır.
+// Metinler Türkçedir, durum.js çevirir. Tarayıcısız da okunur (test/, veri/).
+import { AYAR } from './ayar.js';
+
+export const SEHIR = {
+  ad: 'İstanbul',
+  saatDilimi: 'Europe/Istanbul',
+  orta: [29, 41.02], // boylam, enlem: km koordinatlarının sıfırı
+  dosyalar: {
+    yol: 'veri-paket.json',
+    bilgi: 'veri.json',
+    zemin: 'zemin.png',
+    yukselti: 'yukselti.png',
+    semt: 'semt.json',
+    olcu: 'olcu.json',
+    hat: 'hat.json',
+    guncel: 'guncel.json',
+    otobus: 'otobus.json',
+    kaza: 'kaza.json',
+    nufus: 'nufus.json',
+  },
+  // otoyol dışı yolların süre ayarı (null: ayarsız) ve merkez bölgesi: ortası [x, y] m; ic’ten yakını merkez, dis’tan uzağı çevre
+  ayar: AYAR,
+  merkez: { orta: [-1000, 1000], ic: 6000, dis: 10000 },
+  // su geçişleri: köprüler güneyden kuzeye [en çok y (m), geçiş no]; tünel: numarası, en az uzunluğu ve iki ucunun |x| sınırı (m)
+  gecis: {
+    kopru: [
+      [5000, 0],
+      [12000, 1],
+      [1e9, 3],
+    ],
+    tunel: { no: 2, uzun: 4500, x: 1500 },
+  },
+  // köprüden geçen ayrılmış yol hattı: bu iki durağın arası hangi geçişle kapanır
+  hatGecis: [['b', '15 Temmuz Şehitler Köprüsü', 'Zincirlikuyu', 0]],
+  gecisler: [
+    ['15 Temmuz Köprüsü', '#ff9152'],
+    ['Fatih Sultan Mehmet Köprüsü', '#5cc8d6'],
+    ['Avrasya Tüneli', '#b99bff'],
+    ['Yavuz Sultan Selim Köprüsü', '#a8cf6a'],
+  ],
+  yerler: [
+    ['Taksim', 28.985, 41.037],
+    ['Kadıköy İskele', 29.0235, 40.9925],
+    ['Levent', 29.011, 41.079],
+    ['Eminönü', 28.971, 41.017],
+    ['Üsküdar İskele', 29.015, 41.027],
+    ['Beşiktaş İskele', 29.007, 41.0415],
+    ['Mecidiyeköy', 28.995, 41.067],
+    ['Maslak', 29.02, 41.111],
+    ['Sabiha Gökçen Havalimanı', 29.3095, 40.906],
+    ['İstanbul Havalimanı', 28.742, 41.26],
+    ['Bostancı', 29.094, 40.953],
+    ['Yenikapı', 28.951, 41.005],
+    ['Bakırköy Meydan', 28.872, 40.98],
+    ['Ümraniye Meydan', 29.098, 41.026],
+    ['Beylikdüzü Meydan', 28.642, 41.001],
+    ['Sultanahmet', 28.976, 41.006],
+    ['Galata Kulesi', 28.9741, 41.0256],
+    ['Eski Atatürk Havalimanı', 28.816, 40.979],
+    ['Haydarpaşa', 29.019, 40.9965],
+    ['Zincirlikuyu', 29.013, 41.067],
+    ['Kozyatağı', 29.098, 40.976],
+    ['Mahmutbey', 28.808, 41.056],
+  ],
+  // halkın kullandığı, resmî mahalle listesinde olmayan semt adları (yaklaşık orta nokta)
+  halk: [
+    ['Moda', 29.0255, 40.981, 'Kadıköy'],
+    ['Bahariye', 29.029, 40.9855, 'Kadıköy'],
+    ['Kalamış', 29.037, 40.9775, 'Kadıköy'],
+    ['Nişantaşı', 28.9925, 41.051, 'Şişli'],
+    ['Maçka', 28.9945, 41.045, 'Şişli'],
+    ['Osmanbey', 28.987, 41.0525, 'Şişli'],
+    ['Kurtuluş', 28.9815, 41.049, 'Şişli'],
+    ['Bomonti', 28.98, 41.058, 'Şişli'],
+    ['Okmeydanı', 28.966, 41.059, 'Şişli'],
+    ['Karaköy', 28.977, 41.024, 'Beyoğlu'],
+    ['Şişhane', 28.9735, 41.0285, 'Beyoğlu'],
+    ['Akatlar', 29.027, 41.084, 'Beşiktaş'],
+    ['4. Levent', 29.007, 41.086, 'Beşiktaş'],
+    ['Fener', 28.951, 41.0295, 'Fatih'],
+    ['Edirnekapı', 28.936, 41.029, 'Fatih'],
+    ['Laleli', 28.956, 41.01, 'Fatih'],
+    ['Çemberlitaş', 28.9715, 41.0085, 'Fatih'],
+    ['Kapalıçarşı', 28.968, 41.0107, 'Fatih'],
+    ['Sirkeci', 28.977, 41.0145, 'Fatih'],
+    ['Unkapanı', 28.962, 41.0185, 'Fatih'],
+    ['Merter', 28.887, 41.008, 'Güngören'],
+    ['Florya', 28.79, 40.975, 'Bakırköy'],
+    ['İkitelli', 28.798, 41.062, 'Başakşehir'],
+    ['Kemerburgaz', 28.913, 41.16, 'Eyüpsultan'],
+    ['Eyüp Sultan Camii', 28.934, 41.048, 'Eyüpsultan'],
+    ['Çamlıca', 29.069, 41.028, 'Üsküdar'],
+    ['Küçükyalı', 29.122, 40.948, 'Maltepe'],
+    ['Dragos', 29.151, 40.906, 'Kartal'],
+    ['Samandıra', 29.223, 40.988, 'Sancaktepe'],
+  ],
+  gunler: {
+    guncel: ['Güncel', '', [2026, 12, 15]],
+    hici: ['Hafta içi', 'Hafta içi günlerin ortalaması, 2024', [2024, 10, 15]],
+    hsonu: ['Hafta sonu', 'Hafta sonu günlerinin ortalaması, 2024', [2024, 10, 13]],
+    cum: ['Cuma', 'Cuma günlerinin ortalaması, 2024', [2024, 10, 18]],
+    ramazan: ['Ramazan', 'Ramazan’da hafta içi, 2024', [2024, 3, 26]],
+    kar: ['Kar fırtınası', '24 Ocak 2022, Pazartesi', [2022, 1, 24]],
+    yasak: ['Sokağa çıkma yasağı', '12 Nisan 2020, Pazar', [2020, 4, 12]],
+    mart8: ['8 Mart 2024', 'Ramazan’dan önceki son cuma', [2024, 3, 8]],
+  },
+  kar: [
+    0.21, 0.24, 0.21, 0.21, 0.21, 0.14, 0.07, 0.07, 0, 0.07, 0, 0, 0.07, 0.14, 0.07, 0, 0, 0, 0.04, 0.07, 0.07, 0.49, 0.74, 0.74,
+  ], // ERA5, 24 Ocak 2022, cm/saat
+  disarida: 'Silivri, Çatalca, Şile ve Adalar',
+};

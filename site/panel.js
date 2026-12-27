@@ -130,7 +130,7 @@ export function egriCiz() {
       return t;
     };
   s.innerHTML =
-    `<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y(0.7)}" y2="${y(1)}"><stop offset="0" stop-color="#ed1b24"/><stop offset=".4" stop-color="#ff7a2e"/><stop offset=".72" stop-color="#f2dcae"/><stop offset="1" stop-color="#8fc2cc"/></linearGradient><clipPath id="k"><rect width="${w}" height="${h}"/></clipPath></defs><g clip-path="url(#k)">${st.gun !== 'hici' ? `<path d="${ters(n)}" fill="none" stroke="#f4efe6" stroke-opacity=".35" stroke-dasharray="3 4"/>` : ''}<path d="${ters(a)}L${w * 1.03} ${h}L${-w * 0.03} ${h}Z" fill="url(#g)" opacity=".22"/><path d="${ters(a)}" fill="none" stroke="url(#g)" stroke-width="2.5"/></g>` +
+    `<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y(0.7)}" y2="${y(1)}"><stop offset="0" stop-color="#c4122f"/><stop offset=".4" stop-color="#ff9a3d"/><stop offset=".72" stop-color="#f2dcae"/><stop offset="1" stop-color="#8fc2cc"/></linearGradient><clipPath id="k"><rect width="${w}" height="${h}"/></clipPath></defs><g clip-path="url(#k)">${st.gun !== 'hici' ? `<path d="${ters(n)}" fill="none" stroke="#f4efe6" stroke-opacity=".35" stroke-dasharray="3 4"/>` : ''}<path d="${ters(a)}L${w * 1.03} ${h}L${-w * 0.03} ${h}Z" fill="url(#g)" opacity=".22"/><path d="${ters(a)}" fill="none" stroke="url(#g)" stroke-width="2.5"/></g>` +
     [0, 3, 6, 9, 12, 15, 18, 21]
       .map(k => `<text x="${(k / 24) * w}" y="${h + 16}"${k ? ' text-anchor="middle"' : ''}>${String(k).padStart(2, '0')}</text>`)
       .join('') +
@@ -139,7 +139,7 @@ export function egriCiz() {
 }
 export function kartCiz() {
   const k = $('#kart');
-  $('#evkart').hidden = !st.ev;
+  $('#evkart').hidden = !st.ev || !!st.ev.plan;
   $('#kartev').hidden = !!st.son || !st.org;
   $('#evdon').hidden = !(st.evSakla && st.org && st.son && st.org.n === st.evSakla.org && st.son.n === st.evSakla.son);
   $('#semtkart').hidden = st.kip !== 'semt' || !!st.ev || document.body.classList.contains('turda');
@@ -375,8 +375,8 @@ export function lejant() {
         ? [
             ['#33687a', cev('+%0')],
             ['#f5d699', cev('+%40')],
-            ['#ff7326', cev('+%70')],
-            ['#e61029', cev('+%100')],
+            ['#ff8f33', cev('+%70')],
+            ['#c01030', cev('+%100')],
           ]
             .map(([r, y]) => `<div><i style="background:${r}"></i>${y}</div>`)
             .join('')
@@ -386,8 +386,8 @@ export function lejant() {
             ? [
                 ['#7fb0bd', cev('açık')],
                 ['#f2dcae', ''],
-                ['#ff7829', ''],
-                ['#ed1b24', cev('yavaş¦lejant')],
+                ['#ff9a3d', ''],
+                ['#c4122f', cev('yavaş¦lejant')],
               ]
                 .map(([r, y]) => `<div><i style="background:${r}"></i>${y || '&nbsp;'}</div>`)
                 .join('')
@@ -395,7 +395,7 @@ export function lejant() {
                 ['#ffb040', '15'],
                 ['#fb5638', '30'],
                 ['#b0388a', '45'],
-                ['#5b4aa3', cev('60 dk')],
+                ['#2f6fb5', cev('60 dk')],
               ]
                 .map(([r, y]) => `<div><i style="background:${r}"></i>${y}</div>`)
                 .join('');

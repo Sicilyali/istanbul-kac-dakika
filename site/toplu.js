@@ -12,7 +12,8 @@ const GIR = { r: 3, m: 3, b: 1.5, t: 1, v: 1, o: 0 },
   RENK = '#e0605e';
 export class Toplu {
   // R: { ist, hat } raylı ağ (hat.json). O: { durak, hat } İETT (otobus.json). yavas(x, y, saat, gün): o noktada yolun geceye göre kaç kat uzadığı
-  constructor(R, O, yavas) {
+  // ters: bütün hatlar geriye işler; ulas(iş) o zaman her yerden işe gelişi verir
+  constructor(R, O, yavas, { ters = false, hatGecis = [] } = {}) {
     this.nr = R.ist.length;
     const X = [],
       Y = [];
@@ -35,13 +36,24 @@ export class Toplu {
           son = h[6].at(-1),
           s = ters ? h[6].map(v => son - v).reverse() : h[6];
         let kp = [];
-        for (let i = 0; i + 1 < D.length; i++)
-          if (h[1] === 'b' && [R.ist[D[i]][0], R.ist[D[i + 1]][0]].sort().join() === '15 Temmuz Şehitler Köprüsü,Zincirlikuyu')
-            kp = [[i, 0]];
+        for (const [tur, p, q, g] of hatGecis)
+          if (h[1] === tur)
+            for (let i = 0; i + 1 < D.length; i++) {
+              const [a, z] = [R.ist[D[i]][0], R.ist[D[i + 1]][0]];
+              if ((a === p && z === q) || (a === q && z === p)) kp = [[i, g]];
+            }
         H.push({ hat: h, tur: h[1], D, s, kp, ar: h[3], bas: h[1] === 'b' ? 0 : 6, bit: h[1] === 'b' ? 24 : 24 });
       }
     for (const [ad, ar, bas, bit, D, ds, kp] of O.hat)
       H.push({ hat: [ad, 'o', RENK], tur: 'o', D: D.map(i => i + this.nr), ds, kp, ar: [ar, ar], bas, bit });
+    if (ters)
+      for (const h of H) {
+        const n = h.D.length;
+        h.D = h.D.slice().reverse();
+        if (h.s) h.s = h.s.map(v => h.s.at(-1) - v).reverse();
+        if (h.ds) h.ds = [0, ...h.ds.slice(1).reverse()];
+        h.kp = h.kp.map(([j, g]) => [n - 2 - j, g]);
+      }
     // durak -> [hat, sıra]; komşu duraklar için kare ızgara
     const L = (this.L = Array.from({ length: this.n }, () => []));
     H.forEach((h, k) =>
@@ -55,6 +67,7 @@ export class Toplu {
       (this.iz.get(k) || this.iz.set(k, []).get(k)).push(i);
     }
     this.yavas = yavas;
+    this.ters = ters;
     this.sure = [];
     this.kom = new Array(this.n);
   }
@@ -105,6 +118,14 @@ export class Toplu {
     }
     return (B[no] = T);
   }
+  aralik(h, saat, yogun = (saat > 6 && saat < 10) || (saat > 15 && saat < 20)) {
+    return h.tur === 'b' && saat < 5 ? 20 : h.ar[yogun ? 0 : 1];
+  }
+  // ters ağda yolun gerçekte ilk aracı en son bulunur: beklemesi 20 değil 12 dakikayla sınırlıdır
+  fazlaBek(U, no) {
+    const b = this.ters ? this.aralik(this.H[no], U.saat) / 2 : 0;
+    return Math.min(20, b) - Math.min(12, b);
+  }
   calisir(h, s) {
     return h.bit > h.bas ? s + 1 > h.bas && s < h.bit : s + 1 > h.bas || s < h.bit;
   }
@@ -146,7 +167,7 @@ export class Toplu {
         if (!this.calisir(h, saat)) continue;
         const S = this.sureler(h, saat, gun),
           D = h.D,
-          bek = Math.min(k ? 20 : 12, (h.tur === 'b' && saat < 5 ? 20 : h.ar[yogun ? 0 : 1]) / 2),
+          bek = Math.min(k || this.ters ? 20 : 12, this.aralik(h, saat, yogun) / 2),
           gir = GIR[h.tur] + bek;
         let b = -1,
           bt = 1e9,
@@ -213,7 +234,8 @@ export class Toplu {
     const C = this.cevre(x, y, ...EN);
     U.K.forEach((q, k) => {
       for (const [s, m] of C) {
-        const t = q.T[s] + m;
+        if (q.T[s] > 1e8) continue;
+        const t = q.T[s] + m - this.fazlaBek(U, q.hat[s]);
         if (t + k * AKTARMA < en && q.C[s] + m <= ENCOK) {
           en = t + k * AKTARMA;
           r = [t, [k, s], q.C[s] + m];

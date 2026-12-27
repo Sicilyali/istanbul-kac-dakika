@@ -5,11 +5,12 @@ import zlib from 'zlib';
 import { Worker, isMainThread, parentPort, workerData } from 'worker_threads';
 import { fileURLToPath } from 'url';
 import { ac, Ag } from '../site/hesap.js';
+import { SEHIR } from '../site/sehir.js';
 const K = new URL('../site/', import.meta.url),
   oku = f => fs.readFileSync(new URL(f, K)),
   b = JSON.parse(oku('veri.json')),
   h = zlib.gunzipSync(Buffer.from(JSON.parse(oku('veri-paket.json')).gzip, 'base64')),
-  a = new Ag(ac(h.buffer.slice(h.byteOffset, h.byteOffset + h.length), b), b);
+  a = new Ag(ac(h.buffer.slice(h.byteOffset, h.byteOffset + h.length), b), b, SEHIR);
 const S = JSON.parse(oku('semt.json')).map(s => ({ ad: s[0], n: a.yakin(s[2], s[3]) })),
   n = S.length;
 a.bogaz();

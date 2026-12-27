@@ -58,7 +58,7 @@ export const paylasAdres = () =>
 let adresS = 0; // adres çubuğu ekrandaki yolu izler
 export function adresYaz() {
   clearTimeout(adresS);
-  if (window.claude || document.body.classList.contains('acilis')) return;
+  if (window.claude || st.gizli || document.body.classList.contains('acilis')) return;
   adresS = setTimeout(() => {
     const v = st.org && (st.kip === 'erisim' || st.kip === 'buk') && tur < 0;
     if (v || location.hash)

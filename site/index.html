@@ -85,7 +85,7 @@
 </nav>
 <div id="lejant"></div>
 
-<div id="alet"><button type="button" id="dil" lang="en">EN</button><button type="button" id="hikaye">Hikâyeler</button><button type="button" id="yakin" aria-label="Yaklaş">+</button><button type="button" id="uzak" aria-label="Uzaklaş">−</button><button type="button" id="basla" aria-label="Başlangıç görünümü">⌂</button><button type="button" id="hakkinda" aria-label="Veri hakkında">i</button></div>
+<div id="alet"><button type="button" id="menu">Menü</button><button type="button" id="dil" lang="en">EN</button><button type="button" id="hikaye">Hikâyeler</button><button type="button" id="yakin" aria-label="Yaklaş">+</button><button type="button" id="uzak" aria-label="Uzaklaş">−</button><button type="button" id="basla" aria-label="Başlangıç görünümü">⌂</button><button type="button" id="hakkinda" aria-label="Veri hakkında">i</button></div>
 
 <footer id="zaman">
   <button id="oynat" type="button" aria-label="Oynat"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></button>
@@ -97,7 +97,19 @@
   <h1>İstanbul kaç dakika?</h1>
   <p id="girissoz">Haritalar kilometreyi çizer. Bu harita dakikayı çiziyor.</p>
   <p id="yukle"><span id="dolu"></span></p>
-  <div id="girisdugme" hidden><button type="button" id="goster">Göster</button><button type="button" id="gec">Kendim gezeceğim</button></div>
+  <div id="girisdugme" hidden>
+    <h2 id="isbas" tabindex="-1">Ne öğrenmek istiyorsunuz?</h2>
+    <ul id="isler"></ul>
+    <div id="gelismis"><h3>Gelişmiş analiz</h3><button type="button" id="goster">Hikâyeleri izle</button><button type="button" id="gec">Haritada serbest gez</button></div>
+  </div>
+</section>
+
+<section id="plan" hidden aria-labelledby="planbas">
+  <div id="planust"><button type="button" id="planmenu">‹ Menü</button><button type="button" id="planharita" aria-pressed="false" hidden>Haritayı gör</button></div>
+  <h2 id="planbas" tabindex="-1"></h2>
+  <p id="plansoz"></p>
+  <form id="planform"></form>
+  <div id="plansonuc" aria-live="polite"></div>
 </section>
 
 <section id="tur" hidden aria-live="polite">

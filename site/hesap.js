@@ -1,6 +1,5 @@
 // Hesap çekirdeği: veriyi açar, yol sürelerini ve "buradan kaç dakika" sorusunu hesaplar.
 // Süre = parça uzunluğu / (parçanın gece hızı x o hücrenin o saatteki hız oranı)
-import { AYAR } from './ayar.js';
 export function ac(tampon, bilgi) {
   const T = { u1: Uint8Array, i2: Int16Array, u2: Uint16Array, f4: Float32Array },
     d = {};
@@ -22,8 +21,10 @@ const AYAR_GUN = {
   AYAR_SON = { hsonu: 'hsonu', yasak: 'hsonu', cmt: 'hsonu', paz: 'hsonu' },
   YAVAS_GUN = ['hici', 'cum', 'hsonu', 'ramazan', 'guncel'];
 export class Ag {
-  ayar = AYAR; // null: ayarsız, İBB'nin ölçtüğü gibi
-  constructor(d, b) {
+  // sehir (sehir.js): { ayar, merkez, gecis }. ayar null ise hızlar ölçüldüğü gibidir
+  constructor(d, b, sehir) {
+    this.sehir = sehir;
+    this.ayar = sehir.ayar;
     this.d = d;
     this.b = b;
     this.E = d.yn.length;
@@ -31,10 +32,11 @@ export class Ag {
     const { NX, NY } = b,
       U = 1.25;
     this.hucre = NX * NY;
-    // ayar bölgesi: Taksim'e 6 km'den yakın hücre merkez (4), 10 km'den uzak çevre (0), arası kademeli. Çizelgedeki yer = bölge x 256
+    const { orta, ic, dis } = sehir.merkez;
+    // ayar bölgesi: ic’ten yakın hücre merkez (4), dis’tan uzak çevre (0), arası kademeli. Çizelgedeki yer = bölge x 256
     this.bolge = Uint16Array.from({ length: this.hucre }, (_, h) => {
-      const m = Math.hypot(b.x0 + ((h % NX) + 0.5) * b.dx + 1000, b.y0 + (Math.floor(h / NX) + 0.5) * b.dy - 1000);
-      return Math.round(Math.min(1, Math.max(0, (10000 - m) / 4000)) * 4) * 256;
+      const m = Math.hypot(b.x0 + ((h % NX) + 0.5) * b.dx - orta[0], b.y0 + (Math.floor(h / NX) + 0.5) * b.dy - orta[1]);
+      return Math.round(Math.min(1, Math.max(0, (dis - m) / (dis - ic))) * 4) * 256;
     });
     // her yol parçasının geçtiği hücreler
     this.bas = new Uint32Array(this.E + 1);
@@ -167,7 +169,7 @@ export class Ag {
         m = Math.hypot(a - x, b - y);
       if (m <= r && this.sokak[i]) L.push([i, (m * 1.3) / 333, a, b]);
     }
-    this.suVar(x, y, x, y);
+    if (!this.kiyi) this.suVar(x, y, x, y);
     const Y = [];
     for (let i = 0, k = this.kiyi; i < k.length; i += 4)
       if (
@@ -217,8 +219,9 @@ export class Ag {
   dugum(n) {
     return [this.d.dn[n * 2] * 1.25, this.d.dn[n * 2 + 1] * 1.25];
   }
-  // Dijkstra: baslangictan bütün düğümlere dakika
-  ulas(bas, w, iz) {
+  // Dijkstra: baslangictan bütün düğümlere dakika. an = [saat, yön] verilirse w 24 saatin dizisidir: her yola o an oradan
+  // geçilen saatin hızıyla girilir (yön 1: saatinde çıkış, ileri; −1: saatinde varış, ulasTers ile geriye)
+  ulas(bas, w, iz, an) {
     const T = new Float64Array(this.N).fill(1e9),
       Y = iz ? new Int32Array(this.N).fill(-1) : null,
       q = [],
@@ -262,9 +265,18 @@ export class Ag {
         qt[i] = st;
       }
       if (t > T[n]) continue;
+      let w1 = w,
+        w2 = null,
+        f = 0;
+      if (an) {
+        const [i, j, k] = dogrusal((an[0] + (an[1] * t) / 60 + 48) % 24);
+        w1 = w[i];
+        w2 = w[j];
+        f = k;
+      }
       for (let k = this.kom[n]; k < this.kom[n + 1]; k++) {
         const m = this.kn[k],
-          y = t + w[this.ke[k]];
+          y = t + (w2 ? w1[this.ke[k]] * (1 - f) + w2[this.ke[k]] * f : w1[this.ke[k]]);
         if (y < T[m]) {
           T[m] = y;
           if (Y) Y[m] = this.ke[k] * 2 + (this.d.yd[this.ke[k] * 2] === n ? 0 : 1);
@@ -277,7 +289,8 @@ export class Ag {
   // Boğaz geçişleri ve iki yaka: geçişler çıkarılınca ağ iki parçaya ayrılır
   bogaz() {
     if (this.kita) return;
-    const { yp, yt, yd, yl } = this.d;
+    const { yp, yt, yd, yl } = this.d,
+      { kopru, tunel } = this.sehir.gecis;
     this.gecis = [];
     for (let e = 0; e < this.E; e++) {
       const a = this.bas[e],
@@ -295,8 +308,9 @@ export class Ag {
         }
       if (kop) {
         y /= n;
-        this.gecis.push([e, y < 5000 ? 0 : y < 12000 ? 1 : 3]);
-      } else if (yt[e] & 8 && yl[e] > 4500 && Math.min(x1, x2) < -1500 && Math.max(x1, x2) > 1500) this.gecis.push([e, 2]);
+        this.gecis.push([e, kopru.find(k => y < k[0])[1]]);
+      } else if (yt[e] & 8 && yl[e] > tunel.uzun && Math.min(x1, x2) < -tunel.x && Math.max(x1, x2) > tunel.x)
+        this.gecis.push([e, tunel.no]);
     }
     const u = new Int32Array(this.N).map((_, i) => i),
       bul = i => {
@@ -308,7 +322,7 @@ export class Ag {
     this.kita = u.map((_, i) => bul(i));
   }
   // hedefe her düğümden kaç dakika (ters yönde arama)
-  ulasTers(son, w) {
+  ulasTers(son, w, varis) {
     if (!this.tk) {
       const s = new Uint32Array(this.N + 1),
         t = this.d.yt,
@@ -338,7 +352,7 @@ export class Ag {
     const o = { kom: this.kom, kn: this.kn, ke: this.ke };
     Object.assign(this, this.tk);
     try {
-      return this.ulas(son, w).T;
+      return this.ulas(son, w, false, varis === undefined ? undefined : [varis, -1]).T;
     } finally {
       Object.assign(this, o);
     }

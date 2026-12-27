@@ -1,6 +1,7 @@
 // Düğmeler, arama kutusu, klavye
 import { kiyasCiz } from './kiyas.js';
 import { cev } from './dil.js';
+import { SEHIR } from './sehir.js';
 import { $, GUN, st, ortak, GECIS } from './durum.js';
 import { canli, canliOku, tekGun, MESAI } from './zaman.js';
 import { yenidenHesapla, kapaliKoy } from './sureler.js';
@@ -12,6 +13,7 @@ import { evAc, evBirak, evIs, evHesap, evYaz, evSec, evYol } from './ev.js';
 import { kazaKoy, orgKoy, sonKoy, temizle, tikla } from './secim.js';
 import { indeksAc } from './indeks.js';
 import { resimYap, paylasAdres, baglantiAc, resimKaydet } from './paylas.js';
+import { gorevKur, gorevKac } from './gorev.js';
 import { tur, git, turGit, turBaslat, turBitir } from './hikaye.js';
 
 export const sade = s =>
@@ -20,6 +22,17 @@ export const sade = s =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/ı/g, 'i');
+export function yerAra(metin) {
+  const s = sade(metin.trim());
+  return s.length < 2
+    ? []
+    : ortak.yerler
+        .map(y => [y, sade(y.tr && y.tr !== y.ad ? `${y.ad} ${y.tr}` : y.ad)])
+        .filter(([, n]) => n.includes(s))
+        .sort((p, q) => q[1].startsWith(s) - p[1].startsWith(s) || q[0].o - p[0].o || p[1].length - q[1].length)
+        .slice(0, 6)
+        .map(p => p[0]);
+}
 export function arayuz() {
   const gk = $('#gunler');
   for (const g in GUN) {
@@ -77,7 +90,7 @@ export function arayuz() {
     x.onclick = () => {
       const p = Object.fromEntries(
         new Intl.DateTimeFormat('en-GB', {
-          timeZone: 'Europe/Istanbul',
+          timeZone: SEHIR.saatDilimi,
           weekday: 'short',
           hour: '2-digit',
           minute: '2-digit',
@@ -321,15 +334,7 @@ export function arayuz() {
   a.oninput = () => {
     const s = sade(a.value.trim());
     bos = s.length > 1;
-    bul =
-      s.length < 2
-        ? []
-        : ortak.yerler
-            .map(y => [y, sade(y.tr && y.tr !== y.ad ? `${y.ad} ${y.tr}` : y.ad)])
-            .filter(([, n]) => n.includes(s))
-            .sort((p, q) => q[1].startsWith(s) - p[1].startsWith(s) || q[0].o - p[0].o || p[1].length - q[1].length)
-            .slice(0, 6)
-            .map(p => p[0]);
+    bul = yerAra(a.value);
     sec = 0;
     ciz();
   };
@@ -353,6 +358,7 @@ export function arayuz() {
   addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       if (tur >= 0) turBitir();
+      else if (gorevKac()) return;
       else if (st.ev) st.ev.sec ? evSec(null) : $('#evkapat').click();
       else if (st.kip === 'semt' && st.semt) semtSec(null);
       else ucusBitir();
@@ -374,5 +380,6 @@ export function arayuz() {
   $('#turileri').onclick = () => turGit(tur + 1);
   $('#turgeri').onclick = () => turGit(tur - 1);
   $('#turkapat').onclick = turBitir;
+  gorevKur();
   lejant();
 }

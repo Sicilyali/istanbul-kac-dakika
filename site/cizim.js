@@ -183,10 +183,11 @@ function kaydir(dt) {
   let x = 0,
     y = 0;
   if (!ac) {
-    if (w > 760) x = -Math.min(w * 0.13, 190);
+    if (w > 760 && st.ev?.plan) x = -220;
+    else if (w > 760) x = -Math.min(w * 0.13, 190);
     else {
       const u = $('#ust').getBoundingClientRect().bottom,
-        k = tu ? $('#tur') : st.ev ? $('#evkart') : st.kip === 'semt' ? $('#semtkart') : $('#kart'),
+        k = tu ? $('#tur') : st.ev?.plan ? $('#plan') : st.ev ? $('#evkart') : st.kip === 'semt' ? $('#semtkart') : $('#kart'),
         a0 = u + 8,
         a = k.hidden || (ortak.ucak && !tu) ? h - 140 : k.getBoundingClientRect().top;
       y = h / 2 - (u + a) / 2;
@@ -237,7 +238,7 @@ export function etiketKur() {
   for (const t of [15, 30, 45, 60]) ekle(t + cev(' dakika'), 0, 0, 3, 'halka').dk = t;
   st.orgE = ekle('', 0, 0, 9, 'nokta');
   st.sonE = ekle('', 0, 0, 8, 'nokta varis');
-  st.semE = [0, 1, 2, 3].map(i => {
+  st.semE = [0, 1, 2, 3, 4, 5, 6].map(i => {
     const q = ekle('', 0, 0, i ? 7 - i * 0.1 : 8.6, i ? 'sut' : 'sut secili');
     q.ad = '';
     q.s = 1;
@@ -338,9 +339,10 @@ export function yakinlas(k) {
   };
 }
 export function girisKapat() {
+  if ($('#giris').hidden) return;
   $('#giris').classList.add('git');
   document.body.classList.remove('acilis');
-  setTimeout(() => ($('#giris').hidden = true), 900);
+  setTimeout(() => $('#giris').classList.contains('git') && ($('#giris').hidden = true), 900);
   boyut();
   oynat(!az);
 }

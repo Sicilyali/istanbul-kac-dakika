@@ -1,0 +1,158 @@
+// Ana ekrandaki yedi soru: gerçek yazma ve tıklamayla örnek senaryolar. node test/gorev.js 390 844 1 iki|diger
+const [, , w, h, tel, bolum] = process.argv;
+let ok = 0;
+const kotu = [],
+  den = (a, s) => (s ? ok++ : kotu.push(a));
+require('./cek.js')(
+  async p => {
+    const dis = [];
+    p.on('request', q => !/localhost|^blob|^data/.test(q.url()) && dis.push(q.url()));
+    await p.evaluate(() => {
+      const G = __uyg.G;
+      G.R.setPixelRatio(0.2);
+      G.duvar.geometry.instanceCount = 300;
+      G.cati.geometry.setDrawRange(0, 900);
+      G.zemin.geometry.setDrawRange(0, 3000);
+      G.halo.material.visible = false;
+    });
+    const I = p.locator('#plan input[type=search]'),
+      yaz = async (i, m) => {
+        await I.nth(i).fill(m);
+        await p.keyboard.press('Enter');
+      },
+      S = () => p.locator('#plansonuc').innerText(),
+      bekle = re =>
+        p.waitForFunction(r => new RegExp(r).test(document.querySelector('#plansonuc').innerText), re.source, { timeout: 20000 }),
+      dk = t => [...t.matchAll(/gidiş (\d+), dönüş (\d+)/g)].map(m => [+m[1], +m[2]]);
+    den('yedi soru', (await p.locator('#isler button').count()) === 7);
+    den('yatay taşma yok', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    if (bolum === 'iki') {
+      await p.click('[data-is=iki]');
+      den('boş formda sonuç yok', (await S()) === '');
+      await yaz(0, 'levent');
+      await yaz(2, 'kozyata');
+      await bekle(/semt ikisinin/);
+      const n = parseInt(await S());
+      den('semt sayısı ' + n, n > 100 && n < 500);
+      den('beş sonuç', (await p.locator('.sonuclar button').count()) === 5);
+      den(
+        'hepsi sınır içinde',
+        dk(await S()).every(q => Math.max(...q) <= 45),
+      );
+      den(
+        'harita: ilk beş sarı, ötekiler mavi',
+        await p.evaluate(() => {
+          const s = __uyg.semt;
+          return s.filter(q => q.boy === 1).length === 5 && s.filter(q => q.boy > 0).length > 100;
+        }),
+      );
+      const ilk = await p.locator('.sonuclar').innerText();
+      await p.locator('#plansonuc .ikili button').nth(2).click();
+      await p.waitForFunction(t => document.querySelector('.sonuclar').innerText !== t, ilk);
+      const [a, b] = dk(await S());
+      den(`dengeli: ${a} ile ${b}`, Math.abs(a[0] + a[1] - b[0] - b[1]) / 2 < 5);
+      // yıllık zaman
+      await yaz(1, 'esenler');
+      await yaz(3, 'pendik');
+      await bekle(/İki kişinin toplamı/);
+      await p.locator('.sonuclar button').first().click();
+      await p.waitForSelector('.secilen');
+      const T = await p.locator('.secilen table').first().innerText(),
+        y = T.match(/Yılda\s+([\d.]+) saat\s+([\d.]+) saat\s+−([\d.]+) saat/);
+      den('yıllık tablo: şimdi − yeni = fark', y && +y[1] - +y[2] === +y[3]);
+      den('kötü gün var', /kötü günde gidiş \d+/.test(await S()));
+      den('odak seçilende', await p.evaluate(() => document.activeElement.closest('.secilen') !== null));
+      // imkânsız istek
+      await p.keyboard.press('Escape');
+      await p.waitForSelector('.sonuclar');
+      await yaz(0, 'beylikdüzü m');
+      await yaz(2, 'tuzla');
+      for (const i of [0, 1])
+        await p
+          .locator('#plan input[type=range]')
+          .nth(i)
+          .evaluate(e => {
+            e.value = 20;
+            e.dispatchEvent(new Event('input'));
+          });
+      await bekle(/sığan semt yok/);
+      den('imkânsızda semt önerilmez', (await p.locator('.sonuclar').count()) === 0);
+      den('imkânsızda sütun yok', await p.evaluate(() => __uyg.semt.every(s => !s.boy)));
+      const o = p.locator('.oneriler button').last();
+      den('öneri var', (await o.count()) === 1);
+      await o.click();
+      await bekle(/ikisinin de süresine sığıyor/);
+      den('öneri uygulanınca semt çıkar', parseInt(await S()) > 0);
+      // gizlilik
+      den('adrese yazılmaz', await p.evaluate(() => !location.hash));
+      den('saklanmaz', await p.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0 && !document.cookie));
+      den('dışarı istek yok: ' + dis.join(), dis.length === 0);
+      // haritaya geçiş
+      await p.locator('.sonuclar button').first().click();
+      await p.waitForSelector('.secilen');
+      const g = dk(await S())[0][0];
+      await p.locator('.dugmeler button').first().click();
+      await p.waitForFunction(() => __uyg.sure.filter(x => x).length === 24);
+      const m = await p.evaluate(() => [__uyg.sure[8], __uyg.st.kip, document.querySelector('#plan').hidden, location.hash]);
+      den(`haritadaki yol paneldekine yakın: ${g} / ${m[0].toFixed(0)}`, Math.abs(m[0] - g) <= 5 + g * 0.1);
+      den('harita açılır, panel kapanır', m[1] === 'erisim' && m[2]);
+      await p.waitForTimeout(700);
+      den('yol da adrese yazılmaz', await p.evaluate(() => !location.hash));
+    } else {
+      const sor = async is => {
+        if (await p.locator('#plan').isVisible()) await p.click('#planmenu');
+        await p.click(`[data-is=${is}]`);
+      };
+      await sor('yakin');
+      await yaz(0, 'maslak');
+      await bekle(/semt sürenize sığıyor/);
+      den('tek kişide ölçüt düğmesi yok', (await p.locator('#plansonuc .ikili').count()) === 0);
+      const ar = parseInt(await S());
+      await p.locator('#planform .ikili button').nth(1).click();
+      await p.waitForFunction(n => parseInt(document.querySelector('#plansonuc').innerText) !== n, ar);
+      den('toplu taşıma ayrı sonuç', /Tarife/.test(await p.locator('.dayanak').textContent()));
+      await p.locator('#planform .ikili button').nth(0).click();
+      await sor('tasin');
+      den('girilen iş durur', (await I.nth(0).inputValue()).startsWith('Maslak'));
+      await yaz(1, 'beylikdüzü m');
+      await yaz(2, 'mecidiye');
+      await bekle(/saat kazanır/);
+      den('taşınma tablosu', (await p.locator('#plansonuc tbody tr').count()) === 3);
+      await yaz(2, 'beylikdüzü m');
+      await bekle(/İki yer aynı/);
+      await sor('kac');
+      await bekle(/Kötü güne de yetişmek/);
+      const c = await S(),
+        s = c.match(/\d\d:\d\d/g).map(t => t.split(':')[0] * 60 + +t.split(':')[1]);
+      den('kötü gün çıkışı daha erken: ' + s, s[0] <= s[1] && s[1] < 540 && s[0] > 360);
+      await sor('arac');
+      await bekle(/Otomobil süresinde park/);
+      den('iki çubuk', (await p.locator('.cubuklar li').count()) === 2);
+      await sor('bulus');
+      await yaz(0, 'taksim');
+      await yaz(1, 'kozyata');
+      await bekle(/semtinde buluşursunuz/);
+      den('buluşma listesi', (await p.locator('.sonuclar li').count()) === 5);
+      await sor('sure');
+      await bekle(/30 dakikada/);
+      den('kişi sayısı', /yaklaşık [\d,]+ milyon kişi/.test(await S()));
+      // bilinmeyen yer
+      await I.nth(0).fill('qqqq');
+      den('bulunamadı der', /Bulunamadı/.test(await p.locator('#plan .uyari').first().textContent()));
+      den('eski sonuç silinir', await p.waitForFunction(() => !document.querySelector('#plansonuc').innerText).then(() => true));
+      // eski görünümler duruyor
+      await p.keyboard.press('Escape');
+      await p.click('#gec');
+      den('serbest harita', (await p.locator('#kip').isVisible()) && !(await p.locator('#plan').isVisible()));
+      await p.click('#kip [data-kip=semt]');
+      den('Semtler görünümü çalışır', await p.locator('#semtkart').isVisible());
+      await p.click('#semtis');
+      den('eski “Nerede otursam?” çalışır', await p.locator('#evkart').isVisible());
+      await p.keyboard.press('Escape');
+    }
+    den('yatay taşma yok (sonda)', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    console.log('EKRAN gorev', bolum, w, h, 'geçen', ok, 'kalan', kotu.length, kotu);
+    if (kotu.length) process.exitCode = 1;
+  },
+  { w: +w, h: +h, tel: +tel },
+);

@@ -10,9 +10,12 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 
 ## Neler sorabilirsiniz?
 
+- **İki kişi için ortak yaşam bölgesi neresi?** Her kişi için ayrı iş yeri, ulaşım türü, saat, gün ve en uzun yol süresi. İkisine de sığan semtler üç ölçüte göre sıralanır: en az toplam yol, en kısa “en uzun yol”, denge. Sığan yer yoksa hangi koşulun ne kadar değişmesi gerektiğini söyler.
+- **Taşınırsam yılda kaç saat kazanırım?** Şimdiki ev ile yeni yer arasında günlük, haftalık ve yıllık fark.
+- **İşime yakın nerede yaşayabilirim? Kaçta çıkmalıyım? Nerede buluşalım?** Yöntem ve sınırlar: [ürün raporu](belgeler/urun-raporu.md). Girilen yerler saklanmaz ve sayfadan çıkmaz.
 - **30 dakikada nereye varırım?** Her saat için 15, 30, 45 ve 60 dakikalık alan ve yarım saatte kaç kişinin oturduğu yere ulaşıldığı: Taksim’den 04’te yaklaşık 9,9 milyon, 18’de 1,8 milyon. “Şehri bük” haritayı dakikaya göre yeniden çizer.
 - **Araba mı, toplu taşıma mı?** 1.223 İETT hat yönü ile 27 raylı, metrobüs ve vapur hattında kapıdan kapıya süre.
-- **Kaçta çıkmalıyım? Hangi köprü? Nerede buluşalım? Nerede otursam?**
+- **Hangi köprü?** Dört Boğaz geçişinin dakikaları yan yana.
 
 <details><summary>Bütün özellikler</summary>
 
@@ -56,8 +59,9 @@ Sonra tarayıcıda `http://localhost:8080`. Testler: `npm test`; sayfa testleri 
 
 | Klasör | İçinde |
 |:--|:--|
-| `site/` | Sayfa. `hesap.js` süreler ve rotalar, `toplu.js` toplu taşıma, `sahne.js` 3B sahne; arayüz `uygulama.js`'ten başlayıp konu konu dosyalara ayrılır (`panel`, `semtler`, `ev`, `hikaye` …). `dil.js` ve `en.js` İngilizce |
+| `site/` | Sayfa. `sehir.js` İstanbul'a özgü ayarlar, `hesap.js` süreler ve rotalar, `plan.js` ortak yaşam alanı ve zaman maliyeti, `gorev.js` ana ekrandaki sorular, `toplu.js` toplu taşıma, `sahne.js` 3B sahne; arayüz `uygulama.js`'ten başlayıp konu konu dosyalara ayrılır (`panel`, `semtler`, `ev`, `hikaye` …). `dil.js` ve `en.js` İngilizce |
 | `veri/` | Ham veriden sayfanın verisini üreten Python betikleri |
+| `belgeler/` | Ürün raporu, yöntem, sınırlar, veri lisansları |
 | `test/` | Doğruluk ve işlev testleri |
 
 Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-speed/` altına, Overture katmanları `ov/` altına indirilir (`overturemaps download`, yollar için kutu 28.4,40.78,29.5,41.32). Betikler sırayla çalışır: `kup`, `ag`, `zemin`, `hiz`, `paket`, `paketle`; ardından `semt.mjs`, `hat`, `otobus`, `guncel`, `kaza`, `hastane`, `yil`, `kapali.mjs`, `olcu`, `nufus`, `nufus.mjs`. `ayar.mjs` değişirse `semt.mjs`, `kapali.mjs` ve `olcu` yeniden çalıştırılır.
@@ -79,9 +83,9 @@ Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-sp
 - Yollar, binalar, kıyı: © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright) ([ODbL](https://opendatacommons.org/licenses/odbl/); yol ağı ve bina verisi, yani `veri-paket.json`, ve `nufus.json` bu lisansla paylaşılır) ve [Overture Maps](https://overturemaps.org).
 - Nüfus: [WorldPop](https://www.worldpop.org) R2025A (2025), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.tr), değiştirildi; ilçe toplamları TÜİK ADNKS 2025 ([derleme](https://www.nufusu.com/il/istanbul-nufusu)); ilçe sınırları [geoBoundaries](https://www.geoboundaries.org), © OpenStreetMap katkıcıları, ODbL.
 - Süre ayarı ve karşılaştırma: [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/), © TomTom International BV, Aralık 2026’da okundu. Kaynak gösterilerek [yalnız ticari olmayan kullanıma](https://www.tomtom.com/traffic-index/press/) izin verir. TomTom’un bu projeyle bağı yoktur.
-- Yükseklik: Terrain Tiles. Kar yağışı: ERA5, Copernicus İklim Değişikliği Servisi.
+- Yükseklik: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles), © Mapzen, OpenStreetMap ve [diğerleri](https://github.com/tilezen/joerd/blob/master/docs/attribution.md); Avrupa için EU-DEM, Copernicus verisiyle üretilmiştir. Kar yağışı: ERA5, Copernicus İklim Değişikliği Servisi.
 - Fikir: Narinthon Yangngam, [Bangkok, 99 cameras](https://github.com/fournarin/bkk-cctv-dsde). Kod ve hesap baştan yazıldı.
 
 ## Lisans
 
-Kod [MIT](LICENSE) lisanslıdır. TomTom Traffic Index’ten gelen ya da onunla hesaplanan sayılar ve görseller MIT kapsamında değildir ve TomTom’dan izin alınmadan ticari amaçla kullanılmamalıdır; dosya listesi ve haritayı bu ayar olmadan çalıştırma adımları [NOTICE](NOTICE) dosyasında. Uyarlanmış sayıların yayımlanması için TomTom’dan ayrıca yazılı izin alınmadı. Veri dosyaları kendi kaynaklarının lisansını taşır; yukarıdaki listeye bakın.
+Kod [MIT](LICENSE) lisanslıdır. TomTom Traffic Index’ten gelen ya da onunla hesaplanan sayılar ve görseller MIT kapsamında değildir ve TomTom’dan izin alınmadan ticari amaçla kullanılmamalıdır; dosya listesi ve haritayı bu ayar olmadan çalıştırma adımları [NOTICE](NOTICE) dosyasında. Uyarlanmış sayıların yayımlanması için TomTom’dan ayrıca yazılı izin alınmadı. Veri dosyaları kendi kaynaklarının lisansını taşır; yukarıdaki listeye ve [lisans incelemesine](belgeler/veri-lisanslari.md) bakın.

@@ -17,7 +17,7 @@ export const semtSira = () => {
   return [...ortak.semt].sort((p, q) => o.dizi(q)[h] - o.dizi(p)[h]);
 };
 const DK = v => (v < 1 ? cev('1 dk altı') : cev`${Math.round(v)} dk`),
-  RMP = ['#33687a', '#f5d699', '#ff7326', '#e61029'];
+  RMP = ['#33687a', '#f5d699', '#ff8f33', '#c01030'];
 export const OLCU = {
   trafik: {
     ad: cev('Trafik'),
@@ -95,7 +95,7 @@ export const OLCU = {
     lej: () => [
       ['#1f9edb', cev('rahatladı')],
       ['#3d4a52', cev('belirsiz')],
-      ['#e61029', cev('sıkıştı')],
+      ['#c01030', cev('sıkıştı')],
     ],
     get soz() {
       const o = (a, z) => {
