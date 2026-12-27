@@ -7,7 +7,7 @@ export function ac(tampon, bilgi) {
   for (const [ad, [yer, adet, tur]] of Object.entries(bilgi.p)) d[ad] = new T[tur](tampon, yer, adet);
   return d;
 }
-// hangi günün yavaşlaması hangi ayarla; özel günler kendi gün türünün ayarını kullanır
+// hangi günün yavaşlaması hangi ayarla; özel günler kendi gün türünün ayarını kullanır (bu sürümde ayar kapalı, ayar.js)
 const AYAR_GUN = {
     hici: 'hici',
     ramazan: 'hici',

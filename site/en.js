@@ -250,11 +250,6 @@ export const METIN = {
   'Aynı şehir, iki ayrı büyüklük': 'One city, two sizes',
   'Taksim’den çıkıp yarım saat gidin. Saat 04’te **{0}** kişinin oturduğu yere varırsınız, 18’de bu haritaya göre yalnız **{1}** kişinin. Renkler kaç dakikada varıldığını gösteriyor.':
     'Drive for half an hour from Taksim. At 4 am you can reach the homes of **{0}** people; at 6 pm, only **{1}** on this map. Colours show how many minutes it takes.',
-  'Bu harita': 'This map',
-  'Ayardan önce': 'Before adjustment',
-  'Merkezde 10 kilometrenin saat saat süresi: 04’te iki kaynakta da yaklaşık 15, 18’de bu haritada 32, TomTom’da 31 dakika':
-    'Minutes per 10 kilometres in the centre, hour by hour: about 15 in both sources at 4 am; 32 on this map and 31 at TomTom at 6 pm',
-  'Saat {0}: bu haritada {1}, TomTom’da {2} dakika.': '{0}:00: {1} minutes on this map, {2} at TomTom.',
   'Şimdi haritayı dakikayla çizelim': 'Now let’s draw the map in minutes',
   'Her yer, Taksim’e kaç dakika uzaksa o kadar uzağa taşındı. Gece şehir büzülüyor, akşam şişiyor. ':
     'Every place has moved as far from Taksim as the minutes it takes. The city shrinks at night and swells in the evening. ',
@@ -306,7 +301,8 @@ export const METIN = {
   'Pazartesi–perşembe': 'Monday–Thursday',
   'Arabayla kaç dakika, saat saat': 'Minutes by car, hour by hour',
   'İstanbul kaç dakika?': 'How many minutes is Istanbul?',
-  'Tahmin; İBB hız verisi {0}, TomTom’a göre ayarlı': 'Estimate; İBB data {0}, adjusted to TomTom',
+  'Tahmin; İBB hız verisi, {0}': 'Estimate; municipal speed data, {0}',
+  '; iyimser': ', optimistic',
   '+%0': '+0%',
   '+%40': '+40%',
   '+%70': '+70%',
@@ -398,19 +394,8 @@ export const BILGI = `
 <h2>Where do these numbers come from?</h2>
 <p>Istanbul Metropolitan Municipality (İBB) divides the city into cells of about 900 × 600 metres and publishes the average speed of the vehicles in each one, every hour, as open data. This page uses the records from January 2020 to January 2025. A cell’s “night speed” is its median speed between 02:00 and 05:00 in 2024.</p>
 <p><b>How up to date is it?</b> İBB has not published cell-level speeds since January 2025; days such as “Weekdays” and “Friday” are 2024 averages. The city-wide Traffic Index is still published. “Last four weeks” and “Right now” scale the delay measured in each cell in 2024 by that index: they are <b>estimates, not measurements</b>, and cannot see a recent change in a single neighbourhood. The conversion was built on 2022–2023; over 220 days of 2024 it predicted the <i>daily, city-wide</i> travel time with an average error of 1.3% (3.2% when the index is ignored). It could not be tested for single hours or neighbourhoods. According to the index, delay over the past year is about <span id="duzey">5% more</span> than in 2024. “Right now” uses the live index if the page can reach it, otherwise the same hour of the last four weeks.</p>
-<h3>How well do they match TomTom?</h3>
-<p>Minutes for 10 kilometres in the centre on 2024 weekdays: this map and the TomTom Traffic Index, which uses its own drivers’ trips.</p>
-<div id="kiyas"></div>
-<p><b>What we adjusted:</b> compared with TomTom, evening trips off the motorways came out too fast: on 2024 weekdays at 6 pm, 10 km took 25 minutes here and 30 at TomTom. One likely reason is that İBB publishes a single average per cell for both directions. We scaled the delay on these roads hour by hour between 06:00 and midnight, with separate factors for the area around Taksim and for the outer districts and a gradual transition between them. This brings the averages for both the centre and the whole metropolitan area close to TomTom’s. Motorways and night hours stay as İBB measured them. Motorways here are roads such as the O-1 and O-2; expressways such as the E-5 (D-100) are adjusted. TomTom does not publish its own definition.</p>
-<p><b>How well it fits:</b> we measured the result on other pairs of neighbourhoods than those used in the adjustment. In the centre on weekdays, the average hourly error fell from 7% to 3% and the evening gap (16:00–19:00) from 11% to 1%. TomTom’s figures by road type, which the adjustment never used, also came closer: off the motorways in the centre, 10 km at 6 pm went from 28 to 32 minutes, against 31 at TomTom. Most of the roads are shared and the source is the same, so this shows that the adjustment holds, not that the map is right.</p>
-<p>The map is still slower than TomTom here:</p>
-<ul>
-<li>the centre between midnight and 7 am: 6–16%</li>
-<li>weekend mornings, 06:00–10:00: 4–13%</li>
-<li>motorways in rush hour: 10–21%</li>
-</ul>
-<p>Rush-hour times in the outer districts are less certain. Single streets and neighbourhoods could not be checked.</p>
-<p>The chart uses trips of 3–12 km within 8 km of Taksim. TomTom calls its area the dense city centre and does not publish the exact boundary; moving ours between 5 and 10 km puts the error at 3–7%. Its hourly values are for 2025; we converted them to 2024 with its own yearly change (about 4%). Hourly bus delays use the same adjustment. Fridays and weekends have their own. The Traffic view and the slowdown curve at the bottom are İBB data, not adjusted. The departure-time test below was run without it, since both sides of that test are İBB measurements. Chart data: <a href="https://www.tomtom.com/traffic-index/city/istanbul/">TomTom Traffic Index</a>.</p>
+<h3>Why are evenings optimistic?</h3>
+<p>In the evening rush, especially off the motorways, real trips probably take longer than shown here. One likely reason is that İBB publishes a single average per cell for both directions, so slow traffic one way is averaged with the emptier side. The <a href="https://www.tomtom.com/traffic-index/city/istanbul/">TomTom Traffic Index</a>, which uses its own drivers’ trips, also shows Istanbul’s evenings as slower than this map does. We did not adjust the times here to match it.</p>
 <h3>How are the minutes calculated?</h3>
 <p>Every segment of a main road network of about 8,000 kilometres was given a night speed, then multiplied by the slowdown of its cell at that hour. The clock does not advance during the trip.</p>
 <p>Yearly loss is the time above the fastest 4 am trip over 230 workdays, leaving on the hour and returning ten hours later, with 2024’s average weekday speeds and the clock advancing along the way. Each hour takes its own fastest route. The gain from shifting your hours holds for one person; if everyone shifts, so does the traffic. Bridge and tunnel tolls are not included.</p>
@@ -435,7 +420,6 @@ export const BILGI = `
 <ul><li>The minutes are estimates, not navigation. Junction delays, parking, turn bans and side streets are missing; door to door may take longer.</li><li>The map reaches Istanbul Airport in the north, Büyükçekmece in the west and Tuzla in the east; Silivri, Çatalca and Şile are not on it.</li><li>There is one speed per cell: both directions, or a motorway and its side road, are not separated. One-way queues on the bridges in the morning and evening are therefore invisible.</li><li>In the flight, the whole trip uses the speed of the departure hour.</li><li>It is not disclosed which vehicles produce the data. The vehicle count is not all traffic.</li><li>The density of the moving lights is measured; the position of each vehicle is animation. Most building heights are estimates; terrain and buildings are exaggerated for legibility.</li></ul>
 <h3>Sources</h3>
 <p>Population: <a href="https://www.worldpop.org">WorldPop</a> R2025A (2025), CC BY 4.0, modified; district totals from TÜİK, Address Based Population Registration System 2025, <a href="https://www.nufusu.com/il/istanbul-nufusu">compiled by nufusu.com</a>; district boundaries from <a href="https://www.geoboundaries.org">geoBoundaries</a>, © OpenStreetMap contributors, ODbL. </p>
-<p>Adjustment of travel times from 06:00 on, and the comparison chart: <a href="https://www.tomtom.com/traffic-index/city/istanbul/">TomTom Traffic Index</a>, © TomTom International BV, read in December 2026. TomTom allows these figures to be used <a href="https://www.tomtom.com/traffic-index/press/">for non-commercial purposes only</a>, with attribution. TomTom is not affiliated with this project.</p>
 <p>Traffic: İBB Open Data Portal, Hourly Traffic Density Data Set; curated by <a href="https://doi.org/10.5281/zenodo.24531129">Mazlum, Y. (2026), Zenodo</a>, CC BY 4.0. Contains public sector information licensed under the Istanbul Metropolitan Municipality Open Data Licence. Buses: İETT GTFS, İBB Open Data Portal; processed version and rail timetables compiled by <a href="https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map">M. Younis, TurkMaps</a>. Traffic index: İBB Open Data Portal; hourly values from <a href="https://github.com/mveyseldelibas/ibb-trafik-indeks">M. V. Delibaş’s feed</a>, daily values for 2015–2024 from a <a href="https://www.kaggle.com/datasets/fatihardazengin/istanbul-traffic-index">Kaggle copy</a>. Roads, buildings, coastline: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and <a href="https://overturemaps.org">Overture Maps</a>. Elevation: Terrain Tiles. Snowfall: ERA5; contains modified Copernicus Climate Change Service information (2022). Neither the European Commission nor ECMWF is responsible for this use.</p>
 <p>Idea: <a href="https://github.com/fournarin/bkk-cctv-dsde">Bangkok, 99 cameras</a> by Narinthon Yangngam. The code and calculations here were written from scratch.</p>
 `;

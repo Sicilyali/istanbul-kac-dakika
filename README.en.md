@@ -10,10 +10,10 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 
 ## What it does
 
-- **Isochrones by hour:** how far you get in 15, 30, 45 and 60 minutes, for each hour of the day, and how many people live within half an hour: from Taksim, about 9.9 million at 4 am and 1.8 million at 6 pm.
+- **Isochrones by hour:** how far you get in 15, 30, 45 and 60 minutes, for each hour of the day, and how many people live within half an hour: from Taksim, about 9.9 million at 4 am and 2.7 million at 6 pm (the evening figure is optimistic).
 - **Bend the city:** a live cartogram where distance means minutes, not kilometres. The city shrinks at night and swells at rush hour.
 - **Car vs. public transport:** door-to-door times over 1,223 bus route directions and 27 rail, metrobus and ferry lines, with up to four rides.
-- **When to leave:** the latest departure that typically still arrives on time on nine days out of ten. Late on about 4% of real weekdays across 146 test routes; on the worst route 18% in 2024 and 25% in 2023, which was not used for tuning. Tested without the TomTom adjustment.
+- **When to leave:** the latest departure that typically still arrives on time on nine days out of ten. Late on about 4% of real weekdays across 146 test routes; on the worst route 18% in 2024 and 25% in 2023, which was not used for tuning.
 - **What if a bridge closes?** Reroutes the city with up to three of the four Bosphorus crossings closed.
 - **Where should I live?** Neighbourhoods that fit your commute limit, for one or two workplaces.
 - **Last four weeks and right now:** 2024 cell-level speeds scaled with the city-wide traffic index that is still published. A GitHub Action refreshes the index weekly.
@@ -31,20 +31,7 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 
 ## How accurate?
 
-Compared with the [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/), evening trips off the motorways came out too fast. One likely reason is that İBB publishes a single average per cell for both directions. Delay on those roads is therefore scaled hour by hour between 06:00 and midnight so that the averages for the centre and for the whole metropolitan area come close to TomTom’s, with separate factors for the area around Taksim and the outer districts (`veri/ayar.mjs`). “Motorway” here means OpenStreetMap’s `motorway` class, so expressways such as the E-5 (D-100) are adjusted; TomTom does not publish its definition.
-
-Weekdays, 2024 (`test/tomtom.mjs`):
-
-| Minutes per 10 km | TomTom | Before | After |
-|:--|--:|--:|--:|
-| Whole area, 18:00 (fitted) | 27.2 | 23.8 | 26.9 |
-| City centre, 08:00 (fitted) | 24.2 | 23.7 | 24.2 |
-| City centre, 18:00 (fitted) | 31.3 | 27.7 | 31.7 |
-| Centre, off motorways, 18:00 | 31.4 | 28.0 | 32.1 |
-| Whole area, off motorways, 18:00 | 29.9 | 24.6 | 28.3 |
-| Motorways, 18:00 (not adjusted) | 16.0 | 18.5 | 19.0 |
-
-Measured on pairs of neighbourhoods that were not used in the fit; the figures by road type were not used either. Most roads are shared and the source is the same, so this is a consistency check rather than independent validation. In the centre the average hourly error fell from 7% to 3%. What remains: the map is 6–16% too slow in the centre at night, 4–13% on weekend mornings and 10–21% on motorways in rush hour. The centre is taken as 8 km around Taksim; between 5 and 10 km the error is 3–7%. Ramadan and the snowstorm use the weekday factors, 8 March the Friday ones and the lockdown the weekend ones; these could not be checked. Neighbourhoods could not be checked. TomTom’s hourly values are for 2025, converted to 2024 with its own yearly change. Read in December 2026.
+Evenings are optimistic: in the rush, especially off the motorways, real trips probably take longer. One likely reason is that İBB publishes a single average per cell for both directions. The [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/) also shows slower evenings; the times here were not adjusted to match it.
 
 ## Limits
 
@@ -64,8 +51,8 @@ Then open `http://localhost:8080`. Run `npm test` for the calculation tests; for
 
 ## Sources
 
-Traffic: Istanbul Metropolitan Municipality Open Data, curated by [Mazlum, Y. (2026), Zenodo](https://doi.org/10.5281/zenodo.24531129), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), averaged by cell and hour. Contains public sector information under the Istanbul Metropolitan Municipality Open Data Licence. Index: [hourly feed](https://github.com/mveyseldelibas/ibb-trafik-indeks), [2015–2024 daily copy](https://www.kaggle.com/datasets/fatihardazengin/istanbul-traffic-index). Accidents: [trafik-nabzi](https://github.com/mveyseldelibas/trafik-nabzi). Buses and timetables: [Metro-Istanbul-General-City-Map](https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map), iett.istanbul, metro.istanbul. Roads, buildings, coast: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ([ODbL](https://opendatacommons.org/licenses/odbl/); the derived road and building data in `veri-paket.json`, and `nufus.json`, stay under it), [Overture Maps](https://overturemaps.org). Population: [WorldPop](https://www.worldpop.org) R2025A (2025), CC BY 4.0, modified; district totals from TÜİK (Turkish Statistical Institute) 2025, [compiled here](https://www.nufusu.com/il/istanbul-nufusu); district boundaries from [geoBoundaries](https://www.geoboundaries.org), ODbL. Elevation: Terrain Tiles. Snowfall: ERA5, Copernicus Climate Change Service. Travel-time adjustment and comparison: [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/), © TomTom International BV, read in December 2026; [non-commercial use only](https://www.tomtom.com/traffic-index/press/), with attribution. TomTom is not affiliated with this project. Idea: [Bangkok, 99 cameras](https://github.com/fournarin/bkk-cctv-dsde) by Narinthon Yangngam; code and calculations written from scratch.
+Traffic: Istanbul Metropolitan Municipality Open Data, curated by [Mazlum, Y. (2026), Zenodo](https://doi.org/10.5281/zenodo.24531129), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), averaged by cell and hour. Contains public sector information under the Istanbul Metropolitan Municipality Open Data Licence. Index: [hourly feed](https://github.com/mveyseldelibas/ibb-trafik-indeks), [2015–2024 daily copy](https://www.kaggle.com/datasets/fatihardazengin/istanbul-traffic-index). Accidents: [trafik-nabzi](https://github.com/mveyseldelibas/trafik-nabzi). Buses and timetables: [Metro-Istanbul-General-City-Map](https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map), iett.istanbul, metro.istanbul. Roads, buildings, coast: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ([ODbL](https://opendatacommons.org/licenses/odbl/); the derived road and building data in `veri-paket.json`, and `nufus.json`, stay under it), [Overture Maps](https://overturemaps.org). Population: [WorldPop](https://www.worldpop.org) R2025A (2025), CC BY 4.0, modified; district totals from TÜİK (Turkish Statistical Institute) 2025, [compiled here](https://www.nufusu.com/il/istanbul-nufusu); district boundaries from [geoBoundaries](https://www.geoboundaries.org), ODbL. Elevation: Terrain Tiles. Snowfall: ERA5, Copernicus Climate Change Service. Idea: [Bangkok, 99 cameras](https://github.com/fournarin/bkk-cctv-dsde) by Narinthon Yangngam; code and calculations written from scratch.
 
 ## Licence
 
-Code: [MIT](LICENSE). Figures and images taken from or computed with the TomTom Traffic Index are not covered by MIT and must not be used commercially without TomTom’s permission; [NOTICE](NOTICE) lists the files and the steps to run the map without them. No separate written permission has been obtained for publishing the adapted figures. Data files keep the licences of their sources, listed above.
+Code: [MIT](LICENSE). Data files keep the licences of their sources, listed above.

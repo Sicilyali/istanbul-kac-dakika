@@ -10,7 +10,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 
 ## Neler sorabilirsiniz?
 
-- **30 dakikada nereye varırım?** Her saat için 15, 30, 45 ve 60 dakikalık alan ve yarım saatte kaç kişinin oturduğu yere ulaşıldığı: Taksim’den 04’te yaklaşık 9,9 milyon, 18’de 1,8 milyon. “Şehri bük” haritayı dakikaya göre yeniden çizer.
+- **30 dakikada nereye varırım?** Her saat için 15, 30, 45 ve 60 dakikalık alan ve yarım saatte kaç kişinin oturduğu yere ulaşıldığı: Taksim’den 04’te yaklaşık 9,9 milyon, 18’de 2,7 milyon (akşam sayısı iyimser). “Şehri bük” haritayı dakikaya göre yeniden çizer.
 - **Araba mı, toplu taşıma mı?** 1.223 İETT hat yönü ile 27 raylı, metrobüs ve vapur hattında kapıdan kapıya süre.
 - **Kaçta çıkmalıyım? Hangi köprü? Nerede buluşalım? Nerede otursam?**
 
@@ -34,9 +34,9 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 
 ## Ne kadar doğru?
 
-- **TomTom’a göre ayar:** Otoyol dışındaki akşam yolculukları fazla hızlı çıkıyordu; olası bir neden, İBB’nin iki yönün ortalamasını yayımlaması. Bu yolların gecikmesi 06–23 arasında saat saat, merkez ve büyükşehir ortalamaları [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/)’e yaklaşacak biçimde ayarlandı; Taksim’in çevresi ile uzak ilçeler ayrı katsayı alır (`veri/ayar.mjs`). Ayarda kullanılmayan semt çiftleriyle ölçüldü (`test/tomtom.mjs`): merkezde hafta içi saat başına sapma %7’den %3’e, 16–19 farkı %11’den %1’e indi. Harita hâlâ yavaş: merkezde gece %6–16, hafta sonu sabahları %4–13, yoğun saatte otoyollarda %10–21. Merkez sınırı 8 km varsayıldı; 5–10 km arasında sapma %3–7. Ramazan ve kar günü hafta içinin, 8 Mart cumanın, yasak günü hafta sonunun ayarını kullanır; bunlar denetlenemedi. Otoyol, OpenStreetMap’in `motorway` sınıfıdır; E-5 (D-100) gibi ekspres yollar ayarlananlar arasındadır. Denetim aynı kaynaktan geldiği için bağımsız değildir; semt düzeyinde sınanamadı.
+- **Akşam saatleri iyimser:** Akşam yoğunluğunda, özellikle otoyol dışında, gerçek süreler büyük olasılıkla daha uzundur. Olası bir neden, İBB’nin kare başına iki yönün tek ortalamasını yayımlaması. [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/) de akşamları daha yavaş gösteriyor; süreler ona göre değiştirilmedi.
 - **Nüfus:** WorldPop 2025 kareleri her ilçede TÜİK toplamına oranlandı; oranlamadan önce en büyük fark %15’ti (`veri/nufus.py`). Oturanları sayar, o saatte orada bulunanları değil.
-- **Çıkış saati:** 146 yolda gerçek günlerle sınandı. Önerilen saatte çıkan, hafta içi günlerin yaklaşık %4’ünde geç kalır; en kötü yolda %18. Bu pay 2024’ten ayarlandığı için ayrıca 2023 ile de denendi: ortalama yine yaklaşık %4, en kötü yolda %25 (`test/yavas-gun.py`). Bu sınama TomTom ayarı olmadan yapıldı.
+- **Çıkış saati:** 146 yolda gerçek günlerle sınandı. Önerilen saatte çıkan, hafta içi günlerin yaklaşık %4’ünde geç kalır; en kötü yolda %18. Bu pay 2024’ten ayarlandığı için ayrıca 2023 ile de denendi: ortalama yine yaklaşık %4, en kötü yolda %25 (`test/yavas-gun.py`).
 - **Bugüne taşıma:** 2022–23 ile kuruldu, 2024’ün 220 gününde günlük ve şehir geneli yolculuk süresini ortalama %1,3 hatayla bildi. Tek tek saat ve semtler için sınanamadı.
 - **Toplu taşıma:** Süreler gerçek varış saatleriyle sınanmadı.
 
@@ -60,7 +60,7 @@ Sonra tarayıcıda `http://localhost:8080`. Testler: `npm test`; sayfa testleri 
 | `veri/` | Ham veriden sayfanın verisini üreten Python betikleri |
 | `test/` | Doğruluk ve işlev testleri |
 
-Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-speed/` altına, Overture katmanları `ov/` altına indirilir (`overturemaps download`, yollar için kutu 28.4,40.78,29.5,41.32). Betikler sırayla çalışır: `kup`, `ag`, `zemin`, `hiz`, `paket`, `paketle`; ardından `semt.mjs`, `hat`, `otobus`, `guncel`, `kaza`, `hastane`, `yil`, `kapali.mjs`, `olcu`, `nufus`, `nufus.mjs`. `ayar.mjs` değişirse `semt.mjs`, `kapali.mjs` ve `olcu` yeniden çalıştırılır.
+Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-speed/` altına, Overture katmanları `ov/` altına indirilir (`overturemaps download`, yollar için kutu 28.4,40.78,29.5,41.32). Betikler sırayla çalışır: `kup`, `ag`, `zemin`, `hiz`, `paket`, `paketle`; ardından `semt.mjs`, `hat`, `otobus`, `guncel`, `kaza`, `hastane`, `yil`, `kapali.mjs`, `olcu`, `nufus`, `nufus.mjs`.
 
 ## Sınırlar
 
@@ -78,10 +78,9 @@ Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-sp
 - Otobüs: İETT GTFS, İBB Açık Veri Portalı; [Metro-Istanbul-General-City-Map](https://github.com/Hero4mohamed/Metro-Istanbul-General-City-Map) derlemesi. Tek yön süreler: iett.istanbul, metro.istanbul, uab.gov.tr.
 - Yollar, binalar, kıyı: © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright) ([ODbL](https://opendatacommons.org/licenses/odbl/); yol ağı ve bina verisi, yani `veri-paket.json`, ve `nufus.json` bu lisansla paylaşılır) ve [Overture Maps](https://overturemaps.org).
 - Nüfus: [WorldPop](https://www.worldpop.org) R2025A (2025), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.tr), değiştirildi; ilçe toplamları TÜİK ADNKS 2025 ([derleme](https://www.nufusu.com/il/istanbul-nufusu)); ilçe sınırları [geoBoundaries](https://www.geoboundaries.org), © OpenStreetMap katkıcıları, ODbL.
-- Süre ayarı ve karşılaştırma: [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/), © TomTom International BV, Aralık 2026’da okundu. Kaynak gösterilerek [yalnız ticari olmayan kullanıma](https://www.tomtom.com/traffic-index/press/) izin verir. TomTom’un bu projeyle bağı yoktur.
 - Yükseklik: Terrain Tiles. Kar yağışı: ERA5, Copernicus İklim Değişikliği Servisi.
 - Fikir: Narinthon Yangngam, [Bangkok, 99 cameras](https://github.com/fournarin/bkk-cctv-dsde). Kod ve hesap baştan yazıldı.
 
 ## Lisans
 
-Kod [MIT](LICENSE) lisanslıdır. TomTom Traffic Index’ten gelen ya da onunla hesaplanan sayılar ve görseller MIT kapsamında değildir ve TomTom’dan izin alınmadan ticari amaçla kullanılmamalıdır; dosya listesi ve haritayı bu ayar olmadan çalıştırma adımları [NOTICE](NOTICE) dosyasında. Uyarlanmış sayıların yayımlanması için TomTom’dan ayrıca yazılı izin alınmadı. Veri dosyaları kendi kaynaklarının lisansını taşır; yukarıdaki listeye bakın.
+Kod [MIT](LICENSE) lisanslıdır. Veri dosyaları kendi kaynaklarının lisansını taşır; yukarıdaki listeye bakın.

@@ -1652,31 +1652,6 @@ dialog a {
     box-shadow: 0 -12px 12px #10191e;
   }
 }
-/* bilgi penceresi: TomTom karşılaştırması */
-#kiyas {
-  margin-top: 12px;
-  touch-action: pan-y;
-}
-#kiyas svg {
-  display: block;
-}
-#kiyas text {
-  fill: var(--sol);
-  font:
-    13px 'Sofia Sans',
-    sans-serif;
-}
-.kiyasad i {
-  display: inline-block;
-  width: 14px;
-  height: 3px;
-  margin: 0 7px 4px 0;
-}
-.kiyasad span {
-  display: inline-block;
-  margin-right: 18px;
-  white-space: nowrap;
-}
 /* 720 piksellik dizüstünde yol kartının bütün satırları sığsın; başlık zaten üstte yazıyor */
 @media (max-height: 760px) and (min-width: 761px) {
   .rotali #grafik {
@@ -1726,8 +1701,4 @@ dialog a {
   .rotali #grafik {
     height: 80px;
   }
-}
-.kiyasad i.ham {
-  height: 0;
-  border-top: 2px dashed #9aa3a6;
 }

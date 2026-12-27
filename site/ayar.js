@@ -1,23 +1,2 @@
-// Otoyol dışı yollarda gecikme katsayısı, saat saat (veri/ayar.mjs üretir). 1 = İBB ölçümü olduğu gibi
-// Kaynak: TomTom Traffic Index, © TomTom International BV; yalnız ticari olmayan kullanım. MIT lisansı bu sayıları kapsamaz
-// merkez: Taksim'in 6 km çevresi, cevre: 10 km'den uzağı, arası kademeli
-export const AYAR = {
-  hici: {
-    merkez: [
-      1, 1, 1, 1, 1, 1, 0.5, 0.93, 1.03, 0.83, 0.81, 0.86, 0.91, 0.87, 0.98, 1.14, 1.32, 1.4, 1.36, 1.12, 0.79, 0.57, 0.5, 0.5,
-    ],
-    cevre: [1, 1, 1, 1, 1, 1, 1.2, 1.73, 1.96, 1.81, 1.6, 1.47, 1.49, 1.55, 1.51, 1.39, 1.37, 1.48, 1.56, 1.6, 1.75, 1.94, 2, 2],
-  },
-  cum: {
-    merkez: [
-      1, 1, 1, 1, 1, 1, 0.5, 0.61, 0.76, 0.67, 0.72, 0.81, 0.88, 0.75, 0.97, 1.19, 1.35, 1.39, 1.35, 1.15, 0.83, 0.65, 0.63, 0.6,
-    ],
-    cevre: [1, 1, 1, 1, 1, 1, 0.88, 1.63, 1.95, 1.8, 1.6, 1.47, 1.44, 1.47, 1.46, 1.36, 1.33, 1.47, 1.58, 1.61, 1.76, 1.95, 2, 2],
-  },
-  hsonu: {
-    merkez: [
-      1, 1, 1, 1, 1, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.68, 0.86, 1.06, 1.14, 1.13, 1.12, 1.06, 0.88, 0.69, 0.57, 0.66, 0.73,
-    ],
-    cevre: [1, 1, 1, 1, 1, 1, 0.5, 0.5, 0.52, 0.65, 0.95, 1.31, 1.56, 1.67, 1.74, 1.81, 1.81, 1.77, 1.78, 1.88, 1.97, 2, 2, 2],
-  },
-};
+// Otoyol dışı yollarda isteğe bağlı gecikme katsayısı. null = İBB'nin ölçtüğü gibi
+export const AYAR = null;

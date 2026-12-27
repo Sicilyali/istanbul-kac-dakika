@@ -17,7 +17,7 @@ require('./cek.js')(
       const f = document.createElement('div');
       f.id = 'film';
       f.innerHTML =
-        '<h1>İstanbul kaç dakika?</h1><p>Haritada uzaklık kilometre değil, Taksim’den arabayla dakika. Her halka 15 dakika. Hafta içi ortalaması, İBB hız verisi 2024, TomTom Traffic Index’e göre ayarlı.</p>';
+        '<h1>İstanbul kaç dakika?</h1><p>Haritada uzaklık kilometre değil, Taksim’den arabayla dakika. Her halka 15 dakika. Hafta içi ortalaması, İBB hız verisi, 2024.</p>';
       document.body.append(f);
       u.uc(-0.5, -1, 118, 0.3, 0, 0);
       u.G.R.setPixelRatio(devicePixelRatio);
