@@ -35,10 +35,10 @@ Aralık 2026. Amaç: haritayı, günlük bir kararı vermeye yarayan bir ulaşı
 ## Hesap nasıl çalışıyor? (`site/plan.js`)
 
 - **Adaylar:** haritadaki 801 semt. Dakika, semtin orta noktasından ölçülür; mahalle içinde fark olabilir.
-- **Araba:** sabah, işe varış saatinden geriye; akşam, çıkış saatinden ileriye aranır. Yol boyunca saat ilerler. Kötü gün, on günde bir yaşanan yavaş gündür.
-- **Toplu taşıma:** sabah için bütün hatların ters çevrildiği ikinci bir ağ kullanılır. Yürüme (toplam en çok 40 dakika), sefer aralığının yarısı kadar bekleme ve aktarma dahildir. Saat dilimi tam saattir: 09:00'da varan 08, 18:00'de çıkan 18 diliminde sayılır.
+- **Araba:** sabah, işe varış saatinden geriye; akşam, çıkış saatinden ileriye aranır. Yol boyunca saat ilerler. Yolculuk en az 5 dakika sayılır (bizim varsayımımız). Kötü gün, on günde bir yaşanan yavaş gündür.
+- **Toplu taşıma:** sabah için bütün hatların ters çevrildiği ikinci bir ağ kullanılır. Yürüme (toplam en çok 40 dakika), aktarma ve sefer aralığının yarısı kadar bekleme (ilk araçta en çok 12, sonrakilerde 20 dakika) dahildir. Her binişte hattın o anda çalışıp çalışmadığına bakılır. Otobüsün gecikmesi tek saat diliminden alınır: 09:00'da varan 08, 18:00'de çıkan 18.
 - **Uygunluk:** her kişinin gidişi ve dönüşü kendi sınırına sığmalıdır.
-- **Üç sıralama:** haftalık toplam dakika; en uzun tek yolculuk; denge (tek yön ortalamalarının farkı + ikisinin ortalamasının dörtte biri). Dörtte birlik ağırlık bizim seçimimizdir: yalnız farka bakılsa ikisine de eşit uzaklıktaki kötü yerler öne geçerdi.
+- **Üç sıralama:** haftalık toplam dakika; en uzun tek yolculuk; denge (tek yön ortalamalarının farkı + ikisinin ortalamasının dörtte biri). İki kişide başlangıç seçeneği dengedir. Dörtte birlik ağırlık bizim seçimimizdir: yalnız farka bakılsa ikisine de eşit uzaklıktaki kötü yerler öne geçerdi.
 - **Sığan yer yoksa:** tek kişinin sınırı, ikisinin sınırı ya da ulaşım türü değiştirilerek yeniden denenir; yalnız gerçekten işe yarayan değişiklik önerilir.
 - **Yıllık saat:** günlük gidiş + dönüş × haftadaki gün × yıldaki hafta (başlangıçta 46). Günde 5 dakikadan ya da %10'dan küçük farka “belirgin fark yok” denir; bu eşik ölçülmüş bir hata payı değil, bizim seçimimizdir.
 
@@ -51,13 +51,13 @@ Aralık 2026. Amaç: haritayı, günlük bir kararı vermeye yarayan bir ulaşı
 | Eminönü + Levent, ikisi de toplu taşıma, 45 dk | 142 semt |
 | Beylikdüzü + Tuzla, 30 dk | Sığan semt yok; ikisinin sınırı da 43 dk uzarsa oluyor |
 
-Testin denetledikleri: ters toplu taşıma ağı 132 yolda tek tek ileri aramayla (ortanca sapma 0, en büyük 4,7 dk); araba varış saati 35 yolda (en büyük sapma 0,3 dk); sınırların aşılmaması; her sıralamanın gerçekten en iyiyi vermesi; önerilerin bir dakika eksiğinin yetmemesi. Bunlar hesabın kendi içinde tuttuğunu gösterir, **gerçek yolculuk süreleriyle sınama değildir**.
+Testin denetledikleri: ters toplu taşıma ağı üç hedefe, 70 dakikadan kısa 120 yolda, sabah 09 varışında tek tek ileri aramayla (en büyük sapma 0,3 dk; başka saatte ve daha uzun yollarda sapma büyüyebilir, bir denemede 06 diliminde 5 dakika, çok uzun bir yolda 40 dakikayı aştı); araba varış saati 35 yolda (en büyük sapma 0,3 dk); sınırların aşılmaması; her sıralamanın gerçekten en iyiyi vermesi; önerilerin bir dakika eksiğinin yetmemesi. Bunlar hesabın kendi içinde tuttuğunu gösterir, **gerçek yolculuk süreleriyle sınama değildir**.
 
 ## Bilimsel sınırlar
 
 - Tek tek yolların hata payı bilinmiyor. TomTom karşılaştırması yalnız ortalamalar içindir.
 - Hızlar 2024 ortalamasıdır, canlı değildir. Yeni açılan yol ve hatların otomobil trafiğine etkisi görünmez.
-- 54 semtin çevresinde sabah araç kaydı yok denecek kadar azdır; bu semtler seçilince uyarı çıkar.
+- 54 semtin çevresinde sabah araç kaydı yok denecek kadar azdır; otomobil sonuçlarında bu semtler adıyla uyarılır.
 - Araba süresinde kavşak ve park arama yoktur; araba bu yüzden kayırılır. Park payını kullanıcı ekler.
 - Sıralamada komşu semtlerin farkı hatadan küçüktür; ilk sıra kesin sonuç değildir.
 - Silivri, Çatalca, Şile ve Adalar aday değildir.

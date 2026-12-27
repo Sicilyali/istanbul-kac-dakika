@@ -1,6 +1,7 @@
 // Ortak yaşam alanı ve zaman maliyeti hesabı. Sayfadan ve şehirden bağımsızdır: yol ağı (Ag), toplu taşıma ağları ve
 // aday yerler dışarıdan verilir. Kişi: { is: yer, arac: 'araba' | 'toplu', varis, cikis (saat), sinir (dakika, tek yön), gun (haftada), park (dakika) }
-export const YOK = 1e6; // yol bulunamadı
+export const YOK = 1e6, // yol bulunamadı
+  EN_AZ = 5; // araba yolculuğu en az 5 dakika sayılır: arabaya binmek, sokağa çıkmak (bizim varsayımımız)
 
 export class Plan {
   // W, WY: ortalama ve kötü günün 24 saatlik parça süreleri; ileri, geri: Toplu (geri: ters: true)
@@ -17,8 +18,8 @@ export class Plan {
       y = k.is.y * 1000;
     if (k.arac === 'toplu') {
       // toplu taşıma saat dilimiyle çalışır: 09:00’da varan yolcu 08 diliminde, 18:00’de çıkan 18 diliminde sayılır
-      const G = this.geri.ulas(x, y, { saat: Math.floor((k.varis + 23.5) % 24) }),
-        D = this.ileri.ulas(x, y, { saat: Math.floor(k.cikis % 24) });
+      const G = this.geri.ulas(x, y, { saat: Math.floor((k.varis + 23.5) % 24), an: k.varis }),
+        D = this.ileri.ulas(x, y, { saat: Math.floor(k.cikis % 24), an: k.cikis });
       return yerler.map(s =>
         [this.geri.var(G, s.x * 1000, s.y * 1000)[0], this.ileri.var(D, s.x * 1000, s.y * 1000)[0]].map(son),
       );
@@ -28,7 +29,7 @@ export class Plan {
       G = this.ag.ulasTers(B, W, k.varis),
       D = this.ag.ulas(B, W, false, [k.cikis, 1]).T,
       en = (T, s) => this.kapi(s).reduce((m, [n, t]) => Math.min(m, T[n] + t), 1e9);
-    return yerler.map(s => [en(G, s), en(D, s)].map(t => son(t + (k.park || 0))));
+    return yerler.map(s => [en(G, s), en(D, s)].map(t => son(Math.max(EN_AZ, t) + (k.park || 0))));
   }
   // adayların ve kişilerin tamamı: her satır { yer, s: [[gidiş, dönüş], …] }
   satirlar(kisiler, yerler) {

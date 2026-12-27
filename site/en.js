@@ -404,10 +404,6 @@ export const METIN = {
   'gidiş {0}, dönüş {1} dk': 'there {0}, back {1} min',
   'On günde bir yaşanan kötü günde gidiş {0}, dönüş {1} dk.': 'On a one-in-ten bad day: there {0}, back {1} min.',
   'Sınırı {0} dk aşıyor.': '{0} min over the limit.',
-  'Bu semtin çevresinde araç ölçümü yok denecek kadar az; süreye güvenmeyin.':
-    'Almost no vehicles were measured around this area, so don’t rely on the time.',
-  '{0}: gidiş yolu': '{0}: route there',
-  'Gidiş yolunu haritada gör': 'See the route there on the map',
   'Listeye dön': 'Back to the list',
   'Bu koşullara sığan semt yok.': 'No area fits these conditions.',
   'Şunlardan biri değişirse en az bir semt sığıyor:': 'At least one area fits if one of these changes:',
@@ -491,6 +487,12 @@ export const METIN = {
   'Silivri, Çatalca, Şile ve Adalar': 'Silivri, Çatalca, Şile and the Princes’ Islands',
   'Tek yön en çok': 'One way, at most',
   '{0} saat': '{0} hours',
+  'Çevresinde araç ölçümü yok denecek kadar az, süresine güvenmeyin: {0}.':
+    'Almost no vehicles were measured around these places, so don’t rely on their times: {0}.',
+  ', yürüme mesafesi': ', walking distance',
+  'Haritada gör, otomobille yan yana': 'See on the map, next to the car route',
+  'Bu iki yer yürüme mesafesinde.': 'These two places are within walking distance.',
+  'Sonuç hazır': 'Result ready',
 };
 // index.html'deki sabit yazılar
 export const SAYFA = {
@@ -531,6 +533,7 @@ export const SAYFA = {
   'Gelişmiş analiz': 'Advanced analysis',
   Menü: 'Menu',
   '‹ Menü': '‹ Menu',
+  '‹ Sonuçlara dön': '‹ Back to results',
   'Haritayı gör': 'See the map',
   'Haritada serbest gez': 'Explore the map freely',
   Geri: 'Back',

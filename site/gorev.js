@@ -1,7 +1,7 @@
 // Ana ekrandaki sorular ve cevap paneli. Hesap plan.js’tedir; burada yalnız form, sonuç metni ve harita boyama var.
 // Girilen yerler yalnız bu dosyadaki değişkenlerde durur: saklanmaz, adrese yazılmaz, bir yere gönderilmez.
 import { cev } from './dil.js';
-import { $, tl, nufusYaz, ortak, st, WYS, nefes } from './durum.js';
+import { $, tl, az, nufusYaz, ortak, st, WYS, nefes } from './durum.js';
 import { SEHIR } from './sehir.js';
 import { Plan, YOK, sirala, seyrelt, gevset, zaman, belirsiz, azOlcum } from './plan.js';
 import { uc, girisKapat } from './cizim.js';
@@ -22,7 +22,10 @@ const ISLER = {
   sure: [cev('Belirli sürede nerelere ulaşabilirim?'), cev('Seçtiğiniz dakikada varılan semtler')],
 };
 const yeniKisi = () => ({ is: null, ev: null, arac: 'araba', varis: 9, cikis: 18, sinir: 45, gun: 5, park: 0 }),
-  g = { is: null, kisi: [yeniKisi(), yeniKisi()], olcut: 'toplam', hafta: 46, sec: null, yeni: null, dk: 30 };
+  // soruların saati ve yeri aynı anlama gelmez: her küme kendi girdisini tutar
+  KUME = { iki: 'ev', yakin: 'ev', tasin: 'ev', kac: 'yol', arac: 'yol', bulus: 'bulus', sure: 'sure' },
+  girdi = {},
+  g = { is: null, kisi: null, olcut: 'denge', hafta: 46, sec: null, yeni: null, dk: 30 };
 let plan = null,
   sira = 0;
 
@@ -336,7 +339,14 @@ export function gorevKur() {
   );
   $('#menu').onclick = $('#planmenu').onclick = menuAc;
   $('#planform').onsubmit = e => e.preventDefault();
+  $('#plandon').onclick = () => gorevAc(g.is);
+  $('#plangit').onclick = () => $('#plansonuc').scrollIntoView({ behavior: az ? 'auto' : 'smooth' });
+  $('#plan').addEventListener('scroll', sonucGorunur, { passive: true });
   $('#planharita').onclick = () => haritada(!document.body.classList.contains('haritada'));
+}
+// "sonuca git" düğmesi yalnız sonucun başı ekranın altındayken durur
+function sonucGorunur() {
+  $('#plangit').classList.toggle('gerek', $('#plansonuc').getBoundingClientRect().top > innerHeight - 160);
 }
 function haritada(v) {
   document.body.classList.toggle('haritada', v);
@@ -354,6 +364,11 @@ export function menuAc() {
 }
 export function gorevAc(is) {
   g.is = is;
+  g.kisi = girdi[KUME[is]] ||= [yeniKisi(), yeniKisi()];
+  if (KUME[is] === 'yol' && girdi.ev && !g.kisi[0].is && !g.kisi[0].ev) {
+    g.kisi[0].is = girdi.ev[0].is;
+    g.kisi[0].ev = girdi.ev[0].ev;
+  }
   g.sec = null;
   st.gizli = true;
   if (location.hash)
@@ -492,7 +507,7 @@ async function hesapla() {
   const S = $('#plansonuc');
   if (!gerek.every(Boolean)) {
     S.replaceChildren();
-    $('#planharita').hidden = true;
+    $('#planharita').hidden = $('#plangit').hidden = true;
     boya(gerek.filter(Boolean), [], []);
     return;
   }
@@ -503,10 +518,27 @@ async function hesapla() {
     g.is
   ]();
   S.replaceChildren(...ic.flat().filter(Boolean));
+  $('#plangit').hidden = false;
+  $('#plangit').textContent = `${$('#plansonuc .cevap')?.textContent.replace(/\.$/, '') || cev('Sonuç hazır')} ↓`;
+  sonucGorunur();
   $('#planharita').hidden = false;
 }
 const ayni = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < 0.3;
 
+const YAKIN = 0.8, // km, kuş uçuşu
+  yurur = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < YAKIN,
+  // araba süresi verilen yerlerden çevresinde ölçüm olmayanlar
+  olcumUyari = (yerler, K) => {
+    const L = K.some(k => k.arac === 'araba') ? yerler.filter(y => y && azOlcum(ortak.ag, y)) : [];
+    return (
+      L.length > 0 &&
+      h(
+        'p',
+        { className: 'asan' },
+        cev`Çevresinde araç ölçümü yok denecek kadar az, süresine güvenmeyin: ${[...new Set(L.map(y => y.ad))].join(', ')}.`,
+      )
+    );
+  };
 // ---------- 1 ve 2: nerede yaşanabilir ----------
 function ortakYaz() {
   const K = kisiler(),
@@ -551,6 +583,7 @@ function ortakYaz() {
       ),
     ],
     sec ? secilenYaz(sec, K) : L.length && listeYaz(L, K),
+    !sec && olcumUyari([...L.map(r => r.yer), ...isler], K),
     !sec && zamanYaz(L[0], K),
     LEJANT(),
     h(
@@ -584,7 +617,13 @@ function listeYaz(L, K) {
             },
           },
           B(yerAd(r.yer)),
-          ...r.s.map((q, i) => h('span', {}, K.length > 1 ? `${kisiAd(i)}: ${yonler(q)}` : yonler(q))),
+          ...r.s.map((q, i) =>
+            h(
+              'span',
+              {},
+              `${K.length > 1 ? kisiAd(i) + ': ' : ''}${yonler(q)}${yurur(r.yer, K[i].is) ? cev(', yürüme mesafesi') : ''}`,
+            ),
+          ),
         ),
       ),
     ),
@@ -609,9 +648,7 @@ function secilenYaz(r, K) {
         var_ && asan[i] > 0 && h('span', { className: 'asan' }, ' ' + cev`Sınırı ${asan[i]} dk aşıyor.`),
       );
     }),
-    K.some(k => k.arac === 'araba') &&
-      azOlcum(ortak.ag, r.yer) &&
-      h('p', { className: 'asan' }, cev('Bu semtin çevresinde araç ölçümü yok denecek kadar az; süreye güvenmeyin.')),
+    olcumUyari([r.yer, ...K.map(k => k.is)], K),
     zamanYaz(r, K),
     h(
       'div',
@@ -619,10 +656,11 @@ function secilenYaz(r, K) {
       K.map(
         (k, i) =>
           r.s[i].every(v => v < YOK) &&
+          !yurur(r.yer, k.is) &&
           h(
             'button',
             { type: 'button', on: { click: () => yoluGoster(r.yer, k.is, k.varis - 0.5) } },
-            K.length > 1 ? cev`${kisiAd(i)}: gidiş yolu` : cev('Gidiş yolunu haritada gör'),
+            K.length > 1 ? `${kisiAd(i)}: ${yolDugme(k.arac)}` : yolDugme(k.arac),
           ),
       ),
       h(
@@ -704,12 +742,14 @@ function zamanYaz(r, K) {
       .filter(Boolean),
     iki = t.length > 1 && t.every(([, y, e]) => e && [...y, ...e].every(v => v < YOK));
   if (!P.length) return null;
-  const top = iki && t.reduce((m, [k, y, e]) => m + zaman(e, k.gun, g.hafta).yil - zaman(y, k.gun, g.hafta).yil, 0);
+  const top =
+    iki && t.reduce((m, [k, y, e]) => m + (belirsiz(y, e) ? 0 : zaman(e, k.gun, g.hafta).yil - zaman(y, k.gun, g.hafta).yil), 0);
   return h(
     'div',
     { className: 'zaman' },
     h('h4', {}, cev`Zaman maliyeti: ${r.yer.ad}`),
     iki &&
+      Math.round(top) !== 0 &&
       h(
         'p',
         {},
@@ -795,11 +835,13 @@ function tasinYaz() {
     h('h3', { className: 'cevap' }, yerAd(g.yeni)),
     h('p', {}, cev('Şimdi: '), yonler(e), h('br'), cev('Yeni yer: '), yonler(y)),
     zamanTablo(k, y, e, g.yeni, ''),
+    olcumUyari([k.is, k.ev, g.yeni], [k]),
     dayanak([k]),
   ];
 }
 // ---------- 4: kaçta çıkmalı ----------
 function kacYaz() {
+  if (yurur(g.kisi[0].ev, g.kisi[0].is)) return [h('h3', { className: 'cevap' }, cev('Bu iki yer yürüme mesafesinde.'))];
   const k = g.kisi[0],
     t = plan.sureler(k, [k.ev])[0][0],
     kotu = k.arac === 'araba' ? plan.sureler(k, [k.ev], true)[0][0] : 0;
@@ -820,18 +862,17 @@ function kacYaz() {
           {},
           cev`Yol yaklaşık ${Math.round(t)} dakika: yürüme, ortalama bekleme ve aktarma dahil. Kötü gün için toplu taşıma verimiz yok; kendi payınızı ekleyin.`,
         ),
-    haritaDugme(k.ev, k.is, k.varis - 0.5),
+    olcumUyari([k.ev, k.is], [k]),
+    haritaDugme(k.ev, k.is, k.varis - 0.5, k.arac),
     dayanak([k]),
   ];
 }
-const haritaDugme = (a, z, s) =>
-  h(
-    'div',
-    { className: 'dugmeler' },
-    h('button', { type: 'button', on: { click: () => yoluGoster(a, z, s) } }, cev('Yolu haritada gör')),
-  );
+const yolDugme = a => (a === 'araba' ? cev('Yolu haritada gör') : cev('Haritada gör, otomobille yan yana'));
+const haritaDugme = (a, z, s, arac = 'araba') =>
+  h('div', { className: 'dugmeler' }, h('button', { type: 'button', on: { click: () => yoluGoster(a, z, s) } }, yolDugme(arac)));
 // ---------- 5: otomobil mi toplu taşıma mı ----------
 function aracYaz() {
+  if (yurur(g.kisi[0].ev, g.kisi[0].is)) return [h('h3', { className: 'cevap' }, cev('Bu iki yer yürüme mesafesinde.'))];
   const k = g.kisi[0],
     [a, t] = ['araba', 'toplu'].map(arac => plan.sureler({ ...k, arac }, [k.ev])[0][0]),
     mx = Math.max(...[a, t].filter(v => v < YOK), 1),
@@ -869,7 +910,8 @@ function aracYaz() {
         {},
         cev('Otomobil süresinde park arama yok; bu, karşılaştırmayı otomobil lehine çevirir. Yukarıdan pay ekleyebilirsiniz.'),
       ),
-    haritaDugme(k.ev, k.is, k.varis - 0.5),
+    olcumUyari([k.ev, k.is], [{ arac: 'araba' }]),
+    haritaDugme(k.ev, k.is, k.varis - 0.5, 'toplu'),
     dayanak([
       { ...k, arac: 'araba' },
       { ...k, arac: 'toplu' },
@@ -911,6 +953,7 @@ function bulusYaz() {
         ),
       ),
     ),
+    olcumUyari([k.ev, z.ev, ...L.map(r => r.yer)], K),
     h('p', { className: 'kucuk' }, cev('Geç kalanın en erken vardığı semtler. Mekân ve park bilgisi yok.')),
     dayanak(K),
   ];
@@ -951,6 +994,7 @@ function sureCevap() {
       h('i', { className: 'sigan' }),
       cev('ulaşılan öteki semtler'),
     ),
+    olcumUyari([k.is, ...L.map(r => r.yer)], [k]),
     dayanak([k]),
   ];
 }
@@ -1009,6 +1053,7 @@ function yoluGoster(A, Z, saat) {
   sonKoy(null, true);
   orgKoy({ ...A, nokta: a }, true);
   sonKoy({ ...Z, nokta: z });
+  st.planDon = [st.org.n, st.son.n];
   saatKoy(s + 0.5);
   oynat(false);
   yenidenHesapla();

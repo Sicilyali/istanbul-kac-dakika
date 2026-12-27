@@ -47,9 +47,9 @@ require('./cek.js')(
         }),
       );
       const ilk = await p.locator('.sonuclar').innerText();
-      await p.locator('#plansonuc .ikili button').nth(2).click();
+      await p.locator('#plansonuc .ikili button').nth(0).click();
       await p.waitForFunction(t => document.querySelector('.sonuclar').innerText !== t, ilk);
-      const [a, b] = dk(await S());
+      const [a, b] = dk(ilk);
       den(`dengeli: ${a} ile ${b}`, Math.abs(a[0] + a[1] - b[0] - b[1]) / 2 < 5);
       // yıllık zaman
       await yaz(1, 'esenler');
@@ -98,6 +98,9 @@ require('./cek.js')(
       den('harita açılır, panel kapanır', m[1] === 'erisim' && m[2]);
       await p.waitForTimeout(700);
       den('yol da adrese yazılmaz', await p.evaluate(() => !location.hash));
+      await p.click('#plandon');
+      await bekle(/ikisinin de süresine sığıyor/);
+      den('sonuçlara dönülür, girdiler durur', (await I.nth(2).inputValue()).startsWith('Tuzla'));
     } else {
       const sor = async is => {
         if (await p.locator('#plan').isVisible()) await p.click('#planmenu');
@@ -134,8 +137,18 @@ require('./cek.js')(
       await bekle(/semtinde buluşursunuz/);
       den('buluşma listesi', (await p.locator('.sonuclar li').count()) === 5);
       await sor('sure');
+      await yaz(0, 'taksim');
       await bekle(/30 dakikada/);
       den('kişi sayısı', /yaklaşık [\d,]+ milyon kişi/.test(await S()));
+      await p.locator('#planform select').selectOption('2');
+      await sor('yakin');
+      await bekle(/sürenize sığıyor/);
+      den('başka sorunun saati karışmaz', /çıkış 18:00/.test(await p.locator('#planform summary').innerText()));
+      await sor('tasin');
+      await yaz(2, 'polonez');
+      await bekle(/süresine güvenmeyin: .*Polonez/);
+      await sor('sure');
+      await bekle(/30 dakikada/);
       // bilinmeyen yer
       await I.nth(0).fill('qqqq');
       den('bulunamadı der', /Bulunamadı/.test(await p.locator('#plan .uyari').first().textContent()));

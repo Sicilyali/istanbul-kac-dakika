@@ -126,11 +126,16 @@ export class Toplu {
     const b = this.ters ? this.aralik(this.H[no], U.saat) / 2 : 0;
     return Math.min(20, b) - Math.min(12, b);
   }
+  // an (saat, kesirli) verilmişse her binişin gerçek anında hattın çalışıp çalışmadığına bakılır
+  acik(h, an) {
+    const c = (an + 48) % 24;
+    return h.bit > h.bas ? c >= h.bas && c < h.bit : c >= h.bas || c < h.bit;
+  }
   calisir(h, s) {
     return h.bit > h.bas ? s + 1 > h.bas && s < h.bit : s + 1 > h.bas || s < h.bit;
   }
   // x, y (metre) noktasından bütün duraklara. saat: 0–23; kapali: kapalı geçişler (bit 0 15 Temmuz, 1 FSM, 2 Avrasya, 3 Yavuz Selim)
-  ulas(x, y, { saat = 12, kapali = 0, az = false, gun = 0 } = {}) {
+  ulas(x, y, { saat = 12, kapali = 0, az = false, gun = 0, an } = {}) {
     const n = this.n,
       yogun = (saat > 6 && saat < 10) || (saat > 15 && saat < 20),
       ek = az ? 1 : 0; // az: yürümeyi de say (çok yürüten hızlı yol sınırı aşarsa ikinci arama)
@@ -164,7 +169,7 @@ export class Toplu {
         yeni = [];
       for (const [no, q0] of Q) {
         const h = this.H[no];
-        if (!this.calisir(h, saat)) continue;
+        if (an === undefined && !this.calisir(h, saat)) continue;
         const S = this.sureler(h, saat, gun),
           D = h.D,
           bek = Math.min(k || this.ters ? 20 : 12, this.aralik(h, saat, yogun) / 2),
@@ -177,7 +182,7 @@ export class Toplu {
           if (b >= 0) {
             const t = bt + S[i] + INIS[h.tur],
               c = t + ek * bz;
-            if (c < enI[s] - 1e-6) {
+            if (c < enI[s] - 1e-6 && (an === undefined || !this.ters || this.acik(h, an - t / 60))) {
               enI[s] = c;
               if (T[s] > 1e8) yeni.push(s);
               T[s] = t;
@@ -188,7 +193,7 @@ export class Toplu {
             }
           }
           const v = binis.V[s];
-          if (v < 1e8 && i + 1 < D.length) {
+          if (v < 1e8 && i + 1 < D.length && (an === undefined || this.ters || this.acik(h, an + (v + gir) / 60))) {
             const t = v + gir - S[i],
               z = binis.Z[s];
             if (b < 0 || t + ek * z < bt + ek * bz) {
@@ -224,7 +229,7 @@ export class Toplu {
       }
       binis = { V: nV, Z: nZ, Y: nY };
     }
-    return { K, x, y, saat, kapali, az, gun };
+    return { K, x, y, saat, kapali, az, gun, an };
   }
   // ulas() sonucundan x, y noktasına: [dakika, [tur, durak], yürüme]. Baştan sona yürümek daha kısaysa ikinci öge null
   var(U, x, y) {
@@ -243,7 +248,11 @@ export class Toplu {
       }
     });
     if (r[0] > 1e8 && !U.az)
-      return this.var((U.yedek ||= this.ulas(U.x, U.y, { saat: U.saat, kapali: U.kapali, gun: U.gun, az: true })), x, y);
+      return this.var(
+        (U.yedek ||= this.ulas(U.x, U.y, { saat: U.saat, kapali: U.kapali, gun: U.gun, an: U.an, az: true })),
+        x,
+        y,
+      );
     if (U.az) r.U = U;
     return r;
   }
@@ -251,7 +260,11 @@ export class Toplu {
   yol(U, x, y) {
     let r = this.var(U, x, y);
     if (!U.az && r[1]) {
-      const q = this.var((U.yedek ||= this.ulas(U.x, U.y, { saat: U.saat, kapali: U.kapali, gun: U.gun, az: true })), x, y),
+      const q = this.var(
+          (U.yedek ||= this.ulas(U.x, U.y, { saat: U.saat, kapali: U.kapali, gun: U.gun, an: U.an, az: true })),
+          x,
+          y,
+        ),
         puan = v => v[0] + (v[1] ? v[1][0] * AKTARMA : 0);
       if (puan(q) < puan(r)) r = q;
     } // az yürüyen arama bazen daha hızlısını bulur

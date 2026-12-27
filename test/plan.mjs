@@ -30,19 +30,39 @@ const den = (ad, v) => (console.log(v ? 'geçti' : 'KALDI', ad), v || kotu++);
 
 // 1. sabah toplu taşıma: ters ağ = her semtten tek tek ileri arama
 {
-  const k = kisi('Levent', { arac: 'toplu' }),
-    R = p.sureler(k, yer),
-    f = [];
-  for (let i = 0; i < yer.length; i += 6) {
-    const g = t.var(t.ulas(S[i][2], S[i][3], { saat: 8 }), 1200, 6700)[0];
-    if (g > 1e8 !== R[i][0] >= YOK) f.push(99);
-    else if (g < 1e8) f.push(Math.abs(g - R[i][0]));
+  const f = [];
+  for (const [ad, x, y] of [
+    ['Levent', 1.2, 6.7],
+    ['Taksim', -1.25, 1.89],
+    ['Kadıköy', 1.64, -3],
+  ]) {
+    const R = p.sureler(K(ad, x, y, { arac: 'toplu' }), yer);
+    for (let i = 0; i < yer.length; i += 12) {
+      const g = t.var(t.ulas(S[i][2], S[i][3], { saat: 8 }), x * 1000, y * 1000)[0];
+      if (g > 1e8 !== R[i][0] >= YOK) f.push(99);
+      else if (g < 70) f.push(Math.abs(g - R[i][0]));
+    }
   }
   f.sort((x, y) => x - y);
   den(
-    `ters toplu taşıma: ${f.length} yolda en büyük sapma ${f.at(-1).toFixed(1)} dk, ortanca ${f[f.length >> 1].toFixed(1)}`,
+    `ters toplu taşıma, 70 dk’dan kısa ${f.length} yolda en büyük sapma ${f.at(-1).toFixed(1)} dk, ortanca ${f[f.length >> 1].toFixed(1)}`,
     f[Math.floor(f.length * 0.95)] < 1 && f.at(-1) < 6,
   );
+}
+// 1b. sefer saati: 06:30’da işte olmak için henüz açılmamış metroya, gece yarısından sonra kapanmış metroya binilmez
+{
+  const B = [{ ad: 'Bostancı', x: 7.9, y: -7.4 }],
+    U = t.ulas(1700, 10200, { saat: 23, an: 23.5 }),
+    r = t.yol(U, 7900, -7400);
+  let c = 23.5,
+    gec = 0;
+  if (r)
+    for (const q of r.adim)
+      if (!'ob'.includes(q.hat[1]) && c >= 24) gec++;
+      else c += q.dk / 60;
+  const s = [6.5, 9].map(v => p.sureler(kisi('Maslak', { arac: 'toplu', varis: v }), B)[0][0]);
+  console.log('Bostancı–Maslak 06:30 / 09:00', s.map(Math.round));
+  den('açılmamış hatta bindirmez', s[0] > s[1] + 5 && !gec);
 }
 // 2. araba: 09’da varan, bulunan sürede önce çıkınca gerçekten 09’da varır (ileri arama ile denetim)
 {

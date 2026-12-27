@@ -141,6 +141,7 @@ export function kartCiz() {
   const k = $('#kart');
   $('#evkart').hidden = !st.ev || !!st.ev.plan;
   $('#kartev').hidden = !!st.son || !st.org;
+  $('#plandon').hidden = !(st.planDon && st.org?.n === st.planDon[0] && st.son?.n === st.planDon[1]);
   $('#evdon').hidden = !(st.evSakla && st.org && st.son && st.org.n === st.evSakla.org && st.son.n === st.evSakla.son);
   $('#semtkart').hidden = st.kip !== 'semt' || !!st.ev || document.body.classList.contains('turda');
   if (st.kip === 'semt') {

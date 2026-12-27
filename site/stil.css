@@ -2148,3 +2148,30 @@ dialog a {
     display: none;
   }
 }
+
+#plandon {
+  width: 100%;
+  margin-top: 10px;
+  background: #2b373e;
+}
+#plangit {
+  display: none;
+}
+@media (max-width: 760px) {
+  #plangit {
+    display: block;
+    position: sticky;
+    bottom: -20px;
+    width: 100%;
+    min-height: 50px;
+    margin-top: 12px;
+    line-height: 1.2;
+    background: var(--altin);
+    color: #10181c;
+    font-weight: 600;
+  }
+  #plangit:not(.gerek),
+  .haritada #plangit {
+    display: none;
+  }
+}
