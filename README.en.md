@@ -31,7 +31,7 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 
 ## How accurate?
 
-Compared with the [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/), evening trips off the motorways came out too fast. One likely reason is that İBB publishes a single average per cell for both directions. Delay on those roads is therefore scaled hour by hour between 06:00 and midnight so that the metropolitan average comes close to TomTom’s (`veri/ayar.mjs`). “Motorway” here means OpenStreetMap’s `motorway` class; TomTom does not publish its definition.
+Compared with the [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/), evening trips off the motorways came out too fast. One likely reason is that İBB publishes a single average per cell for both directions. Delay on those roads is therefore scaled hour by hour between 06:00 and midnight so that the metropolitan average comes close to TomTom’s (`veri/ayar.mjs`). “Motorway” here means OpenStreetMap’s `motorway` class, so expressways such as the E-5 (D-100) are adjusted; TomTom does not publish its definition.
 
 Weekdays, 2024 (`test/tomtom.mjs`):
 

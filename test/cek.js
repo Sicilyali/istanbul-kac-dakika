@@ -30,7 +30,7 @@ module.exports = async (is, o = {}) => {
     }),
     h = [];
   p.on('console', m => ['error', 'warning'].includes(m.type()) && h.push(m.text().slice(0, 900)));
-  p.on('pageerror', e => h.push(String(e.stack).slice(0, 600)));
+  p.on('pageerror', e => h.push('SAYFA ' + String(e.stack).slice(0, 600)));
   await p.goto(
     'http://localhost:' +
       s.address().port +
@@ -49,7 +49,7 @@ module.exports = async (is, o = {}) => {
     h.push('BETİK ' + e.message.slice(0, 300));
   }
   console.log('hatalar', [...new Set(h)]);
-  if (h.some(x => /^(BETİK|HAZIR)/.test(x))) process.exitCode = 1;
+  if (h.some(x => /^(BETİK|HAZIR|SAYFA)/.test(x))) process.exitCode = 1;
   await b.close();
   s.close();
 };

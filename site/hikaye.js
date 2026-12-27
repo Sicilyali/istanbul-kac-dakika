@@ -1,6 +1,6 @@
 // Hikâyeler
 import { cev } from './dil.js';
-import { $, nufusYaz, az, ortak, st } from './durum.js';
+import { $, nufusYaz, az, ortak, st, tl } from './durum.js';
 import { kapaliKoy } from './sureler.js';
 import { ucusBasla, ucusBitir } from './ucus.js';
 import { uc, bakis, buk } from './cizim.js';

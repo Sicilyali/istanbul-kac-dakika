@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        is: ['baglanti.js', 'dil-sayfa.js', 'islev.js 390 844 1 yeni', 'islev.js 1280 800 0 is']
+        is: ['baglanti.js', 'dil-sayfa.js', 'islev.js 390 844 1 yeni', 'islev.js 1280 800 0 is', 'islev.js 1280 800 0 tur', 'islev.js 1280 800 0 ev', 'islev.js 390 844 1 semt']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

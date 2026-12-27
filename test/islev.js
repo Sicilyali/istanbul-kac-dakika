@@ -46,10 +46,13 @@ require('./cek.js')(
     if (bolum == 'tur') {
       await p.click('#goster');
       await kare(3);
+      let once = '';
       for (let i = 0; i < 12; i++) {
         const t = await p.locator('#turbas').textContent(),
           s = await p.locator('#tursoz').textContent();
         den('hikâye ' + i, t.length > 5 && !/NaN|undefined|Infinity/.test(s));
+        den('metin değişir ' + i, s !== once);
+        once = s;
         const r = await p.locator('#tur').boundingBox();
         den('tur ekranda ' + i, r.x >= 0 && r.x + r.width <= +w && r.y > 0 && r.y + r.height <= +h);
         await kare(2);
