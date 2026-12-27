@@ -34,7 +34,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 
 ## Ne kadar doğru?
 
-- **TomTom’a göre ayar:** İBB’nin kare ortalaması, otoyol dışındaki akşam yolculuklarını fazla hızlı gösteriyordu. Bu yolların gecikmesi saat saat, büyükşehir ortalaması [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/)’i tutacak biçimde ayarlandı (`veri/ayar.mjs`). Ayarda kullanılmayan verilerle sınandı (`test/tomtom.mjs`): merkezde 16–19 farkı %10’dan %2’ye indi; otoyol dışında saat 18’de 10 km 25 yerine 30 dakika, TomTom’da da 30. Kalan hata: sabah 08’de merkez %9, yoğun saatte otoyollar %11–14 fazla yavaş. Semt düzeyinde sınanamadı.
+- **TomTom’a göre ayar:** Otoyol dışındaki akşam yolculukları fazla hızlı çıkıyordu; olası bir neden, İBB’nin iki yönün ortalamasını yayımlaması. Bu yolların gecikmesi 06–23 arasında saat saat, büyükşehir ortalaması [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/)’e yaklaşacak biçimde ayarlandı (`veri/ayar.mjs`). Sonuç, ayarda kullanılmayan merkez sayılarıyla denetlendi (`test/tomtom.mjs`): 16–19 farkı %10’dan %2’ye indi, sabah 08’deki fark %1’den %9’a çıktı. Yoğun saatte otoyollar %11–14 fazla yavaş. Denetim aynı kaynaktan geldiği için bağımsız değildir; semt düzeyinde sınanamadı.
 - **Nüfus:** WorldPop 2025 kareleri her ilçede TÜİK toplamına oranlandı; oranlamadan önce en büyük fark %15’ti (`veri/nufus.py`). Oturanları sayar, o saatte orada bulunanları değil.
 - **Çıkış saati:** 146 yolda gerçek günlerle sınandı. Önerilen saatte çıkan, hafta içi günlerin yaklaşık %4’ünde geç kalır; en kötü yolda %18. Bu pay 2024’ten ayarlandığı için ayrıca 2023 ile de denendi: ortalama yine yaklaşık %4, en kötü yolda %25 (`test/yavas-gun.py`). Bu sınama TomTom ayarı olmadan yapıldı.
 - **Bugüne taşıma:** 2022–23 ile kuruldu, 2024’ün 220 gününde günlük ve şehir geneli yolculuk süresini ortalama %1,3 hatayla bildi. Tek tek saat ve semtler için sınanamadı.
@@ -64,7 +64,7 @@ Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-sp
 
 ## Sınırlar
 
-- Dakikalar tahmindir ve iyimserdir: kavşak beklemesi, park arama, dönüş yasağı, ara sokak ve geçiş ücreti yok.
+- Dakikalar tahmindir: park arama, dönüş yasağı, ara sokak ve geçiş ücreti yok; kapıdan kapıya süre daha uzun olabilir.
 - Hız, yaklaşık 900 × 600 metrelik kare başına tek sayıdır; yönler ayrılmaz.
 - Ölçümü hangi araçların ürettiği açıklanmıyor. İBB kare kare hızı Ocak 2025'ten sonra yayımlamadı; sıradan gün 2024 ortalamasıdır, “Son dört hafta” şehir geneli indeksle ölçeklenmiş tahmindir.
 - Otobüsün saatlik gecikmesi, İETT'nin tek süresinin gün ortalaması sayılıp o yolun saatlik hızına oranlanmasıdır; gerçek varış saatleriyle henüz sınanmadı. Sınamak için Türkiye'den bağlanan bir bilgisayarda `python3 veri/sefer.py veri/sefer.json 20261201 20261202 20261203`, ardından `node test/otobus-olcum.mjs`. Minibüs, dolmuş ve hafta sonu tarifesi yok.

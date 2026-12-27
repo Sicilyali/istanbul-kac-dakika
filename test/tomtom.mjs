@@ -1,5 +1,6 @@
 // Süreleri TomTom Traffic Index'le karşılaştırır (10 km kaç dakika, 2024 hafta içi). node test/tomtom.mjs [kaydedilmiş-sayfa.html]
-// Ayar (site/ayar.js) yalnız büyükşehrin saatlik ortalamasını gördü; merkez ve yol türü sayıları burada bağımsız sınamadır.
+// Ayar (site/ayar.js) yalnız büyükşehrin saatlik ortalamasını gördü; merkez ve yol türü sayıları ayarda kullanılmadı.
+// Aynı kaynaktan geldikleri ve kısmen örtüştükleri için bu, bağımsız sınama değil tutarlılık denetimidir.
 // İnternet ister; sayfanın düzeni değişirse durur. "Merkez" satırları site/kiyas.js'te
 import { a, S, nufus } from './yuk.mjs';
 import { oku, olc, GUNLER } from './tomtom-oku.mjs';
@@ -27,16 +28,23 @@ for (const [ad, alan, R, az, cok] of [
     console.log(
       ` ${ne.padEnd(8)} ${r(h)}\n   saat başına sapma %${sapma(h, t)}, 16–19 farkı %${fark(h, t, 16, 19)}, 24 saat %${fark(h, t, 0, 24)}`,
     );
-    if (alan === 'metro')
-      for (const [s, an] of [
-        [8, 'am'],
-        [18, 'pm'],
-      ])
-        console.log(
-          `   saat ${s}: otoyol dışı ${m[s][2].toFixed(1)} (TomTom ${T.tur(alan, 'nonHighways', an).toFixed(1)}), otoyol ${m[s][1].toFixed(1)} (${T.tur(alan, 'highways', an).toFixed(1)})`,
-        );
+    for (const [s, an] of [
+      [8, 'am'],
+      [18, 'pm'],
+    ])
+      console.log(
+        `   saat ${s}: otoyol dışı ${m[s][2].toFixed(1)} (TomTom ${T.tur(alan, 'nonHighways', an).toFixed(1)}), otoyol ${m[s][1].toFixed(1)} (${T.tur(alan, 'highways', an).toFixed(1)})`,
+      );
   }
 }
+console.log('\nmerkez, öteki günler');
+for (const g of ['cum', 'hsonu'])
+  for (const k of [null, ayar]) {
+    a.ayar = k;
+    const t = T.saat('center', GUNLER[g]),
+      h = a.sureler(a.b.gun.indexOf(g)).map(w => olc(a, dug(8), w, 3, 12, 36)[0]);
+    console.log(` ${g} ${k ? 'ayarlı ' : 'ayarsız'} saat başına sapma %${sapma(h, t)}, 16–19 farkı %${fark(h, t, 16, 19)}`);
+  }
 for (const k of [null, ayar]) {
   a.ayar = k;
   const W = a.sureler(0);

@@ -2,7 +2,7 @@
 import { cev } from './dil.js';
 import { $, tl } from './durum.js';
 const BIZ = [
-    16.8, 16.2, 15.9, 15.7, 15.4, 15.7, 16.5, 21.0, 26.3, 23.6, 22.2, 22.7, 23.3, 23.4, 25.3, 26.7, 28.9, 31.2, 33.1, 26.8, 21.8,
+    17.7, 16.6, 16.0, 15.7, 15.4, 16.0, 16.5, 21.0, 26.3, 23.6, 22.2, 22.7, 23.3, 23.4, 25.3, 26.7, 28.9, 31.2, 33.1, 26.8, 21.8,
     19.5, 18.7, 17.7,
   ],
   HAM = [
@@ -24,7 +24,7 @@ export function kiyasCiz() {
     y = v => alt - (v / 35) * (alt - ust),
     yol = q => q.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
   k.innerHTML =
-    `<p class="kiyasad"><i style="background:#c98f1f"></i>${cev('Bu harita')}<i style="background:#3f97d6"></i>TomTom<i class="ham"></i>${cev('Ayardan önce')}</p>` +
+    `<p class="kiyasad"><span><i style="background:#c98f1f"></i>${cev('Bu harita')}</span><span><i style="background:#3f97d6"></i>TomTom</span><span><i class="ham"></i>${cev('Ayardan önce')}</span></p>` +
     `<svg width="${w}" height="${h}" role="img" aria-label="${cev('Merkezde 10 kilometrenin saat saat süresi: 04’te iki kaynakta da yaklaşık 15, 18’de bu haritada 33, TomTom’da 31 dakika')}">` +
     [0, 10, 20, 30]
       .map(

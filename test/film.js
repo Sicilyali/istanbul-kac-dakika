@@ -20,7 +20,7 @@ require('./cek.js')(
         '<h1>İstanbul kaç dakika?</h1><p>Haritada uzaklık kilometre değil, Taksim’den arabayla dakika. Her halka 15 dakika. Hafta içi ortalaması, İBB hız verisi, 2024.</p>';
       document.body.append(f);
       u.uc(-0.5, -1, 118, 0.3, 0, 0);
-      u.G.R.setPixelRatio(2);
+      u.G.R.setPixelRatio(devicePixelRatio);
     });
     await p.waitForFunction(() => __uyg.alan.filter(x => x).length === 24);
     await p.evaluate(() => {
@@ -49,5 +49,5 @@ require('./cek.js')(
     }
     console.log('kare başı ms', Math.round((Date.now() - t) / (Z - A)));
   },
-  { w: 540, h: 960, d: 2 },
+  { w: 540, h: 960, d: +process.env.PR || 2 },
 );

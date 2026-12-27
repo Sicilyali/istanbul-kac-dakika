@@ -83,7 +83,12 @@ export const dilim = () => Math.floor(st.saat + 1e-6) % 24,
 export let arter = []; // otoyol ve ekspres yolların saat saat yavaşlaması (%)
 export function arterBul() {
   const { yt, yl, yv } = ortak.d;
-  arter = ortak.W.map(w => {
+  // “Trafik” görünümü İBB ölçümüdür: süre ayarı burada kapalı
+  const ayar = ortak.ag.ayar;
+  ortak.ag.ayar = null;
+  const W = ortak.ag.sureler(ortak.b.gun.indexOf(st.gun));
+  ortak.ag.ayar = ayar;
+  arter = W.map(w => {
     let g = 0,
       s = 0;
     for (let e = 0; e < ortak.ag.E; e++)

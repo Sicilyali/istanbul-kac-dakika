@@ -7,9 +7,19 @@ export function ac(tampon, bilgi) {
   for (const [ad, [yer, adet, tur]] of Object.entries(bilgi.p)) d[ad] = new T[tur](tampon, yer, adet);
   return d;
 }
-// hangi günün yavaşlaması hangi ayarla; kar ve yasak günleri ölçüldüğü gibi kalır
-const AYAR_GUN = { hici: 'hici', ramazan: 'hici', pzt: 'hici', sal: 'hici', car: 'hici', per: 'hici', cum: 'cum', mart8: 'cum' },
-  AYAR_SON = { hsonu: 'hsonu', cmt: 'hsonu', paz: 'hsonu' },
+// hangi günün yavaşlaması hangi ayarla; özel günler kendi gün türünün ayarını kullanır
+const AYAR_GUN = {
+    hici: 'hici',
+    ramazan: 'hici',
+    kar: 'hici',
+    pzt: 'hici',
+    sal: 'hici',
+    car: 'hici',
+    per: 'hici',
+    cum: 'cum',
+    mart8: 'cum',
+  },
+  AYAR_SON = { hsonu: 'hsonu', yasak: 'hsonu', cmt: 'hsonu', paz: 'hsonu' },
   YAVAS_GUN = ['hici', 'cum', 'hsonu', 'ramazan', 'guncel'];
 export class Ag {
   ayar = AYAR; // null: ayarsız, İBB'nin ölçtüğü gibi

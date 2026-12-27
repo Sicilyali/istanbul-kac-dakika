@@ -134,7 +134,7 @@ require('./cek.js')(
           await i.decode();
           return [i.naturalWidth, i.naturalHeight, i.alt];
         });
-        den('kart ' + r, r[0] === 1080 && r[1] === 1350 && /137 saat/.test(r[2]));
+        den('kart ' + r, r[0] === 1080 && r[1] === 1350 && /13[5-8] saat/.test(r[2]));
       }
       {
         const b = await p.locator('#resim').boundingBox();

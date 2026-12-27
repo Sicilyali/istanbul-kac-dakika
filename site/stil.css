@@ -1672,9 +1672,10 @@ dialog a {
   height: 3px;
   margin: 0 7px 4px 0;
 }
-.kiyasad i + i,
-.kiyasad i:nth-of-type(2) {
-  margin-left: 18px;
+.kiyasad span {
+  display: inline-block;
+  margin-right: 18px;
+  white-space: nowrap;
 }
 /* 720 piksellik dizüstünde yol kartının bütün satırları sığsın; başlık zaten üstte yazıyor */
 @media (max-height: 760px) and (min-width: 761px) {
@@ -1729,5 +1730,4 @@ dialog a {
 .kiyasad i.ham {
   height: 0;
   border-top: 2px dashed #9aa3a6;
-  margin-left: 18px;
 }

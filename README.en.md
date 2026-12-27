@@ -13,7 +13,7 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 - **Isochrones by hour:** how far you get in 15, 30, 45 and 60 minutes, for each hour of the day, and how many people live within half an hour: from Taksim, about 9.9 million at 4 am and 1.7 million at 6 pm.
 - **Bend the city:** a live cartogram where distance means minutes, not kilometres. The city shrinks at night and swells at rush hour.
 - **Car vs. public transport:** door-to-door times over 1,223 bus route directions and 27 rail, metrobus and ferry lines, with up to four rides.
-- **When to leave:** the latest departure that typically still arrives on time on nine days out of ten. Late on about 4% of real weekdays across 146 test routes; on the worst route 18% in 2024 and 25% in 2023, which was not used for tuning.
+- **When to leave:** the latest departure that typically still arrives on time on nine days out of ten. Late on about 4% of real weekdays across 146 test routes; on the worst route 18% in 2024 and 25% in 2023, which was not used for tuning. Tested without the TomTom adjustment.
 - **What if a bridge closes?** Reroutes the city with up to three of the four Bosphorus crossings closed.
 - **Where should I live?** Neighbourhoods that fit your commute limit, for one or two workplaces.
 - **Last four weeks and right now:** 2024 cell-level speeds scaled with the city-wide traffic index that is still published. A GitHub Action refreshes the index weekly.
@@ -31,23 +31,23 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 
 ## How accurate?
 
-İBB publishes one average speed per cell, which made evening trips off the motorways too fast. Delay on those roads is therefore scaled hour by hour so that the metropolitan average matches the [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/) (`veri/ayar.mjs`).
+Compared with the [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/), evening trips off the motorways came out too fast. One likely reason is that İBB publishes a single average per cell for both directions. Delay on those roads is therefore scaled hour by hour between 06:00 and midnight so that the metropolitan average comes close to TomTom’s (`veri/ayar.mjs`). “Motorway” here means OpenStreetMap’s `motorway` class; TomTom does not publish its definition.
 
-Checked against TomTom figures the adjustment never saw (`test/tomtom.mjs`), 2024 weekdays:
+Weekdays, 2024 (`test/tomtom.mjs`):
 
 | Minutes per 10 km | TomTom | Before | After |
 |:--|--:|--:|--:|
-| Off motorways, 08:00 | 25.2 | 22.0 | 24.4 |
-| Off motorways, 18:00 | 29.9 | 25.1 | 30.2 |
+| Whole area, 18:00 (fitted) | 27.2 | 23.8 | 27.8 |
 | City centre, 08:00 | 24.2 | 23.9 | 26.3 |
 | City centre, 18:00 | 31.3 | 27.9 | 33.1 |
-| Motorways, 18:00 | 16.0 | 17.7 | 17.8 |
+| Centre, off motorways, 18:00 | 31.4 | 28.3 | 33.9 |
+| Motorways, 18:00 (not adjusted) | 16.0 | 17.7 | 17.8 |
 
-Remaining error: the centre is 9% too slow at 8 am and motorways 11–14% too slow in rush hour. Neighbourhoods could not be checked. TomTom’s hourly values are for 2025 and were converted to 2024 with its own yearly change. Read in December 2026.
+The centre was not used in the fit, but it comes from the same source, so this is a consistency check rather than independent validation. The evening gap there (16:00–19:00) fell from 10% to 2%; at 8 am it grew from 1% to 9%. Neighbourhoods could not be checked. TomTom’s hourly values are for 2025, converted to 2024 with its own yearly change. Read in December 2026.
 
 ## Limits
 
-- Minutes are estimates and lean optimistic: no junction delay, parking search or turn bans.
+- Minutes are estimates: no parking search, turn bans or side streets, so door to door may take longer.
 - One speed per cell of about 900 × 600 m, both directions together.
 - The "last four weeks" and "right now" views are estimates, not measurements; they cannot see a change in a single neighbourhood.
 - Bus times have not been checked against real arrivals yet: İETT's archive of completed trips answers only from Turkey. `veri/sefer.py` and `test/otobus-olcum.mjs` run the comparison. No minibuses, no weekend timetable.

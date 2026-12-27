@@ -24,11 +24,22 @@ if (isMainThread) {
       .map(([g, k]) => `  ${g}: [${k.join(', ')}],`)
       .join('\n')}\n};\n`,
   );
-  console.log(r.map(([g, k]) => g + ' ' + k.join(' ')).join('\n'));
+  for (const [g, k] of r)
+    console.log(
+      g,
+      k.join(' '),
+      '| sınıra dayanan saatler:',
+      k.flatMap((v, s) => (v < 0.52 || v > 1.98 ? [s] : [])).join(' ') || 'yok',
+    );
 } else {
   const { gun, hedef } = workerData,
     K = [];
   for (let s = 0; s < 24; s++) {
+    // gece gecikme sıfıra yakın: katsayı gürültüye uyar, bu yüzden ölçüm olduğu gibi kalır
+    if (s < 6) {
+      K.push(1);
+      continue;
+    }
     let l = 0.5,
       u = 2;
     for (let i = 0; i < 7; i++) {
