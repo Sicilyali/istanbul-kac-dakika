@@ -115,9 +115,9 @@ export const hucre = (x, y) => {
   yavasla = Object.assign((x, y, h, g = 0) => ortak.ag.yavas(hucre(x, y), h, g), {
     hucre,
   });
-const topluYol = (A, Z, h, kapali = 0) =>
+const topluYol = (A, Z, h, kapali, an) =>
   ortak.tp.yol(
-    ortak.tp.ulas(A.x * 1000, A.y * 1000, { saat: h, kapali, gun: ortak.b.gun.indexOf(st.gun) }),
+    ortak.tp.ulas(A.x * 1000, A.y * 1000, { saat: h, kapali, gun: ortak.b.gun.indexOf(st.gun), an }),
     Z.x * 1000,
     Z.y * 1000,
   );
@@ -127,8 +127,10 @@ function topluHesap() {
 }
 export function topluSimdi() {
   if (!ortak.topY) return null;
-  const h = dilim();
-  return ortak.topY.s[h] !== undefined ? ortak.topY.s[h] : (ortak.topY.s[h] = topluYol(st.org, st.son, h, st.kapali));
+  const h = dilim(),
+    P = st.planDon,
+    an = P && P[0] === st.org.n && P[1] === st.son.n && Math.floor(P[2]) === h ? P[2] : h + 0.5; // yeni ekranlardan gelen yolun kendi çıkış saati
+  return ortak.topY.s[h] !== undefined ? ortak.topY.s[h] : (ortak.topY.s[h] = topluYol(st.org, st.son, h, st.kapali, an));
 }
 function topluSerit() {
   const r = topluSimdi();

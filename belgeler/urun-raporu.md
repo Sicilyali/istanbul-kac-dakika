@@ -18,6 +18,7 @@ Aralık 2026. Amaç: haritayı, günlük bir kararı vermeye yarayan bir ulaşı
 | Toplu taşımada sabah yolu da işten eve doğru hesaplanıyordu | Yeni ekranlarda düzeldi. Eski “Nerede otursam?” değişmedi |
 | Tek yol noktasına bağlanmak bölünmüş yolun ters şeridine düşüyordu; örnek Maslak'ta süre ortanca 7 dakika uzun çıkıyordu | Yeni ekranlarda düzeldi. Eski görünümler, tablolar ve TomTom karşılaştırması bu yöntemle kurulduğu için değişmedi |
 | 45 ve 60 dakikanın renkleri kırmızı körlüğünde ayırt edilemiyordu | Düzeldi |
+| Toplu taşımada kısa yollarda Boğaz yürüyerek geçiliyordu (Ortaköy–Beylerbeyi 34 dakika) | Düzeldi, eski görünümlerde de |
 | Şehre özgü sayılar hesap koduna dağılmıştı | Düzeldi: `site/sehir.js` |
 | Yönler ayrı ölçülmüyor; akşam tek yönlü kuyruk görünmüyor | Açık: veri yok |
 | Toplu taşıma süreleri gerçek varışlarla sınanmadı | Açık: Türkiye'den bağlanan bilgisayar gerek |
@@ -36,7 +37,7 @@ Aralık 2026. Amaç: haritayı, günlük bir kararı vermeye yarayan bir ulaşı
 
 - **Adaylar:** haritadaki 801 semt. Dakika, semtin orta noktasından ölçülür; mahalle içinde fark olabilir.
 - **Araba:** sabah, işe varış saatinden geriye; akşam, çıkış saatinden ileriye aranır. Yol boyunca saat ilerler. Yolculuk en az 5 dakika sayılır (bizim varsayımımız). Kötü gün, on günde bir yaşanan yavaş gündür.
-- **Toplu taşıma:** sabah için bütün hatların ters çevrildiği ikinci bir ağ kullanılır. Yürüme (toplam en çok 40 dakika), aktarma ve sefer aralığının yarısı kadar bekleme (ilk araçta en çok 12, sonrakilerde 20 dakika) dahildir. Her binişte hattın o anda çalışıp çalışmadığına bakılır. Otobüsün gecikmesi tek saat diliminden alınır: 09:00'da varan 08, 18:00'de çıkan 18.
+- **Toplu taşıma:** sabah için bütün hatların ters çevrildiği ikinci bir ağ kullanılır. Yürüme (toplam en çok 40 dakika), aktarma ve sefer aralığının yarısı kadar bekleme (ilk araçta en çok 12, sonrakilerde 20 dakika) dahildir. Her binişte hattın o anda çalışıp çalışmadığına bakılır. Boğaz yürüyerek geçilmez; Haliç, göller ve otoyollar için böyle bir denetim yoktur, oralarda yürüme kısa çıkabilir. Otobüsün gecikmesi tek saat diliminden alınır: 09:00'da varan 08, 18:00'de çıkan 18.
 - **Uygunluk:** her kişinin gidişi ve dönüşü kendi sınırına sığmalıdır.
 - **Üç sıralama:** haftalık toplam dakika; en uzun tek yolculuk; denge (tek yön ortalamalarının farkı + ikisinin ortalamasının dörtte biri). İki kişide başlangıç seçeneği dengedir. Dörtte birlik ağırlık bizim seçimimizdir: yalnız farka bakılsa ikisine de eşit uzaklıktaki kötü yerler öne geçerdi.
 - **Sığan yer yoksa:** tek kişinin sınırı, ikisinin sınırı ya da ulaşım türü değiştirilerek yeniden denenir; yalnız gerçekten işe yarayan değişiklik önerilir.
@@ -50,6 +51,8 @@ Aralık 2026. Amaç: haritayı, günlük bir kararı vermeye yarayan bir ulaşı
 | Maslak araba + Kadıköy toplu taşıma, 60 dk | 273 semt. Dengeli: Altunizade, 29/41 ve 35/34 dk |
 | Eminönü + Levent, ikisi de toplu taşıma, 45 dk | 142 semt |
 | Beylikdüzü + Tuzla, 30 dk | Sığan semt yok; ikisinin sınırı da 43 dk uzarsa oluyor |
+
+Test, yerleri elle yazılmış koordinatlarla dener; sayfada aynı seçim birkaç semt farklı çıkabilir (ilk satır 303).
 
 Testin denetledikleri: ters toplu taşıma ağı üç hedefe, 70 dakikadan kısa 120 yolda, sabah 09 varışında tek tek ileri aramayla (en büyük sapma 0,3 dk; başka saatte ve daha uzun yollarda sapma büyüyebilir, bir denemede 06 diliminde 5 dakika, çok uzun bir yolda 40 dakikayı aştı); araba varış saati 35 yolda (en büyük sapma 0,3 dk); sınırların aşılmaması; her sıralamanın gerçekten en iyiyi vermesi; önerilerin bir dakika eksiğinin yetmemesi. Bunlar hesabın kendi içinde tuttuğunu gösterir, **gerçek yolculuk süreleriyle sınama değildir**.
 

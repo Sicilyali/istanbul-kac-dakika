@@ -13,7 +13,7 @@ const GIR = { r: 3, m: 3, b: 1.5, t: 1, v: 1, o: 0 },
 export class Toplu {
   // R: { ist, hat } raylı ağ (hat.json). O: { durak, hat } İETT (otobus.json). yavas(x, y, saat, gün): o noktada yolun geceye göre kaç kat uzadığı
   // ters: bütün hatlar geriye işler; ulas(iş) o zaman her yerden işe gelişi verir
-  constructor(R, O, yavas, { ters = false, hatGecis = [] } = {}) {
+  constructor(R, O, yavas, { ters = false, hatGecis = [], suCizgi } = {}) {
     this.nr = R.ist.length;
     const X = [],
       Y = [];
@@ -29,6 +29,8 @@ export class Toplu {
     this.Y = Float32Array.from(Y);
     this.n = X.length;
     this.ist = R.ist;
+    this.suCizgi = suCizgi;
+    this.yan = Uint8Array.from(X, (x, i) => this.yaka(x, Y[i]));
     const H = (this.H = []);
     for (const h of R.hat)
       for (const ters of [0, 1]) {
@@ -71,15 +73,27 @@ export class Toplu {
     this.sure = [];
     this.kom = new Array(this.n);
   }
+  // suyun hangi yanı (0, 1); karşıdan karşıya yürünmez
+  yaka(x, y) {
+    const C = this.suCizgi;
+    if (!C) return 0;
+    let i = 1;
+    while (i < C.length - 1 && C[i][0] < y) i++;
+    const [a, p] = C[i - 1],
+      [b, q] = C[i];
+    return x > p + (q - p) * Math.min(1, Math.max(0, (y - a) / (b - a))) ? 1 : 0;
+  }
   kare(x, y) {
     return Math.floor(x / 750) * 1000 + Math.floor(y / 750);
   }
   cevre(x, y, r, r2) {
     const A = [],
+      yan = this.yaka(x, y),
       n = Math.ceil(r / 750);
     for (let i = -n; i <= n; i++)
       for (let j = -n; j <= n; j++)
         for (const s of this.iz.get(this.kare(x + i * 750, y + j * 750)) || []) {
+          if (this.yan[s] !== yan) continue;
           const m = Math.hypot(this.X[s] - x, this.Y[s] - y);
           if (m <= (s < this.nr ? r : r2)) A.push([s, m * YUR]);
         }
@@ -126,7 +140,11 @@ export class Toplu {
     const b = this.ters ? this.aralik(this.H[no], U.saat) / 2 : 0;
     return Math.min(20, b) - Math.min(12, b);
   }
-  // an (saat, kesirli) verilmişse her binişin gerçek anında hattın çalışıp çalışmadığına bakılır
+  // an (saat, kesirli) verilmişse her binişin gerçek anında hattın çalışıp çalışmadığına bakılır; açılmasına en çok 20 dk varsa beklenir
+  acilis(h, an) {
+    const m = ((h.bas - an + 48) % 24) * 60;
+    return this.acik(h, an) ? 0 : m <= 20 ? m : 1e9;
+  }
   acik(h, an) {
     const c = (an + 48) % 24;
     return h.bit > h.bas ? c >= h.bas && c < h.bit : c >= h.bas || c < h.bit;
@@ -182,7 +200,7 @@ export class Toplu {
           if (b >= 0) {
             const t = bt + S[i] + INIS[h.tur],
               c = t + ek * bz;
-            if (c < enI[s] - 1e-6 && (an === undefined || !this.ters || this.acik(h, an - t / 60))) {
+            if (c < enI[s] - 1e-6 && (an === undefined || !this.ters || this.acik(h, an - (t - gir) / 60))) {
               enI[s] = c;
               if (T[s] > 1e8) yeni.push(s);
               T[s] = t;
@@ -192,9 +210,10 @@ export class Toplu {
               in_[s] = i;
             }
           }
-          const v = binis.V[s];
-          if (v < 1e8 && i + 1 < D.length && (an === undefined || this.ters || this.acik(h, an + (v + gir) / 60))) {
-            const t = v + gir - S[i],
+          const v = binis.V[s],
+            acil = v > 1e8 || an === undefined || this.ters ? 0 : this.acilis(h, an + (v + gir) / 60);
+          if (v < 1e8 && i + 1 < D.length && acil < 1e8) {
+            const t = v + gir + acil - S[i],
               z = binis.Z[s];
             if (b < 0 || t + ek * z < bt + ek * bz) {
               b = i;
@@ -234,7 +253,7 @@ export class Toplu {
   // ulas() sonucundan x, y noktasına: [dakika, [tur, durak], yürüme]. Baştan sona yürümek daha kısaysa ikinci öge null
   var(U, x, y) {
     const d = Math.hypot(U.x - x, U.y - y) * YUR;
-    let r = d <= ENCOK ? [d, null, d] : [1e9, null, 0],
+    let r = d <= ENCOK && this.yaka(U.x, U.y) === this.yaka(x, y) ? [d, null, d] : [1e9, null, 0],
       en = r[0];
     const C = this.cevre(x, y, ...EN);
     U.K.forEach((q, k) => {

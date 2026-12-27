@@ -417,6 +417,7 @@ export const METIN = {
   '{0}: şimdiki evden bu araçla uygun yol bulunamadı, karşılaştırma yapılamıyor.':
     '{0}: no suitable route from the current home with this transport, so there is nothing to compare.',
   'Zaman maliyeti: {0}': 'Time cost: {0}',
+  'Belirgin farkı olanların toplamı: yılda ': 'Total for those with a clear difference: ',
   'İki kişinin toplamı: yılda ': 'Both people together: ',
   ' kazanç.': ' saved a year.',
   ' kayıp.': ' lost a year.',

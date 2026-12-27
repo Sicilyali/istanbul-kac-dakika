@@ -339,10 +339,26 @@ export function gorevKur() {
   );
   $('#menu').onclick = $('#planmenu').onclick = menuAc;
   $('#planform').onsubmit = e => e.preventDefault();
-  $('#plandon').onclick = () => gorevAc(g.is);
-  $('#plangit').onclick = () => $('#plansonuc').scrollIntoView({ behavior: az ? 'auto' : 'smooth' });
+  $('#plandon').onclick = async () => {
+    const sec = g.sec;
+    gorevAc(g.is, sec);
+    await hesapla();
+    sonucaGit();
+  };
+  $('#plangit').onclick = sonucaGit;
   $('#plan').addEventListener('scroll', sonucGorunur, { passive: true });
   $('#planharita').onclick = () => haritada(!document.body.classList.contains('haritada'));
+}
+// klavye ve ekran okuyucu da sonuca gider
+function sonucaGit() {
+  $('#plansonuc').scrollIntoView({ behavior: az ? 'auto' : 'smooth' });
+  sonucOdak();
+}
+function sonucOdak() {
+  const b = $('#plansonuc h3, #plansonuc h4, #plansonuc p');
+  if (!b) return;
+  b.tabIndex = -1;
+  b.focus({ preventScroll: true });
 }
 // "sonuca git" düğmesi yalnız sonucun başı ekranın altındayken durur
 function sonucGorunur() {
@@ -362,14 +378,14 @@ export function menuAc() {
   document.body.classList.add('acilis');
   $('#isbas').focus({ preventScroll: true });
 }
-export function gorevAc(is) {
+export function gorevAc(is, sec = null) {
   g.is = is;
   g.kisi = girdi[KUME[is]] ||= [yeniKisi(), yeniKisi()];
   if (KUME[is] === 'yol' && girdi.ev && !g.kisi[0].is && !g.kisi[0].ev) {
     g.kisi[0].is = girdi.ev[0].is;
     g.kisi[0].ev = girdi.ev[0].ev;
   }
-  g.sec = null;
+  g.sec = sec;
   st.gizli = true;
   if (location.hash)
     try {
@@ -517,7 +533,13 @@ async function hesapla() {
   const ic = { iki: ortakYaz, yakin: ortakYaz, tasin: tasinYaz, kac: kacYaz, arac: aracYaz, bulus: bulusYaz, sure: sureCevap }[
     g.is
   ]();
+  const odak = S.contains(document.activeElement) && document.activeElement.textContent;
   S.replaceChildren(...ic.flat().filter(Boolean));
+  if (odak !== false) {
+    const b = [...S.querySelectorAll('button')].find(q => q.textContent === odak);
+    if (b) b.focus({ preventScroll: true });
+    else sonucOdak();
+  }
   $('#plangit').hidden = false;
   $('#plangit').textContent = `${$('#plansonuc .cevap')?.textContent.replace(/\.$/, '') || cev('Sonuç hazır')} ↓`;
   sonucGorunur();
@@ -659,7 +681,7 @@ function secilenYaz(r, K) {
           !yurur(r.yer, k.is) &&
           h(
             'button',
-            { type: 'button', on: { click: () => yoluGoster(r.yer, k.is, k.varis - 0.5) } },
+            { type: 'button', on: { click: () => yoluGoster(r.yer, k.is, k.varis - 0.5, k.arac) } },
             K.length > 1 ? `${kisiAd(i)}: ${yolDugme(k.arac)}` : yolDugme(k.arac),
           ),
       ),
@@ -753,7 +775,9 @@ function zamanYaz(r, K) {
       h(
         'p',
         {},
-        cev('İki kişinin toplamı: yılda '),
+        t.some(([, y, e]) => belirsiz(y, e))
+          ? cev('Belirgin farkı olanların toplamı: yılda ')
+          : cev('İki kişinin toplamı: yılda '),
         B(cev`yaklaşık ${tl(Math.abs(top))} saat`),
         top > 0 ? cev(' kazanç.') : cev(' kayıp.'),
       ),
@@ -869,7 +893,11 @@ function kacYaz() {
 }
 const yolDugme = a => (a === 'araba' ? cev('Yolu haritada gör') : cev('Haritada gör, otomobille yan yana'));
 const haritaDugme = (a, z, s, arac = 'araba') =>
-  h('div', { className: 'dugmeler' }, h('button', { type: 'button', on: { click: () => yoluGoster(a, z, s) } }, yolDugme(arac)));
+  h(
+    'div',
+    { className: 'dugmeler' },
+    h('button', { type: 'button', on: { click: () => yoluGoster(a, z, s, arac) } }, yolDugme(arac)),
+  );
 // ---------- 5: otomobil mi toplu taşıma mı ----------
 function aracYaz() {
   if (yurur(g.kisi[0].ev, g.kisi[0].is)) return [h('h3', { className: 'cevap' }, cev('Bu iki yer yürüme mesafesinde.'))];
@@ -1042,8 +1070,15 @@ function dayanak(K) {
   );
 }
 // ---------- mevcut haritaya geçiş ----------
-function yoluGoster(A, Z, saat) {
-  const s = Math.floor((saat + 24) % 24),
+function yoluGoster(A, Z, saat, arac) {
+  const varis = (saat + 0.5) % 24;
+  if (arac === 'toplu') {
+    // toplu taşımada harita gerçek çıkış saatini gösterir
+    const t = plan.sureler({ is: Z, arac, varis, cikis: 18 }, [A])[0][0];
+    if (t < YOK) saat = varis - t / 60;
+  }
+  saat = (saat + 24) % 24;
+  const s = Math.floor(saat),
     en = (T, L) => L.reduce((m, [n, t]) => (T[n] + t < m[1] ? [n, T[n] + t] : m), [L[0][0], 1e9])[0],
     a = en(ortak.ag.ulasTers(plan.kapi(Z), plan.W[s]), plan.kapi(A)),
     z = en(ortak.ag.ulas(a, plan.W[s]).T, plan.kapi(Z));
@@ -1053,8 +1088,10 @@ function yoluGoster(A, Z, saat) {
   sonKoy(null, true);
   orgKoy({ ...A, nokta: a }, true);
   sonKoy({ ...Z, nokta: z });
-  st.planDon = [st.org.n, st.son.n];
-  saatKoy(s + 0.5);
+  st.planDon = [st.org.n, st.son.n, saat];
+  ortak.varis = varis;
+  $('#varis').value = varis;
+  saatKoy(arac === 'toplu' ? saat : s + 0.5);
   oynat(false);
   yenidenHesapla();
   $('#kartbas').focus({ preventScroll: true });

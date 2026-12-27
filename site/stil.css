@@ -2175,3 +2175,10 @@ dialog a {
     display: none;
   }
 }
+
+#plan {
+  scroll-padding-bottom: 90px;
+}
+#plansonuc [tabindex='-1']:focus {
+  outline: none;
+}

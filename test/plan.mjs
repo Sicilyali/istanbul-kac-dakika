@@ -64,6 +64,29 @@ const den = (ad, v) => (console.log(v ? 'geçti' : 'KALDI', ad), v || kotu++);
   console.log('Bostancı–Maslak 06:30 / 09:00', s.map(Math.round));
   den('açılmamış hatta bindirmez', s[0] > s[1] + 5 && !gec);
 }
+// 1c. sefer saati biniş anında denetlenir; Boğaz yürüyerek geçilmez
+{
+  const b = (x, y) => [{ ad: '', x, y }],
+    s = (ad, varis, x, y) => p.sureler(kisi(ad, { arac: 'toplu', varis }), b(x, y))[0][0];
+  den('Fenerbahçe–Kozyatağı 06:30 bulunur', s('Kozyatağı', 6.5, 3.2, -5.6) < 80);
+  // tersinden "yol yok" denen yerden ileri aramayla da vaktinde varılamaz
+  const yok = p.sureler(kisi('Levent', { arac: 'toplu', varis: 6.5 }), yer).flatMap((q, i) => (q[0] >= YOK ? [S[i]] : [])),
+    yetisen = yok
+      .filter((_, i) => i % 15 === 0)
+      .filter(q => {
+        for (let c = 3.5; c < 6.4; c += 1 / 4)
+          if (c + t.var(t.ulas(q[2], q[3], { saat: Math.floor(c), an: c }), 1200, 6700)[0] / 60 <= 6.5) return true;
+      });
+  den(`06:30’da Levent’e seferi olmayan ${yok.length} semt ileri aramada da yetişemiyor`, !yetisen.length);
+  const u = t.ulas(2150, 3000, { saat: 8 }),
+    r = t.yol(u, 3700, 2700);
+  console.log('Ortaköy–Beylerbeyi', r && [Math.round(r.dk), r.adim.length]);
+  den('Boğaz yürünmez', !r || r.adim.length > 0);
+  den(
+    'iki yaka doğru',
+    S.every(q => (q[2] < -7000 ? t.yaka(q[2], q[3]) === 0 : q[2] > 12500 ? t.yaka(q[2], q[3]) === 1 : true)),
+  );
+}
 // 2. araba: 09’da varan, bulunan sürede önce çıkınca gerçekten 09’da varır (ileri arama ile denetim)
 {
   const k = kisi('Maslak'),
