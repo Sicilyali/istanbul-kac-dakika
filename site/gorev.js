@@ -7,7 +7,7 @@ import { YOK, sirala, seyrelt, gevset, zaman, belirsiz, azOlcum } from './plan.j
 import { uc, girisKapat } from './cizim.js';
 import { kipSec, saatKoy, oynat } from './panel.js';
 import { olcuSec, olcuRenk } from './semtler.js';
-import { enGec, kapaliKoy, planAl, yenidenHesapla } from './sureler.js';
+import { enGec, kapaliKoy, planAl, birlikte } from './sureler.js';
 import { orgKoy, sonKoy } from './secim.js';
 import { evBirak } from './ev.js';
 import { yerAra, sade } from './arayuz.js';
@@ -1191,17 +1191,18 @@ function yoluGoster(A, Z, saat, arac) {
     t = plan.sureler({ is: Z, arac, varis, cikis: 18 }, [A])[0][0];
   saat = (varis - (t < YOK ? t / 60 : 0.5) + 24) % 24;
   st.eskiGun = 'hici';
-  evBirak();
-  kipSec('erisim', true);
-  sonKoy(null, true);
-  orgKoy(A, true);
-  sonKoy(Z);
-  st.planDon = [st.org.n, st.son.n];
-  st.cikis = [st.org.n, st.son.n, saat, Math.floor((varis + 23.5) % 24)];
-  ortak.varis = varis;
-  $('#varis').value = varis;
-  saatKoy(saat);
-  oynat(false);
-  yenidenHesapla();
+  birlikte(() => {
+    evBirak();
+    kipSec('erisim', true);
+    sonKoy(null, true);
+    orgKoy(A, true);
+    sonKoy(Z);
+    st.planDon = [st.org.n, st.son.n];
+    st.cikis = [st.org.n, st.son.n, saat, Math.floor((varis + 23.5) % 24)];
+    ortak.varis = varis;
+    $('#varis').value = varis;
+    saatKoy(saat);
+    oynat(false);
+  });
   $('#kartbas').focus({ preventScroll: true });
 }

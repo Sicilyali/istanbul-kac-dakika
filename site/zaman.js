@@ -81,7 +81,12 @@ export const dilim = () => Math.floor(st.saat + 1e-6) % 24,
   ara = a => a[dilim()],
   aralik = i => [i, i + 1].map(h => String(h).padStart(2, '0') + (dil === 'en' ? ':00' : '')).join('–'); // yazılar ölçümün saat dilimini gösterir
 export let arter = []; // otoyol ve ekspres yolların saat saat yavaşlaması (%)
+const arterG = {}; // gün başına bir kez hesaplanır; son dört hafta ve canlı veri değişebildiği için saklanmaz
 export function arterBul() {
+  if (st.gun !== 'guncel' && arterG[st.gun]) {
+    arter = arterG[st.gun];
+    return;
+  }
   const { yt, yl, yv } = ortak.d;
   // “Trafik” görünümü İBB ölçümüdür: süre ayarı burada kapalı
   const ayar = ortak.ag.ayar;
@@ -98,5 +103,6 @@ export function arterBul() {
       }
     return Math.round((1 - g / s) * 100);
   });
+  if (st.gun !== 'guncel') arterG[st.gun] = arter;
 }
 export const MESAI = [6, 7, 8, 9, 10, 11]; // yil: her gidiş saati için [sabah, akşam] yıllık fazla (saat)

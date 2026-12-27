@@ -293,6 +293,9 @@ window.__uyg = {
   get d() {
     return ortak.d;
   },
+  get yuk() {
+    return ortak.yuk;
+  },
   get G() {
     return ortak.G;
   },

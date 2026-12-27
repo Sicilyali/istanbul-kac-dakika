@@ -3,7 +3,7 @@ import { cev, dil } from './dil.js';
 import { kartResmi } from './resim.js';
 import { cift, $, telefon, GUN, st, ortak } from './durum.js';
 import { dilim, aralik } from './zaman.js';
-import { kapaliAd, kapaliKoy, topluSimdi, hatAd, kesinCikis, yenidenHesapla } from './sureler.js';
+import { kapaliAd, kapaliKoy, topluSimdi, hatAd, kesinCikis, birlikte } from './sureler.js';
 import { uc, girisKapat } from './cizim.js';
 import { saatKoy, oynat, gunSec, kipSec } from './panel.js';
 import { orgKoy, sonKoy, temizle, adBul } from './secim.js';
@@ -96,21 +96,20 @@ export function baglantiAc(olay) {
   oynat(false);
   const s = parseFloat(q.get('s'));
   saatKoy(s >= 0 && s < 24 ? s : 18.5);
-  if (q.get('g') === 'simdi') $('#simdi').click();
-  else gunSec(Object.hasOwn(GUN, q.get('g')) ? q.get('g') : 'hici');
-  const m = +q.get('b');
-  sonKoy(null, true);
-  orgKoy(A);
-  kipSec(q.get('k') === 'buk' ? 'buk' : 'erisim');
-  kapaliKoy(Number.isInteger(m) && m > 0 && m < 15 ? m : 0);
-  if (Z) {
-    sonKoy(Z);
-    const c = /^(\d{1,2}\.\d{3}),(\d{1,2})$/.exec(q.get('c') || '');
-    if (c && +c[1] < 24 && +c[2] < 24 && st.son) {
-      st.cikis = [st.org.n, st.son.n, +c[1], +c[2]];
-      yenidenHesapla();
-    }
-  } else if (q.get('k') !== 'buk') uc(A.x, A.y, 34, 0.8, 0.2, 0);
+  birlikte(() => {
+    if (q.get('g') === 'simdi') $('#simdi').click();
+    else gunSec(Object.hasOwn(GUN, q.get('g')) ? q.get('g') : 'hici');
+    const m = +q.get('b');
+    sonKoy(null, true);
+    orgKoy(A);
+    kipSec(q.get('k') === 'buk' ? 'buk' : 'erisim');
+    kapaliKoy(Number.isInteger(m) && m > 0 && m < 15 ? m : 0);
+    if (Z) {
+      sonKoy(Z);
+      const c = /^(\d{1,2}\.\d{3}),(\d{1,2})$/.exec(q.get('c') || '');
+      if (c && +c[1] < 24 && +c[2] < 24 && st.son) st.cikis = [st.org.n, st.son.n, +c[1], +c[2]];
+    } else if (q.get('k') !== 'buk') uc(A.x, A.y, 34, 0.8, 0.2, 0);
+  });
 }
 export async function resimKaydet() {
   const s = $('#resimsoz');

@@ -1,0 +1,26 @@
+# Firefox ve Safari motorunda (WebKit) kısa deneme
+name: Tarayıcılar
+on:
+  push:
+    paths: ['site/**', 'test/cek.js', 'test/duman.js', '.github/workflows/tarayici.yml']
+  workflow_dispatch:
+concurrency: { group: 'tarayici-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  duman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        tarayici: [firefox, webkit]
+        ekran: ['390 844 1', '1280 800 0']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund && npx playwright install --with-deps ${{ matrix.tarayici }}
+      - run: xvfb-run -a node test/duman.js ${{ matrix.ekran }}
+        env: { TARAYICI: '${{ matrix.tarayici }}' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'goruntu-${{ matrix.tarayici }}-${{ strategy.job-index }}', path: goruntu, if-no-files-found: ignore }

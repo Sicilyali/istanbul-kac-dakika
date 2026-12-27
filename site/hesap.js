@@ -71,6 +71,7 @@ export class Ag {
   constructor(d, b, sehir) {
     this.sehir = sehir;
     this.ayar = sehir.ayar;
+    this.czK = new Map();
     this.d = d;
     this.b = b;
     this.E = d.yn.length;
@@ -144,6 +145,10 @@ export class Ag {
     let g = !dizi || dizi === this.d.hiz ? this.b.gun[gun] : YAVAS_GUN[gun];
     if (g === 'guncel') g = this.b.guncelTur;
     const K = this.ayar?.[AYAR_GUN[g] || AYAR_SON[g]];
+    // çizelge yalnız katsayılara bağlıdır: aynı katsayıyla bir kez kurulur
+    return this.czK.get(K) || this.czK.set(K, this.cizelgeKur(K)).get(K);
+  }
+  cizelgeKur(K) {
     return Array.from({ length: 24 }, (_, s) =>
       Float32Array.from({ length: 5 * 256 }, (_, i) => {
         const v = i & 255,
@@ -538,11 +543,25 @@ export class Ag {
     return Math.max(u ? EN_AZ : 0, (t - cikis) * 60 + (u ? u.tz : 0));
   }
   // Her iş günü saat s’de gidip s+10’da dönenin, gece 04’e göre yıllık fazlası [sabah, akşam] (saat, 230 gün)
-  yillik(A, Z, W, saatler, kay = 0) {
+  yillik(...a) {
+    const Y = this.yillikParca(...a);
+    let r;
+    while (!(r = Y.next()).done);
+    return r.value;
+  }
+  // aynı hesap, her yol aramasından sonra ara verilebilir
+  *yillikParca(A, Z, W, saatler, kay = 0) {
     const Y = new Map([A, Z].map(x => [x, {}])),
       yol = (x, y, s) => (Y.get(x)[s] ||= this.guzergah(this.ulas(this.kapi(x), W[s % 24], true), y).yol),
       sure = (x, y, s) => Math.min(...[s, s + 1, s + 2].map(k => this.ileriYuru(null, yol(x, y, k), s, this.d.hiz, kay))),
-      g = sure(A, Z, 4),
+      hazir = function* (x, y, s) {
+        for (const k of [s, s + 1, s + 2]) yield yol(x, y, k);
+      };
+    for (const s of [4, ...saatler]) {
+      yield* hazir(A, Z, s);
+      yield* hazir(Z, A, s === 4 ? 4 : s + 10);
+    }
+    const g = sure(A, Z, 4),
       d = sure(Z, A, 4);
     return saatler.map(s => [((sure(A, Z, s) - g) * 230) / 60, ((sure(Z, A, s + 10) - d) * 230) / 60]);
   }

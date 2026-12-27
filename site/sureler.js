@@ -36,8 +36,34 @@ export function enGec(A, Z, varis) {
   return [o, Math.min(o, ag.enGecCikis(null, Y, varis, ortak.d.hy, 0).cikis)];
 }
 
+// birkaç seçimi birlikte yapar (yer, gün, görünüm), süreleri sonda bir kez hesaplar
+let bekle = 0;
+export function birlikte(is) {
+  bekle++;
+  // aradaki yazılar yeni yolun adını eski yolun süresiyle göstermesin
+  ortak.sure = [];
+  ortak.alan = [];
+  ortak.kisi = [];
+  ortak.bulusS = [];
+  try {
+    is();
+  } finally {
+    bekle--;
+  }
+  yenidenHesapla();
+}
+let gunW = []; // son seçilen günün yol süreleri (bellek için tek gün); son dört hafta ve canlı veri saklanmaz
+function gunSureleri() {
+  const g = ortak.b.gun.indexOf(st.gun);
+  if (st.gun === 'guncel') return ortak.ag.sureler(g);
+  if (!g) return (ortak.W0 ||= ortak.ag.sureler(0));
+  if (gunW[0] !== g) gunW = [g, ortak.ag.sureler(g)];
+  return gunW[1];
+}
+let yilNe = ''; // yıllık fazlanın hesaplandığı yol: gün ve saat değişince yeniden gerekmez
 export async function yenidenHesapla() {
-  ortak.W = ortak.ag.sureler(ortak.b.gun.indexOf(st.gun));
+  if (bekle) return;
+  ortak.W = gunSureleri();
   arterBul();
   ortak.ag.bogaz();
   const WA = ortak.W;
@@ -57,11 +83,23 @@ export async function yenidenHesapla() {
   ortak.SB = st.bulus && st.son ? [] : null;
   const kars = st.org && st.son && ortak.ag.kita[st.org.n] !== ortak.ag.kita[st.son.n];
   const no = ++ortak.sira;
+  let son = performance.now();
+  // telefonda uzun hesap parçalara bölünür, ekran donmaz; bu arada başka seçim yapıldıysa bırakılır
+  const dolu = () => telefon && performance.now() - son >= 60;
+  const ara = async () => {
+    await nefes();
+    son = performance.now();
+    return no === ortak.sira;
+  };
+  const yn = st.org && st.son && !st.kapali ? [st.org.x, st.org.y, st.son.x, st.son.y].join() : '';
+  if (yn !== yilNe) {
+    ortak.yil = null;
+    yilNe = '';
+  }
   if (st.org) {
     ortak.SO = [];
     const [i, j] = kare(),
       hepsi = [i, j, ...Array.from({ length: 24 }, (_, k) => k).filter(k => k !== i && k !== j)];
-    let son = performance.now();
     for (const s of hepsi) {
       const ag = ortak.ag,
         an = [cikisSaat(s), 1, tekGun()],
@@ -88,14 +126,16 @@ export async function yenidenHesapla() {
           ortak.bulusS[s] = bulusBul(s);
         }
       }
-      if (telefon && performance.now() - son > 150) {
-        await nefes();
-        if (no !== ortak.sira) return;
-        son = performance.now();
-      }
+      if (dolu() && !(await ara())) return; // ara verilmeyecekse await de yok: bölünen hesap değişmiş seçimle sürerdi
     }
   } else ortak.SO = null;
-  ortak.yil = st.org && st.son && !st.kapali ? ortak.ag.yillik(st.org, st.son, (ortak.W0 ||= ortak.ag.sureler(0)), MESAI) : null;
+  if (yn && yn !== yilNe) {
+    const Y = ortak.ag.yillikParca(st.org, st.son, (ortak.W0 ||= ortak.ag.sureler(0)), MESAI);
+    let r;
+    while (!(r = Y.next()).done) if (dolu() && !(await ara())) return;
+    ortak.yil = r.value;
+    yilNe = yn;
+  }
   ortak.kirli = true;
   kartCiz();
   egriCiz();
