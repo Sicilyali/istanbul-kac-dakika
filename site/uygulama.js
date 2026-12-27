@@ -195,6 +195,9 @@ window.__uyg = {
     return ortak.kz;
   },
   yazilar,
+  get yil() {
+    return ortak.yil;
+  },
   get K() {
     return ortak.K;
   },

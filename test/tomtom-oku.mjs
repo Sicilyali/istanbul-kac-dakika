@@ -42,16 +42,18 @@ export const GUNLER = {
   cum: ['FRIDAY'],
   hsonu: ['SATURDAY', 'SUNDAY'],
 };
-// semtler arası gerçek yollarda 10 km kaç dakika: [hepsi, otoyol, öteki]
-export function olc(a, N, w, az, cok, n) {
+// Taksim'in R km çevresindeki semtlerin yol düğümleri
+export const cevre = (a, S, R) => S.filter(q => Math.hypot(q[2] / 1000 + 1, q[3] / 1000 - 1) < R).map(q => a.yakin(q[2], q[3]));
+// semtler arası gerçek yollarda 10 km kaç dakika: [hepsi, otoyol, öteki]. kay: başka çıkış ve varış semtleri seçer
+export function olc(a, N, w, az, cok, n, kay = 0) {
   const dk = [0, 0],
     km = [0, 0],
     { yl, yt } = a.d;
   for (let p = 0; p < n; p++) {
-    const i = Math.floor((p * N.length) / n),
+    const i = (Math.floor((p * N.length) / n) + kay) % N.length,
       u = a.ulas(N[i], w, true);
     for (let j = 1; j <= 6; j++) {
-      const z = N[(i + j * 37) % N.length];
+      const z = N[(i + j * (37 + 4 * kay)) % N.length];
       if (z === N[i]) continue;
       const Y = a.yol(N[i], z, u.Y),
         L = Y.reduce((t, e) => t + yl[e], 0) / 1000;

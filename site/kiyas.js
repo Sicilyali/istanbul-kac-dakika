@@ -2,12 +2,12 @@
 import { cev } from './dil.js';
 import { $, tl } from './durum.js';
 const BIZ = [
-    17.7, 16.6, 16.0, 15.7, 15.4, 16.0, 16.5, 21.0, 26.3, 23.6, 22.2, 22.7, 23.3, 23.4, 25.3, 26.7, 28.9, 31.2, 33.1, 26.8, 21.8,
-    19.5, 18.7, 17.7,
+    17.6, 16.6, 16.0, 15.8, 15.5, 15.9, 16.5, 20.6, 24.1, 22.3, 21.7, 22.1, 22.7, 22.7, 24.2, 26.5, 29.0, 30.9, 31.6, 26.3, 20.9,
+    18.6, 17.8, 17.4,
   ],
   HAM = [
-    17.7, 16.6, 16.0, 15.7, 15.4, 16.0, 17.2, 20.7, 23.9, 23.2, 22.8, 22.9, 23.3, 23.4, 24.4, 25.4, 26.3, 27.4, 27.9, 25.3, 22.0,
-    20.3, 19.6, 18.8,
+    17.6, 16.6, 16.0, 15.8, 15.5, 15.9, 17.2, 20.6, 23.7, 23.1, 22.8, 22.9, 23.4, 23.5, 24.4, 25.3, 26.0, 27.2, 27.7, 25.1, 21.9,
+    20.2, 19.5, 18.7,
   ],
   TT = [
     15.8, 15.1, 14.9, 14.9, 14.5, 13.7, 14.8, 20.6, 24.2, 22.3, 21.7, 22.0, 22.7, 22.6, 24.1, 26.4, 28.8, 30.9, 31.3, 26.3, 20.8,
@@ -25,7 +25,7 @@ export function kiyasCiz() {
     yol = q => q.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
   k.innerHTML =
     `<p class="kiyasad"><span><i style="background:#c98f1f"></i>${cev('Bu harita')}</span><span><i style="background:#3f97d6"></i>TomTom</span><span><i class="ham"></i>${cev('Ayardan önce')}</span></p>` +
-    `<svg width="${w}" height="${h}" role="img" aria-label="${cev('Merkezde 10 kilometrenin saat saat süresi: 04’te iki kaynakta da yaklaşık 15, 18’de bu haritada 33, TomTom’da 31 dakika')}">` +
+    `<svg width="${w}" height="${h}" role="img" aria-label="${cev('Merkezde 10 kilometrenin saat saat süresi: 04’te iki kaynakta da yaklaşık 15, 18’de bu haritada 32, TomTom’da 31 dakika')}">` +
     [0, 10, 20, 30]
       .map(
         v =>

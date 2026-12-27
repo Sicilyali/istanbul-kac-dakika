@@ -10,7 +10,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 
 ## Neler sorabilirsiniz?
 
-- **30 dakikada nereye varırım?** Her saat için 15, 30, 45 ve 60 dakikalık alan ve yarım saatte kaç kişinin oturduğu yere ulaşıldığı: Taksim’den 04’te yaklaşık 9,9 milyon, 18’de 1,7 milyon. “Şehri bük” haritayı dakikaya göre yeniden çizer.
+- **30 dakikada nereye varırım?** Her saat için 15, 30, 45 ve 60 dakikalık alan ve yarım saatte kaç kişinin oturduğu yere ulaşıldığı: Taksim’den 04’te yaklaşık 9,9 milyon, 18’de 1,8 milyon. “Şehri bük” haritayı dakikaya göre yeniden çizer.
 - **Araba mı, toplu taşıma mı?** 1.223 İETT hat yönü ile 27 raylı, metrobüs ve vapur hattında kapıdan kapıya süre.
 - **Kaçta çıkmalıyım? Hangi köprü? Nerede buluşalım? Nerede otursam?**
 
@@ -34,7 +34,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 
 ## Ne kadar doğru?
 
-- **TomTom’a göre ayar:** Otoyol dışındaki akşam yolculukları fazla hızlı çıkıyordu; olası bir neden, İBB’nin iki yönün ortalamasını yayımlaması. Bu yolların gecikmesi 06–23 arasında saat saat, büyükşehir ortalaması [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/)’e yaklaşacak biçimde ayarlandı (`veri/ayar.mjs`). Sonuç, ayarda kullanılmayan merkez sayılarıyla denetlendi (`test/tomtom.mjs`): 16–19 farkı %10’dan %2’ye indi, sabah 08’deki fark %1’den %9’a çıktı. Yoğun saatte otoyollar büyükşehirde %11–14, merkezde %10–19 fazla yavaş. Otoyol, OpenStreetMap’in `motorway` sınıfıdır; E-5 (D-100) gibi ekspres yollar ayarlananlar arasındadır. Denetim aynı kaynaktan geldiği için bağımsız değildir; semt düzeyinde sınanamadı.
+- **TomTom’a göre ayar:** Otoyol dışındaki akşam yolculukları fazla hızlı çıkıyordu; olası bir neden, İBB’nin iki yönün ortalamasını yayımlaması. Bu yolların gecikmesi 06–23 arasında saat saat, merkez ve büyükşehir ortalamaları [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/)’e yaklaşacak biçimde ayarlandı; Taksim’in çevresi ile uzak ilçeler ayrı katsayı alır (`veri/ayar.mjs`). Ayarda kullanılmayan yolculuklarla ölçüldü (`test/tomtom.mjs`): merkezde hafta içi saat başına sapma %7’den %3’e, 16–19 farkı %11’den %1’e indi. Kalan farklar: merkez gece %6–16, hafta sonu sabahları %6–13, yoğun saatte otoyollar %10–21 fazla yavaş. Otoyol, OpenStreetMap’in `motorway` sınıfıdır; E-5 (D-100) gibi ekspres yollar ayarlananlar arasındadır. Denetim aynı kaynaktan geldiği için bağımsız değildir; semt düzeyinde sınanamadı.
 - **Nüfus:** WorldPop 2025 kareleri her ilçede TÜİK toplamına oranlandı; oranlamadan önce en büyük fark %15’ti (`veri/nufus.py`). Oturanları sayar, o saatte orada bulunanları değil.
 - **Çıkış saati:** 146 yolda gerçek günlerle sınandı. Önerilen saatte çıkan, hafta içi günlerin yaklaşık %4’ünde geç kalır; en kötü yolda %18. Bu pay 2024’ten ayarlandığı için ayrıca 2023 ile de denendi: ortalama yine yaklaşık %4, en kötü yolda %25 (`test/yavas-gun.py`). Bu sınama TomTom ayarı olmadan yapıldı.
 - **Bugüne taşıma:** 2022–23 ile kuruldu, 2024’ün 220 gününde günlük ve şehir geneli yolculuk süresini ortalama %1,3 hatayla bildi. Tek tek saat ve semtler için sınanamadı.

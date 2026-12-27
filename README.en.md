@@ -10,7 +10,7 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 
 ## What it does
 
-- **Isochrones by hour:** how far you get in 15, 30, 45 and 60 minutes, for each hour of the day, and how many people live within half an hour: from Taksim, about 9.9 million at 4 am and 1.7 million at 6 pm.
+- **Isochrones by hour:** how far you get in 15, 30, 45 and 60 minutes, for each hour of the day, and how many people live within half an hour: from Taksim, about 9.9 million at 4 am and 1.8 million at 6 pm.
 - **Bend the city:** a live cartogram where distance means minutes, not kilometres. The city shrinks at night and swells at rush hour.
 - **Car vs. public transport:** door-to-door times over 1,223 bus route directions and 27 rail, metrobus and ferry lines, with up to four rides.
 - **When to leave:** the latest departure that typically still arrives on time on nine days out of ten. Late on about 4% of real weekdays across 146 test routes; on the worst route 18% in 2024 and 25% in 2023, which was not used for tuning. Tested without the TomTom adjustment.
@@ -31,19 +31,20 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 
 ## How accurate?
 
-Compared with the [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/), evening trips off the motorways came out too fast. One likely reason is that İBB publishes a single average per cell for both directions. Delay on those roads is therefore scaled hour by hour between 06:00 and midnight so that the metropolitan average comes close to TomTom’s (`veri/ayar.mjs`). “Motorway” here means OpenStreetMap’s `motorway` class, so expressways such as the E-5 (D-100) are adjusted; TomTom does not publish its definition.
+Compared with the [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/), evening trips off the motorways came out too fast. One likely reason is that İBB publishes a single average per cell for both directions. Delay on those roads is therefore scaled hour by hour between 06:00 and midnight so that the averages for the centre and for the whole metropolitan area come close to TomTom’s, with separate factors for the area around Taksim and the outer districts (`veri/ayar.mjs`). “Motorway” here means OpenStreetMap’s `motorway` class, so expressways such as the E-5 (D-100) are adjusted; TomTom does not publish its definition.
 
 Weekdays, 2024 (`test/tomtom.mjs`):
 
 | Minutes per 10 km | TomTom | Before | After |
 |:--|--:|--:|--:|
-| Whole area, 18:00 (fitted) | 27.2 | 23.8 | 27.8 |
-| City centre, 08:00 | 24.2 | 23.9 | 26.3 |
-| City centre, 18:00 | 31.3 | 27.9 | 33.1 |
-| Centre, off motorways, 18:00 | 31.4 | 28.3 | 33.9 |
-| Motorways, 18:00 (not adjusted) | 16.0 | 17.7 | 17.8 |
+| Whole area, 18:00 (fitted) | 27.2 | 23.8 | 27.3 |
+| City centre, 08:00 (fitted) | 24.2 | 23.7 | 24.1 |
+| City centre, 18:00 (fitted) | 31.3 | 27.7 | 31.6 |
+| Centre, off motorways, 18:00 | 31.4 | 28.0 | 32.0 |
+| Whole area, off motorways, 18:00 | 29.9 | 24.6 | 28.8 |
+| Motorways, 18:00 (not adjusted) | 16.0 | 18.5 | 19.0 |
 
-The centre was not used in the fit, but it comes from the same source, so this is a consistency check rather than independent validation. The evening gap there (16:00–19:00) fell from 10% to 2%; at 8 am it grew from 1% to 9%. Neighbourhoods could not be checked. TomTom’s hourly values are for 2025, converted to 2024 with its own yearly change. Read in December 2026.
+Measured on trips that were not used in the fit; the figures by road type were not used either. They still come from the same source, so this is a consistency check rather than independent validation. In the centre the average hourly error fell from 7% to 3%. What remains: the map is 6–16% too slow in the centre at night, 6–13% on weekend mornings and 10–21% on motorways in rush hour. Neighbourhoods could not be checked. TomTom’s hourly values are for 2025, converted to 2024 with its own yearly change. Read in December 2026.
 
 ## Limits
 

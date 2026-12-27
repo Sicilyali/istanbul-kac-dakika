@@ -135,9 +135,9 @@ require('./cek.js')(
         const r = await p.evaluate(async () => {
           const i = document.querySelector('#resimg');
           await i.decode();
-          return [i.naturalWidth, i.naturalHeight, i.alt];
+          return [i.naturalWidth, i.naturalHeight, i.alt, Math.round(__uyg.yil[2][0]) + Math.round(__uyg.yil[2][1])];
         });
-        den('kart ' + r, r[0] === 1080 && r[1] === 1350 && /13[5-8] saat/.test(r[2]));
+        den('kart ' + r, r[0] === 1080 && r[1] === 1350 && r[3] > 60 && r[2].includes(`yılda ${r[3]} saat`));
       }
       {
         const b = await p.locator('#resim').boundingBox();
