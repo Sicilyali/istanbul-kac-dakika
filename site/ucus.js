@@ -3,7 +3,8 @@ import { cev } from './dil.js';
 import * as THREE from 'three';
 import { BUYUT } from './sahne.js';
 import { $, st, ortak } from './durum.js';
-import { dilim, aralik } from './zaman.js';
+import { dilim, aralik, tekGun } from './zaman.js';
+import { cikisSaat } from './sureler.js';
 import { uc, yukAl } from './cizim.js';
 import { yazilar, saatKoy, oynat, kipSec } from './panel.js';
 import { tur } from './hikaye.js';
@@ -22,7 +23,7 @@ function yerAl(s, t) {
   return [...p.slice(0, 5).map((v, i) => v + (q[i] - v) * f), q[5], false];
 }
 export function ucusBasla() {
-  if (!st.son || ortak.sure.filter(x => x).length < 24) return;
+  if (!st.son || ortak.sure.filter(x => x).length < 24 || ortak.yollar.some(y => !y.length)) return; // aynı kavşaktan çıkan iki yer: uçulacak yol yok
   const g = ortak.b.gun.indexOf(st.gun),
     h = dilim();
   let e = ortak.sure.indexOf(Math.min(...ortak.sure)),
@@ -34,11 +35,11 @@ export function ucusBasla() {
   oynat(false);
   saatKoy(h + 0.5);
   if (st.kip === 'buk') kipSec('erisim', true);
-  const s = ortak.ag.serit(st.org.n, ortak.yollar[h], g, h);
+  const s = ortak.ag.serit(ortak.yollar[h], g, cikisSaat(h), ortak.sure[h], tekGun());
   let u = 0;
   ortak.ucak = {
     s,
-    r: ortak.ag.serit(st.org.n, ortak.yollar[e], g, e),
+    r: ortak.ag.serit(ortak.yollar[e], g, cikisSaat(e), ortak.sure[e], tekGun()),
     h,
     e,
     ters,
@@ -91,7 +92,7 @@ export function ucusAdim(dt) {
       return e;
     },
     dk = Math.min(u.t, u.son),
-    sf = u.h + 0.5 + dk / 60;
+    sf = cikisSaat(u.h) + dk / 60;
   $('#saat').textContent =
     `${String(Math.floor(sf) % 24).padStart(2, '0')}:${String(Math.floor((sf % 1) * 60)).padStart(2, '0')}`;
   if (p[6]) {

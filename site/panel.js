@@ -160,7 +160,7 @@ export function kartCiz() {
   const a = st.bulus && st.son ? ortak.bulusS.map(q => Math.max(q[0].a, q[0].b)) : st.son ? ortak.sure : ortak.kisi;
   $('#islem').hidden = !st.son;
   mesaiYaz();
-  $('#ucur').hidden = az || st.bulus;
+  $('#ucur').hidden = az || st.bulus || ortak.yollar.some(y => !y.length);
   $('#bulus').textContent = st.bulus ? cev('Yola dön') : cev('Ortada buluş');
   if (a.filter(x => x !== undefined).length < 24) return;
   const w = $('#grafik').clientWidth || 290,
@@ -296,8 +296,8 @@ export function yetisYaz() {
     $('#varis').value = ortak.varis;
     st.simdi = null;
   }
-  const o = ortak.ag.enGecCikis(st.son.n, ortak.yollar, ortak.varis, ortak.d.hiz, gi * n).cikis,
-    k = Math.min(o, ortak.ag.enGecCikis(st.son.n, ortak.yollar, ortak.varis, ortak.d.hy, yi * n).cikis),
+  const o = ortak.ag.enGecCikis(null, ortak.yollar, ortak.varis, ortak.d.hiz, gi * n).cikis,
+    k = Math.min(o, ortak.ag.enGecCikis(null, ortak.yollar, ortak.varis, ortak.d.hy, yi * n).cikis),
     pay = Math.round((o - k) * 60);
   $('#cikis').replaceChildren(
     cev('En geç çıkış '),

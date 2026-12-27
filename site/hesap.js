@@ -20,6 +20,7 @@ const AYAR_GUN = {
   },
   AYAR_SON = { hsonu: 'hsonu', yasak: 'hsonu', cmt: 'hsonu', paz: 'hsonu' },
   YAVAS_GUN = ['hici', 'cum', 'hsonu', 'ramazan', 'guncel'];
+export const EN_AZ = 5; // araba yolculuğu en az 5 dakika sayılır: arabaya binmek, sokağa çıkmak (bizim varsayımımız)
 export class Ag {
   // sehir (sehir.js): { ayar, merkez, gecis }. ayar null ise hızlar ölçüldüğü gibidir
   constructor(d, b, sehir) {
@@ -165,9 +166,10 @@ export class Ag {
     }
     for (let i = 0; i < this.N; i++) {
       const a = p[i * 2] * 1.25,
-        b = p[i * 2 + 1] * 1.25,
-        m = Math.hypot(a - x, b - y);
-      if (m <= r && this.sokak[i]) L.push([i, (m * 1.3) / 333, a, b]);
+        b = p[i * 2 + 1] * 1.25;
+      if (a - x > r || x - a > r || b - y > r || y - b > r || !this.sokak[i]) continue;
+      const m = Math.hypot(a - x, b - y);
+      if (m <= r) L.push([i, (m * 1.3) / 333, a, b]);
     }
     if (!this.kiyi) this.suVar(x, y, x, y);
     const Y = [];
@@ -185,6 +187,29 @@ export class Ag {
     const n = this.yakin(x, y),
       c = this.dugum(n);
     return [[n, (Math.hypot(c[0] - x, c[1] - y) * 1.3) / 500]];
+  }
+  // yerin (x, y: km) yola bağlandığı kavşaklar; bir kez bulunur
+  kapi(y) {
+    return (y.kapi ||= this.yakinlar(y.x * 1000, y.y * 1000));
+  }
+  // T'ye göre kavşaklardan en erken varılanı: [dakika, düğüm, ara sokak payı]
+  enErken(T, K) {
+    return K.reduce((m, [n, t]) => (T[n] + t < m[0] ? [T[n] + t, n, t] : m), [1e9, K[0][0], K[0][1]]);
+  }
+  // A'dan Z'ye saat an[0]'da çıkış. q: iz sürülmüş ulas(kapi(A), …) sonucu. dk: süre, ham: alt sınırsız; yol: parçalar
+  // yol.uc: ilk ve son kavşak, onlara giden ara sokak dakikaları
+  guzergah(q, Z) {
+    const [ham, z, tz] = this.enErken(q.T, this.kapi(Z)),
+      yol = [];
+    let n = z;
+    while (q.Y[n] >= 0) {
+      const e = q.Y[n] >> 1;
+      yol.push(e);
+      n = this.d.yd[e * 2 + (q.Y[n] & 1)];
+    }
+    yol.reverse();
+    yol.uc = { a: n, z, ta: q.T[n], tz };
+    return { dk: Math.max(EN_AZ, ham), ham, yol };
   }
   // iki nokta arasındaki düz çizgi kıyıyı kesiyor mu?
   suVar(x, y, X, Y, yakin) {
@@ -219,6 +244,7 @@ export class Ag {
   dugum(n) {
     return [this.d.dn[n * 2] * 1.25, this.d.dn[n * 2 + 1] * 1.25];
   }
+  // an[2]: tek günlük veri, gece yarısından başa dönülmez
   // Dijkstra: baslangictan bütün düğümlere dakika. an = [saat, yön] verilirse w 24 saatin dizisidir: her yola o an oradan
   // geçilen saatin hızıyla girilir (yön 1: saatinde çıkış, ileri; −1: saatinde varış, ulasTers ile geriye)
   ulas(bas, w, iz, an) {
@@ -269,7 +295,8 @@ export class Ag {
         w2 = null,
         f = 0;
       if (an) {
-        const [i, j, k] = dogrusal((an[0] + (an[1] * t) / 60 + 48) % 24);
+        const s = an[0] + (an[1] * t) / 60,
+          [i, j, k] = an[2] ? dogrusal(s, true) : dogrusal((s + 48) % 24);
         w1 = w[i];
         w2 = w[j];
         f = k;
@@ -322,7 +349,7 @@ export class Ag {
     this.kita = u.map((_, i) => bul(i));
   }
   // hedefe her düğümden kaç dakika (ters yönde arama)
-  ulasTers(son, w, varis) {
+  ulasTers(son, w, varis, tek) {
     if (!this.tk) {
       const s = new Uint32Array(this.N + 1),
         t = this.d.yt,
@@ -352,51 +379,62 @@ export class Ag {
     const o = { kom: this.kom, kn: this.kn, ke: this.ke };
     Object.assign(this, this.tk);
     try {
-      return this.ulas(son, w, false, varis === undefined ? undefined : [varis, -1]).T;
+      return this.ulas(son, w, false, varis === undefined ? undefined : [varis, -1, tek]).T;
     } finally {
       Object.assign(this, o);
     }
   }
-  // her geçişten geçilirse kaç dakika: [15 Temmuz, FSM, Avrasya, YSS]
-  gecisler(T, R, w) {
+  // her geçişten geçilirse kaç dakika: [15 Temmuz, FSM, Avrasya, YSS]. an verilirse w 24 saatin dizisidir
+  gecisler(T, R, w, an) {
     const r = [1e9, 1e9, 1e9, 1e9],
-      { yt, yd } = this.d;
+      { yt, yd } = this.d,
+      sure = (e, n) => {
+        if (!an) return w[e];
+        const s = an[0] + Math.min(1e4, T[n]) / 60,
+          [i, j, f] = an[2] ? dogrusal(s, true) : dogrusal(s % 24);
+        return w[i][e] * (1 - f) + w[j][e] * f;
+      };
     for (const [e, g] of this.gecis) {
       const a = yd[e * 2],
         z = yd[e * 2 + 1];
-      if (yt[e] & 16) r[g] = Math.min(r[g], T[a] + w[e] + R[z]);
-      if (yt[e] & 32) r[g] = Math.min(r[g], T[z] + w[e] + R[a]);
+      if (yt[e] & 16) r[g] = Math.min(r[g], T[a] + sure(e, a) + R[z]);
+      if (yt[e] & 32) r[g] = Math.min(r[g], T[z] + sure(e, z) + R[a]);
     }
     return r;
   }
-  // bir yolun noktaları ve her noktaya kaçıncı dakikada varıldığı
-  serit(bas, yol, gun, saat) {
-    const r = [];
-    let n = bas,
-      t = 0,
+  // bir yolun noktaları ve her noktaya kaçıncı dakikada varıldığı; saat ilerler. toplam verilirse dakikalar ona oranlanır
+  serit(yol, gun, saat, toplam, tek) {
+    const r = [],
+      { a, ta, tz } = yol.uc;
+    let n = a,
+      t = ta,
       m = 0;
     const { yp, yd, yv, hiz } = this.d,
-      o = (gun * 24 + saat) * this.hucre,
-      C = this.cizelge(gun)[saat];
+      H = this.hizAl(hiz, gun * 24 * this.hucre);
     for (const e of yol) {
       const duz = yd[e * 2] === n,
         a = this.bas[e],
         z = this.bas[e + 1] - 1;
       for (let i = 0; i <= z - a; i++) {
-        const k = duz ? a + i : z - i;
-        if (i || !r.length) {
-          if (i) {
-            const p = duz ? k - 1 : k,
-              c = this.ph[p],
-              b = hiz[o + c],
-              v = (yv[e] * (this.d.yt[e] & 7 ? C[this.bolge[c] + b] : b)) / 200;
-            t += (this.pb[p] / v) * 0.06;
-            m += this.pb[p] / 1000;
-            r.push([yp[k * 3] * 0.00125, yp[k * 3 + 1] * 0.00125, yp[k * 3 + 2], t, m, v]);
-          } else r.push([yp[k * 3] * 0.00125, yp[k * 3 + 1] * 0.00125, yp[k * 3 + 2], 0, 0, 0]);
-        }
+        const k = duz ? a + i : z - i,
+          p = [yp[k * 3] * 0.00125, yp[k * 3 + 1] * 0.00125, yp[k * 3 + 2]];
+        if (i) {
+          const b = duz ? k - 1 : k,
+            c = this.ph[b],
+            s = saat + t / 60,
+            [g, h, f] = tek ? dogrusal(s, true) : dogrusal(s % 24),
+            v = (yv[e] * (H(e, g, c) * (1 - f) + H(e, h, c) * f)) / 200;
+          t += (this.pb[b] / v) * 0.06;
+          m += this.pb[b] / 1000;
+          r.push([...p, t, m, v]);
+        } else if (!r.length) r.push([...p, 0, 0, 0], [...p, t, 0, 20]);
       }
       n = duz ? yd[e * 2 + 1] : yd[e * 2];
+    }
+    if (r.length) {
+      const [x, y, z] = r.at(-1);
+      r.push([x, y, z, t + tz, m, 20]);
+      if (toplam) for (const p of r) p[3] *= toplam / (t + tz);
     }
     return r;
   }
@@ -414,8 +452,9 @@ export class Ag {
   geriYuru(son, yol, varis, dizi, kay) {
     const { yp, yd, yv } = this.d;
     const H = this.hizAl(dizi, kay);
-    let t = varis,
-      n = son;
+    const u = yol.uc; // guzergah'ın yolu: ara sokak dakikaları da sayılır
+    let t = varis - (u ? u.tz / 60 : 0),
+      n = u ? u.z : son;
     for (let q = yol.length - 1; q >= 0; q--) {
       const e = yol[q],
         duz = yd[e * 2 + 1] === n,
@@ -430,14 +469,15 @@ export class Ag {
       }
       n = duz ? yd[e * 2] : yd[e * 2 + 1];
     }
-    return t;
+    return u ? Math.min(varis - EN_AZ / 60, t - u.ta / 60) : t;
   }
   // Çıkıştan ileriye yürür; sonuç: yolculuk süresi (dakika)
   ileriYuru(bas, yol, cikis, dizi, kay) {
     const { yp, yd, yv } = this.d;
     const H = this.hizAl(dizi, kay);
-    let t = cikis,
-      n = bas;
+    const u = yol.uc;
+    let t = cikis + (u ? u.ta / 60 : 0),
+      n = u ? u.a : bas;
     for (const e of yol) {
       const duz = yd[e * 2] === n,
         a = this.bas[e],
@@ -450,13 +490,13 @@ export class Ag {
       }
       n = duz ? yd[e * 2 + 1] : yd[e * 2];
     }
-    return (t - cikis) * 60;
+    return Math.max(u ? EN_AZ : 0, (t - cikis) * 60 + (u ? u.tz : 0));
   }
   // Her iş günü saat s’de gidip s+10’da dönenin, gece 04’e göre yıllık fazlası [sabah, akşam] (saat, 230 gün)
   yillik(A, Z, W, saatler, kay = 0) {
-    const Y = {},
-      yol = (x, y, s) => (Y[x + '_' + s] ||= this.yol(x, y, this.ulas(x, W[s % 24], true).Y)),
-      sure = (x, y, s) => Math.min(...[s, s + 1, s + 2].map(k => this.ileriYuru(x, yol(x, y, k), s, this.d.hiz, kay))),
+    const Y = new Map([A, Z].map(x => [x, {}])),
+      yol = (x, y, s) => (Y.get(x)[s] ||= this.guzergah(this.ulas(this.kapi(x), W[s % 24], true), y).yol),
+      sure = (x, y, s) => Math.min(...[s, s + 1, s + 2].map(k => this.ileriYuru(null, yol(x, y, k), s, this.d.hiz, kay))),
       g = sure(A, Z, 4),
       d = sure(Z, A, 4);
     return saatler.map(s => [((sure(A, Z, s) - g) * 230) / 60, ((sure(Z, A, s + 10) - d) * 230) / 60]);
@@ -497,8 +537,8 @@ export class Ag {
     if (this.kisiD.length !== this.N) throw Error('nufus.json bu yol ağına ait değil');
   }
   // x, y (m) çevresinden çıkıp dk içinde varılan; tek düğümden başlamak bölünmüş yolda sayıyı %60’a varan ölçüde değiştiriyor
-  kisiCevre(x, y, w, dk) {
-    return this.kisi(this.ulas(this.yakinlar(x, y), w).T, dk);
+  kisiCevre(x, y, w, dk, an) {
+    return this.kisi(this.ulas(this.yakinlar(x, y), w, false, an).T, dk);
   }
   kisi(T, dk) {
     let t = 0;

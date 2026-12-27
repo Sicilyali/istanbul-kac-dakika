@@ -157,8 +157,13 @@ require('./cek.js')(
       const g = dk(await S())[0][0];
       await p.locator('.dugmeler button').first().click();
       await p.waitForFunction(() => __uyg.sure.filter(x => x).length === 24);
-      const m = await p.evaluate(() => [__uyg.sure[8], __uyg.st.kip, document.querySelector('#plan').hidden, location.hash]);
-      den(`haritadaki yol paneldekine yakın: ${g} / ${m[0].toFixed(0)}`, Math.abs(m[0] - g) <= 5 + g * 0.1);
+      const m = await p.evaluate(() => [
+        __uyg.sure[Math.floor(__uyg.st.saat)],
+        __uyg.st.kip,
+        document.querySelector('#plan').hidden,
+        location.hash,
+      ]);
+      den(`haritadaki yol paneldekiyle aynı: ${g} / ${m[0].toFixed(1)}`, Math.abs(m[0] - g) <= 1);
       den('harita açılır, panel kapanır', m[1] === 'erisim' && m[2]);
       await p.waitForTimeout(700);
       den('yol da adrese yazılmaz', await p.evaluate(() => !location.hash));

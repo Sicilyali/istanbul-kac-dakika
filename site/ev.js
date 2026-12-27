@@ -1,6 +1,8 @@
 // “Nerede otursam?”
 import { cev } from './dil.js';
-import { $, az, ortak, st, WYS } from './durum.js';
+import { $, az, ortak, st } from './durum.js';
+import { planAl, yenidenHesapla } from './sureler.js';
+import { YOK } from './plan.js';
 import { uc } from './cizim.js';
 import { kartCiz, lejant, saatKoy, oynat, kipSec } from './panel.js';
 import { olcuSec, olcuRenk, semtAd, semtSec } from './semtler.js';
@@ -71,26 +73,18 @@ function evKamera() {
 }
 export function evHesap() {
   const e = st.ev,
-    w = (ortak.W0 ||= ortak.ag.sureler(0)),
-    y = (WYS[0] ||= ortak.ag.sureler(0, ortak.d.hy)),
     I = e.is,
-    tu = e.arac === 'toplu' && I.map(q => [8, 18].map(h => ortak.tp.ulas(q.x * 1000, q.y * 1000, { saat: h }))),
-    git1 = (v, s) => I.map(q => ortak.ag.ulasTers(q.n, v[s])),
-    don = (v, s) => I.map(q => ortak.ag.ulas(q.n, v[s]).T),
-    g = git1(w, 8),
-    a = don(w, 18),
-    gy = git1(y, 8),
-    ay = don(y, 18);
-  for (const s of ortak.semt) {
-    s.n ??= ortak.ag.yakin(s.x * 1000, s.y * 1000);
-    s.ev = I.map((_, i) => {
-      if (!tu) return [g[i][s.n], a[i][s.n]];
-      return tu[i].map(U => ortak.tp.var(U, s.x * 1000, s.y * 1000)[0]);
-    });
+    p = planAl(),
+    K = I.map(is => ({ is, arac: e.arac, varis: 9, cikis: 18 })),
+    ort = K.map(k => p.sureler(k, ortak.semt)),
+    kotu = e.arac === 'toplu' ? ort : K.map(k => p.sureler(k, ortak.semt, true)),
+    tu = e.arac === 'toplu';
+  ortak.semt.forEach((s, i) => {
+    s.ev = ort.map(q => q[i]);
     s.em = I.length ? Math.max(...s.ev.flat()) : 999;
     s.uz = Math.min(99, ...I.map(q => Math.hypot(q.x - s.x, q.y - s.y)));
-    s.ey = tu ? s.em : I.length ? Math.max(s.em, ...I.map((_, i) => Math.max(gy[i][s.n], ay[i][s.n]))) : 999;
-  } // ey: yavaş gün
+    s.ey = I.length ? Math.max(s.em, ...kotu.flatMap(q => q[i])) : 999;
+  }); // ey: yavaş gün
   e.en = Math.min(...ortak.semt.map(s => s.em));
   if (I.length && e.en > e.sinir) {
     e.sinir = Math.min(75, Math.ceil(e.en / 5) * 5 + 5);
@@ -98,8 +92,8 @@ export function evHesap() {
   }
   for (const x of $('#evarac').children) x.setAttribute('aria-pressed', x.dataset.a === e.arac);
   $('#evnot').textContent = tu
-    ? cev('Yürüme, bekleme ve aktarma dahil. Sabah yolu, işten eve doğru hesaplanır. Minibüs ve dolmuş yok.')
-    : cev('Arabayla, hafta içi ortalaması: 08’de gidiş, 18’de dönüş. Park ve kavşak yok.'); // boş haritayla açılmasın
+    ? cev('Yürüme, bekleme ve aktarma dahil: 09’da işte, 18’de çıkış. Minibüs ve dolmuş yok.')
+    : cev('Arabayla, hafta içi ortalaması: 09’da işte, 18’de çıkış. Park ve kavşak yok.'); // boş haritayla açılmasın
   $('#arama').placeholder = [cev('İş yerinizi arayın'), cev('İkinci iş yeri ekleyin'), cev('İkinci iş yerini değiştirin')][
     I.length
   ];
@@ -163,14 +157,11 @@ export function evYaz() {
   else if (s)
     $('#evsoz').replaceChildren(
       B(semtAd(s)),
-      s.em > 1e8
+      s.em >= YOK
         ? cev(': toplu taşımayla uygun yol yok.')
         : ': ' +
             s.ev
-              .map(
-                (v, i) =>
-                  cev`${cift ? I[i].ad + ' ' : ''}${tu ? '' : cev`sabah ${Math.round(v[0])}, akşam `}${Math.round(v[1])} dk`,
-              )
+              .map((v, i) => cev`${cift ? I[i].ad + ' ' : ''}${cev`sabah ${Math.round(v[0])}, akşam `}${Math.round(v[1])} dk`)
               .join('; ') +
             `.${tu ? '' : cev` Kötü günde ${Math.round(s.ey)} dk.`}${fazla > 0 ? cev` Sınırınızı ${fazla} dk aşıyor.` : ''}`,
     );
@@ -231,14 +222,17 @@ export function evSec(s) {
 export function evYol() {
   const e = st.ev,
     s = e.sec,
-    q = e.is.reduce((a, k, i) => (Math.max(...s.ev[i]) > a[1] ? [k, Math.max(...s.ev[i])] : a), [null, -1])[0],
+    [q, , g] = e.is.reduce((a, k, i) => (Math.max(...s.ev[i]) > a[1] ? [k, Math.max(...s.ev[i]), s.ev[i][0]] : a), [null, -1]),
+    saat = (33 - (g < YOK ? g / 60 : 0.5)) % 24,
     sakli = { arac: e.arac, is: e.is, sinir: e.sinir, gun: st.eskiGun };
   st.eskiGun = 'hici';
   kipSec('erisim', true);
-  saatKoy(8.5);
+  saatKoy(saat);
   sonKoy(null, true);
   orgKoy(s, true);
   sonKoy(q);
+  st.cikis = [st.org.n, st.son.n, saat];
+  yenidenHesapla();
   sakli.org = st.org.n;
   sakli.son = st.son.n;
   st.evSakla = sakli;

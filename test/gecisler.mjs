@@ -35,7 +35,7 @@ for (const [n, A, B] of [
       R = a.ulasTers(y, W[h]),
       g = a.gecisler(q.T, R, W[h]).map(Math.round),
       p = a.yol(x, y, q.Y),
-      z = a.serit(x, p, 0, h).at(-1);
+      z = a.serit(Object.assign(p, { uc: { a: x, z: y, ta: 0, tz: 0 } }), 0, h).at(-1);
     console.log(
       n,
       h,

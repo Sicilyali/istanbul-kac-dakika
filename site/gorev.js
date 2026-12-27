@@ -1,13 +1,13 @@
 // Ana ekrandaki sorular ve cevap paneli. Hesap plan.js’tedir; burada yalnız form, sonuç metni ve harita boyama var.
 // Girilen yerler yalnız bu dosyadaki değişkenlerde durur: saklanmaz, adrese yazılmaz, bir yere gönderilmez.
 import { cev } from './dil.js';
-import { $, tl, az, nufusYaz, ortak, st, WYS, nefes } from './durum.js';
+import { $, tl, az, nufusYaz, ortak, st, nefes } from './durum.js';
 import { SEHIR } from './sehir.js';
-import { Plan, YOK, sirala, seyrelt, gevset, zaman, belirsiz, azOlcum } from './plan.js';
+import { YOK, sirala, seyrelt, gevset, zaman, belirsiz, azOlcum } from './plan.js';
 import { uc, girisKapat } from './cizim.js';
 import { kipSec, saatKoy, oynat } from './panel.js';
 import { olcuSec, olcuRenk } from './semtler.js';
-import { kapaliKoy, yenidenHesapla } from './sureler.js';
+import { kapaliKoy, planAl, yenidenHesapla } from './sureler.js';
 import { orgKoy, sonKoy } from './secim.js';
 import { evBirak } from './ev.js';
 import { yerAra, sade } from './arayuz.js';
@@ -584,14 +584,7 @@ const LEJANT = () =>
 // ---------- hesap ----------
 async function hazirla(benim) {
   if (!plan) {
-    const ag = ortak.ag;
-    plan = new Plan({
-      ag,
-      W: (ortak.W0 ||= ag.sureler(0)),
-      WY: (WYS[0] ||= ag.sureler(0, ortak.d.hy)),
-      ileri: ortak.tp,
-      geri: ortak.tpTers(),
-    });
+    plan = planAl();
   }
   let son = performance.now();
   for (const s of ortak.semt) {
@@ -1193,27 +1186,20 @@ function dayanak(K) {
 }
 // ---------- mevcut haritaya geçiş ----------
 function yoluGoster(A, Z, saat, arac) {
-  const varis = (saat + 0.5) % 24;
-  if (arac === 'toplu') {
-    // toplu taşımada harita gerçek çıkış saatini gösterir
-    const t = plan.sureler({ is: Z, arac, varis, cikis: 18 }, [A])[0][0];
-    if (t < YOK) saat = varis - t / 60;
-  }
-  saat = (saat + 24) % 24;
-  const s = Math.floor(saat),
-    en = (T, L) => L.reduce((m, [n, t]) => (T[n] + t < m[1] ? [n, T[n] + t] : m), [L[0][0], 1e9])[0],
-    a = en(ortak.ag.ulasTers(plan.kapi(Z), plan.W[s]), plan.kapi(A)),
-    z = en(ortak.ag.ulas(a, plan.W[s]).T, plan.kapi(Z));
+  // harita gerçek çıkış saatini gösterir: böylece buradaki süre ile oradaki aynıdır
+  const varis = (saat + 0.5) % 24,
+    t = plan.sureler({ is: Z, arac, varis, cikis: 18 }, [A])[0][0];
+  saat = (varis - (t < YOK ? t / 60 : 0.5) + 24) % 24;
   st.eskiGun = 'hici';
   evBirak();
   kipSec('erisim', true);
   sonKoy(null, true);
-  orgKoy({ ...A, nokta: a }, true);
-  sonKoy({ ...Z, nokta: z });
-  st.planDon = [st.org.n, st.son.n, saat];
+  orgKoy(A, true);
+  sonKoy(Z);
+  st.planDon = st.cikis = [st.org.n, st.son.n, saat];
   ortak.varis = varis;
   $('#varis').value = varis;
-  saatKoy(arac === 'toplu' ? saat : s + 0.5);
+  saatKoy(saat);
   oynat(false);
   yenidenHesapla();
   $('#kartbas').focus({ preventScroll: true });

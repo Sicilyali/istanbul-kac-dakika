@@ -11,7 +11,7 @@ const K = new URL('../site/', import.meta.url),
   b = JSON.parse(oku('veri.json')),
   h = zlib.gunzipSync(Buffer.from(JSON.parse(oku('veri-paket.json')).gzip, 'base64')),
   a = new Ag(ac(h.buffer.slice(h.byteOffset, h.byteOffset + h.length), b), b, SEHIR);
-const S = JSON.parse(oku('semt.json')).map(s => ({ ad: s[0], n: a.yakin(s[2], s[3]) })),
+const S = JSON.parse(oku('semt.json')).map(s => ({ ad: s[0], n: a.yakin(s[2], s[3]), K: a.yakinlar(s[2], s[3]) })),
   n = S.length;
 a.bogaz();
 for (const s of S) s.k = a.kita[s.n];
@@ -36,19 +36,23 @@ if (isMainThread) {
 } else {
   const { i, N, bas, son } = workerData,
     m = [],
+    KW = {},
     W = a.sureler(0),
     kita = [...new Set(S.map(s => s.k))],
-    hedef = Object.fromEntries(kita.map(k => [k, S.filter(s => s.k !== k).map(s => s.n)]));
+    hedef = Object.fromEntries(kita.map(k => [k, S.filter(s => s.k !== k).map(s => s.K)]));
   for (let q = i; q < 15 * (son - bas); q += N) {
     const k = q % 15,
       s = bas + ((q / 15) | 0),
-      w = W[s].slice();
-    for (const [e, g] of a.gecis) if ((k >> g) & 1) w[e] = 1e9;
+      w = (KW[k] ||= W.map(v => {
+        const w = v.slice();
+        for (const [e, g] of a.gecis) if ((k >> g) & 1) w[e] = 1e9;
+        return w;
+      }));
     S.forEach((y, j) => {
-      const T = a.ulas(y.n, w).T,
+      const T = a.ulas(y.K, w, false, [s + 0.5, 1]).T,
         H = hedef[y.k];
       let t = 0;
-      for (const z of H) t += T[z];
+      for (const z of H) t += a.enErken(T, z)[0];
       m.push([(k * 24 + s) * n + j, t / H.length]);
     });
   }

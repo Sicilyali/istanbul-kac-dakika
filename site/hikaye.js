@@ -21,7 +21,7 @@ export const yz = (g, s) => Math.round((1 - ortak.b.ozet[g][s][0]) * 100),
 export const taksim = () => {
   const y = ortak.yerler[0],
     w = ortak.ag.sureler(0),
-    f = s => ortak.ag.kisiCevre(y.x * 1000, y.y * 1000, w[s], 30);
+    f = s => ortak.ag.kisiCevre(y.x * 1000, y.y * 1000, w, 30, [s + 0.5, 1]);
   return [f(4), f(18)];
 };
 const HIKAYE = [
@@ -61,11 +61,11 @@ const HIKAYE = [
   [
     cev('Aynı yolda iki yolcu'),
     () => {
-      const A = noktaYap(ortak.yerler[1]).n,
-        Z = noktaYap(ortak.yerler[2]).n,
-        w = ortak.ag.sureler(0),
-        f = s => Math.round(ortak.ag.ulas(A, w[s]).T[Z]);
-      return cev`Sarı ışık Kadıköy’den Levent’e akşam 18’de çıkıyor: **${f(18)} dakika**. Mavi ışık gece 04’te: **${f(4)} dakika**. İkisi de o saatin hızıyla gidiyor.`;
+      const ag = ortak.ag,
+        K = ag.kapi(ortak.yerler[1]),
+        w = (ortak.W0 ||= ag.sureler(0)),
+        f = s => Math.round(ag.enErken(ag.ulas(K, w, false, [s + 0.5, 1]).T, ag.kapi(ortak.yerler[2]))[0]);
+      return cev`Sarı ışık Kadıköy’den Levent’e akşam 18’de çıkıyor: **${f(18)} dakika**. Mavi ışık gece 04’te: **${f(4)} dakika**. Hız, yol boyunca saatle birlikte değişiyor.`;
     },
     () => {
       gunSec('hici');

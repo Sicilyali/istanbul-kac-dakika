@@ -308,11 +308,10 @@ require('./cek.js')(
           const u = __uyg,
             s = u.sigan()[5],
             w = u.ag.sureler(0),
-            i = u.st.ev.is[0];
-          return (
-            Math.abs(u.ag.ulas(s.n, w[8]).T[i.n] - s.ev[0][0]) < 0.05 &&
-            Math.abs(u.ag.ulas(i.n, w[18]).T[s.n] - s.ev[0][1]) < 0.05
-          );
+            i = u.st.ev.is[0],
+            [g, d] = s.ev[0],
+            f = (a, z, c) => u.ag.guzergah(u.ag.ulas(u.ag.kapi(a), w, true, [c, 1]), z).dk;
+          return Math.abs(f(s, i, 9 - g / 60) - g) < 0.5 && Math.abs(f(i, s, 18) - d) < 0.05;
         }),
       );
       await p.fill('#arama', 'kozyata');
@@ -333,9 +332,12 @@ require('./cek.js')(
       await p.locator('#evis button').first().click();
       den('iş yeri kaldırılır', (await p.locator('#evis li').count()) === 1);
       await p.locator('#evliste button').first().click();
+      const sb = +(await p.locator('#evsoz').textContent()).match(/sabah (\d+)/)[1];
       await p.click('#evyol');
       await kare(3);
       await p.waitForFunction(() => __uyg.sure.filter(x => x).length === 24);
+      const ks = await p.evaluate(() => __uyg.sure[Math.floor(__uyg.st.saat)]);
+      den(`yol kartı aynı sabah süresi: ${sb} / ${ks.toFixed(1)}`, Math.abs(ks - sb) <= 1);
       d = await D();
       den(
         'yola geçer',
@@ -528,7 +530,7 @@ require('./cek.js')(
       await kare(3);
       {
         const b = await p.evaluate(() => Math.round(__uyg.sure[18]));
-        den('uçuş biter ' + b, (await D()).c.includes(`Vardınız: ${b} dakika`) && b > 35);
+        den('uçuş biter ' + b, (await D()).c.includes(`Vardınız: ${b} dakika`) && b > 25);
       }
       await p.click('#ucusbit');
       await p.click('#bulus');

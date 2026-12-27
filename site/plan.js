@@ -1,16 +1,16 @@
 // Ortak yaşam alanı ve zaman maliyeti hesabı. Sayfadan ve şehirden bağımsızdır: yol ağı (Ag), toplu taşıma ağları ve
 // aday yerler dışarıdan verilir. Kişi: { is: yer, arac: 'araba' | 'toplu', varis, cikis (saat), sinir (dakika, tek yön), gun (haftada), park (dakika) }
-export const YOK = 1e6, // yol bulunamadı
-  EN_AZ = 5; // araba yolculuğu en az 5 dakika sayılır: arabaya binmek, sokağa çıkmak (bizim varsayımımız)
+import { EN_AZ } from './hesap.js';
+export { EN_AZ };
+export const YOK = 1e6; // yol bulunamadı
 
 export class Plan {
   // W, WY: ortalama ve kötü günün 24 saatlik parça süreleri; ileri, geri: Toplu (geri: ters: true)
   constructor({ ag, W, WY, ileri, geri }) {
     Object.assign(this, { ag, W, WY, ileri, geri });
   }
-  // yerin yola bağlandığı noktalar: tek nokta, bölünmüş yolun ters şeridine düşüp süreyi dakikalarca uzatabilir
   kapi(y) {
-    return (y.kapi ||= this.ag.yakinlar(y.x * 1000, y.y * 1000));
+    return this.ag.kapi(y);
   }
   // bir kişinin her adaydan işe gidiş [0] ve işten dönüş [1] süresi; kötü: on günde bir yaşanan yavaş gün (yalnız araba)
   sureler(k, yerler, kotu = false) {
@@ -28,7 +28,7 @@ export class Plan {
       B = this.kapi(k.is),
       G = this.ag.ulasTers(B, W, k.varis),
       D = this.ag.ulas(B, W, false, [k.cikis, 1]).T,
-      en = (T, s) => this.kapi(s).reduce((m, [n, t]) => Math.min(m, T[n] + t), 1e9);
+      en = (T, s) => this.ag.enErken(T, this.kapi(s))[0];
     return yerler.map(s => [en(G, s), en(D, s)].map(t => son(Math.max(EN_AZ, t) + (k.park || 0))));
   }
   // adayların ve kişilerin tamamı: her satır { yer, s: [[gidiş, dönüş], …] }

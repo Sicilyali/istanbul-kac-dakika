@@ -14,7 +14,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 - **Taşınırsam yılda kaç saat kazanırım?** Şimdiki ev ile yeni yer arasında günlük, haftalık ve yıllık fark.
 - **Mahalle mahalle, yer yer:** 36 ilçede 801 semt ve mahalle; ayrıca meydan, iskele, AVM, park, müze, stadyum ve üniversite gibi 179 bilinen yer (`veri/yerler.py`). Yazarak ya da listeden seçilir. Buluşma önerisi bu yerlerden gelir.
 - **İşime yakın nerede yaşayabilirim? Kaçta çıkmalıyım? Nerede buluşalım?** Yöntem ve sınırlar: [ürün raporu](belgeler/urun-raporu.md). Girilen yerler saklanmaz ve sayfadan çıkmaz.
-- **30 dakikada nereye varırım?** Her saat için 15, 30, 45 ve 60 dakikalık alan ve yarım saatte kaç kişinin oturduğu yere ulaşıldığı: Taksim’den 04’te yaklaşık 9,9 milyon, 18’de 1,8 milyon. “Şehri bük” haritayı dakikaya göre yeniden çizer.
+- **30 dakikada nereye varırım?** Her saat için 15, 30, 45 ve 60 dakikalık alan ve yarım saatte kaç kişinin oturduğu yere ulaşıldığı: Taksim’den 04’te yaklaşık 9,8 milyon, 18’de 2,0 milyon. “Şehri bük” haritayı dakikaya göre yeniden çizer.
 - **Araba mı, toplu taşıma mı?** 1.223 İETT hat yönü ile 27 raylı, metrobüs ve vapur hattında kapıdan kapıya süre.
 - **Hangi köprü?** Dört Boğaz geçişinin dakikaları yan yana.
 
@@ -24,7 +24,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 - **Son dört hafta ve Şu an:** 2024’te kare kare ölçülen gecikme, İBB’nin hâlâ yayımladığı şehir indeksiyle bugüne taşınır (`veri/guncel.py`). Ölçüm değil, tahmindir.
 - **2015’ten bugüne:** Trafik indeksinin aylık çizgisi.
 - **Kaza noktaları:** Ocak 2024 – Ekim 2026 kaza duyurularının yoğunlaştığı yerler (`veri/kaza.py`). Duyuru sayısıdır, risk değil.
-- **Yolu uç:** Rotada o saatin hızıyla uçuş, yanında günün en açık saatinde çıkan ikinci ışık.
+- **Yolu uç:** Rotada, yol boyunca ilerleyen saatin hızıyla uçuş, yanında günün en açık saatinde çıkan ikinci ışık.
 - **Mesaini kaydır:** Bir iki saat erken ya da geç çıkmak yılda kaç saat kazandırır? (`test/mesai.mjs`)
 - **Nerede otursam?:** Bir ya da iki iş yerine istediğiniz sürede varılan semtler.
 - **Semtler:** 801 semtin öteki semtlere yolu, geceye göre kaç kat uzuyor? (`veri/semt.mjs`)

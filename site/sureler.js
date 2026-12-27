@@ -5,6 +5,22 @@ import { yavasNo, kare, tekGun, dilim, arterBul, MESAI } from './zaman.js';
 import { yukAl } from './cizim.js';
 import { yazilar, egriCiz, kartCiz, lejant } from './panel.js';
 import { topla, semtYaz } from './semtler.js';
+import { Plan, EN_AZ } from './plan.js';
+
+// sıradan hafta içi hesabı: karar soruları ve “Nerede otursam?” aynı nesneyi kullanır
+export const planAl = () =>
+  (ortak.plan ||= new Plan({
+    ag: ortak.ag,
+    W: (ortak.W0 ||= ortak.ag.sureler(0)),
+    WY: (WYS[0] ||= ortak.ag.sureler(0, ortak.d.hy)),
+    ileri: ortak.tp,
+    geri: ortak.tpTers(),
+  }));
+// h diliminde yola çıkış saati: dilimin ortası; yol başka bir ekrandan geldiyse oradaki çıkış saati
+export function cikisSaat(h) {
+  const P = st.cikis;
+  return P && P[0] === st.org?.n && P[1] === st.son?.n && Math.floor(P[2]) === h ? P[2] : h + 0.5;
+}
 
 export async function yenidenHesapla() {
   ortak.W = ortak.ag.sureler(ortak.b.gun.indexOf(st.gun));
@@ -33,18 +49,28 @@ export async function yenidenHesapla() {
       hepsi = [i, j, ...Array.from({ length: 24 }, (_, k) => k).filter(k => k !== i && k !== j)];
     let son = performance.now();
     for (const s of hepsi) {
-      const q = ortak.ag.ulas(st.org.n, ortak.W[s], true);
+      const ag = ortak.ag,
+        an = [cikisSaat(s), 1, tekGun()],
+        K = ag.kapi(st.org),
+        q = ag.ulas(K, ortak.W, true, an);
       ortak.SO[s] = q.T;
-      ortak.alan[s] = ortak.ag.alan(q.T, ortak.W[s], 30);
-      if (!st.son) ortak.kisi[s] = ortak.ag.kisiCevre(st.org.x * 1000, st.org.y * 1000, ortak.W[s], 30);
+      ortak.alan[s] = ag.alan(q.T, ortak.W[s], 30);
+      if (!st.son) ortak.kisi[s] = ag.kisi(q.T, 30);
       if (st.son) {
-        ortak.sure[s] = q.T[st.son.n];
-        if (st.kapali) ortak.sureA[s] = ortak.ag.ulas(st.org.n, WA[s]).T[st.son.n];
-        if (yv) ortak.yavasS[s] = Math.max(ortak.sure[s], ortak.ag.ulas(st.org.n, WY[s]).T[st.son.n]);
-        ortak.yollar[s] = ortak.ag.yol(st.org.n, st.son.n, q.Y);
-        if (kars) ortak.gecisS[s] = ortak.ag.gecisler(q.T, ortak.ag.ulasTers(st.son.n, ortak.W[s]), ortak.W[s]);
+        const L = ag.kapi(st.son),
+          g = ag.guzergah(q, st.son),
+          sure = W => Math.max(EN_AZ, ag.enErken(ag.ulas(K, W, false, an).T, L)[0]);
+        ortak.sure[s] = g.dk;
+        ortak.yollar[s] = g.yol;
+        if (st.kapali) ortak.sureA[s] = sure(WA);
+        if (yv) ortak.yavasS[s] = Math.max(g.dk, sure(WY));
+        if (kars) {
+          const r = ag.gecisler(q.T, ag.ulasTers(L, ortak.W, an[0] + Math.min(1e4, g.ham) / 60, tekGun()), ortak.W, an),
+            f = g.dk - Math.min(...r); // en kısa geçiş, yolun süresiyle aynı görünsün
+          ortak.gecisS[s] = r.map(v => (v > 1e8 ? v : v + f));
+        }
         if (ortak.SB) {
-          ortak.SB[s] = ortak.ag.ulas(st.son.n, ortak.W[s]).T;
+          ortak.SB[s] = ag.ulas(L, ortak.W, false, an).T;
           ortak.bulusS[s] = bulusBul(s);
         }
       }
@@ -55,8 +81,7 @@ export async function yenidenHesapla() {
       }
     }
   } else ortak.SO = null;
-  ortak.yil =
-    st.org && st.son && !st.kapali ? ortak.ag.yillik(st.org.n, st.son.n, (ortak.W0 ||= ortak.ag.sureler(0)), MESAI) : null;
+  ortak.yil = st.org && st.son && !st.kapali ? ortak.ag.yillik(st.org, st.son, (ortak.W0 ||= ortak.ag.sureler(0)), MESAI) : null;
   ortak.kirli = true;
   kartCiz();
   egriCiz();
@@ -128,8 +153,7 @@ function topluHesap() {
 export function topluSimdi() {
   if (!ortak.topY) return null;
   const h = dilim(),
-    P = st.planDon,
-    an = P && P[0] === st.org.n && P[1] === st.son.n && Math.floor(P[2]) === h ? P[2] : h + 0.5; // yeni ekranlardan gelen yolun kendi çıkış saati
+    an = cikisSaat(h);
   return ortak.topY.s[h] !== undefined ? ortak.topY.s[h] : (ortak.topY.s[h] = topluYol(st.org, st.son, h, st.kapali, an));
 }
 function topluSerit() {
@@ -226,8 +250,8 @@ function bulusBul(s) {
         y => !y.tur && !/Havalimanı/.test(y.tr ?? y.ad) && [st.org, st.son].every(u => Math.hypot(u.x - y.x, u.y - y.y) > 1),
       )
       .map(y => {
-        y.n ??= ortak.ag.yakin(y.x * 1000, y.y * 1000);
-        return { y, a: A[y.n], b: B[y.n] };
+        const K = ortak.ag.kapi(y);
+        return { y, a: Math.max(EN_AZ, ortak.ag.enErken(A, K)[0]), b: Math.max(EN_AZ, ortak.ag.enErken(B, K)[0]) };
       })
       .sort((p, q) => Math.max(p.a, p.b) + (p.a + p.b) * 0.12 - Math.max(q.a, q.b) - (q.a + q.b) * 0.12),
     sec = [];

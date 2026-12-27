@@ -16,7 +16,7 @@ Aralık 2026. Amaç: haritayı, günlük bir kararı vermeye yarayan bir ulaşı
 | Açılışta ne işe yaradığı anlaşılmıyordu; önce harita, sonra soru geliyordu | Düzeldi: yedi soruluk ana ekran |
 | “Nerede otursam?” iki kişiye tek araç, tek süre ve sabit 08–18 saatleri veriyordu | Düzeldi: kişi başına ayrı araç, saat, süre ve gün |
 | Toplu taşımada sabah yolu da işten eve doğru hesaplanıyordu | Yeni ekranlarda düzeldi. Eski “Nerede otursam?” değişmedi |
-| Tek yol noktasına bağlanmak bölünmüş yolun ters şeridine düşüyordu; örnek Maslak'ta süre ortanca 7 dakika uzun çıkıyordu | Yeni ekranlarda düzeldi. Eski görünümler, tablolar ve TomTom karşılaştırması bu yöntemle kurulduğu için değişmedi |
+| Tek yol noktasına bağlanmak bölünmüş yolun ters şeridine düşüyordu; örnek Maslak'ta süre ortanca 7 dakika uzun çıkıyordu | Düzeldi: yol kartı, “Nerede otursam?”, semt sütunları ve köprü tablosu da artık yeni ekranların hesabını kullanır (`test/tutarlilik.mjs`). TomTom ayarı kilometre başına süreyi karşılaştırdığı için olduğu gibi bırakıldı |
 | 45 ve 60 dakikanın renkleri kırmızı körlüğünde ayırt edilemiyordu | Düzeldi |
 | Toplu taşımada kısa yollarda Boğaz yürüyerek geçiliyordu (Ortaköy–Beylerbeyi 34 dakika) | Düzeldi, eski görünümlerde de |
 | Şehre özgü sayılar hesap koduna dağılmıştı | Düzeldi: `site/sehir.js` |

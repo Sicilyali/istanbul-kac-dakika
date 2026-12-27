@@ -53,12 +53,13 @@ if (isMainThread) {
     });
 } else {
   const W = a.sureler(0),
+    K = yer.map(y => a.yakinlar(y.x, y.y)),
     m = [];
   for (let s = workerData.i; s < 24; s += workerData.N)
     yer.forEach((y, k) => {
-      const T = a.ulas(y.n, W[s]).T;
+      const T = a.ulas(K[k], W, false, [s + 0.5, 1]).T; // yolda saat ilerler
       let t = 0;
-      for (const q of yer) t += T[q.n];
+      K.forEach((L, i) => (t += i === k ? 0 : a.enErken(T, L)[0]));
       m.push([k, s, Math.round((t / (yer.length - 1)) * 10) / 10]);
     });
   parentPort.postMessage(m);

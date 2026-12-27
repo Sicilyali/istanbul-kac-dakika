@@ -195,10 +195,10 @@ export const METIN = {
   'Öteki semtlere yol ': 'To the other neighbourhoods: ',
   ', gece 04’te {0} dk': ', {0} min at 4 am',
   'En az: ': 'Least: ',
-  'Yürüme, bekleme ve aktarma dahil. Sabah yolu, işten eve doğru hesaplanır. Minibüs ve dolmuş yok.':
-    'Includes walking, waiting and transfers. The morning trip is computed from work to home. No minibuses.',
-  'Arabayla, hafta içi ortalaması: 08’de gidiş, 18’de dönüş. Park ve kavşak yok.':
-    'By car, weekday average: there at 08:00, back at 18:00. No parking or junction delay.',
+  'Yürüme, bekleme ve aktarma dahil: 09’da işte, 18’de çıkış. Minibüs ve dolmuş yok.':
+    'Includes walking, waiting and transfers: at work by 09:00, leaving at 18:00. No minibus or dolmuş.',
+  'Arabayla, hafta içi ortalaması: 09’da işte, 18’de çıkış. Park ve kavşak yok.':
+    'By car, weekday average: at work by 09:00, leaving at 18:00. No parking or junction delay.',
   'İş yerinizi arayın': 'Search for your workplace',
   'İkinci iş yeri ekleyin': 'Add a second workplace',
   'İkinci iş yerini değiştirin': 'Change the second workplace',
@@ -261,8 +261,8 @@ export const METIN = {
   'Oynat düğmesine basıp bir günü izleyin.': 'Press play to watch a day.',
   'Bir gün boyunca nefes alışını izleyin.': 'Watch it breathe through one day.',
   'Aynı yolda iki yolcu': 'Two travellers on the same road',
-  'Sarı ışık Kadıköy’den Levent’e akşam 18’de çıkıyor: **{0} dakika**. Mavi ışık gece 04’te: **{1} dakika**. İkisi de o saatin hızıyla gidiyor.':
-    'The yellow light leaves Kadıköy for Levent at 6 pm: **{0} minutes**. The blue one leaves at 4 am: **{1} minutes**. Each moves at the typical speed for its hour.',
+  'Sarı ışık Kadıköy’den Levent’e akşam 18’de çıkıyor: **{0} dakika**. Mavi ışık gece 04’te: **{1} dakika**. Hız, yol boyunca saatle birlikte değişiyor.':
+    'The yellow light leaves Kadıköy for Levent at 6 pm: **{0} minutes**. The blue one leaves at 4 am: **{1} minutes**. Speeds change along the way as the clock moves on.',
   'Cuma namazında küçük bir nefes': 'A small breath during Friday prayer',
   'Cuma günleri saat 13’te şehir **%{0}** yavaş; bir saat önce %{1}, bir saat sonra %{2}. Fark küçük ama yalnız cuma var; diğer günler o saatte yavaşlamayı sürdürüyor.':
     'On Fridays at 1 pm the city is **{0}%** slower than at night; an hour earlier {1}%, an hour later {2}%. The dip is small, but only Fridays have it; on other days traffic keeps slowing at that hour.',
@@ -542,8 +542,8 @@ export const SAYFA = {
   Arabayla: 'By car',
   'Toplu taşımayla': 'By public transport',
   'Yolu göster': 'Show the route',
-  'Arabayla, hafta içi ortalaması: 08’de gidiş, 18’de dönüş. Park ve kavşak yok.':
-    'By car, weekday average: there at 08:00, back at 18:00. No parking or junction delay.',
+  'Arabayla, hafta içi ortalaması: 09’da işte, 18’de çıkış. Park ve kavşak yok.':
+    'By car, weekday average: at work by 09:00, leaving at 18:00. No parking or junction delay.',
   'Uçuşu bitir': 'End flight',
   Trafik: 'Traffic',
   'Kaç dakika?': 'How far?',
@@ -606,11 +606,11 @@ export const BILGI = `
 <p>Rush-hour times in the outer districts are less certain. Single streets and neighbourhoods could not be checked.</p>
 <p>The chart uses trips of 3–12 km within 8 km of Taksim. TomTom calls its area the dense city centre and does not publish the exact boundary; moving ours between 5 and 10 km puts the error at 3–7%. Its hourly values are for 2025; we converted them to 2024 with its own yearly change (about 4%). Hourly bus delays use the same adjustment. Fridays and weekends have their own. The Traffic view and the slowdown curve at the bottom are İBB data, not adjusted. The departure-time test below was run without it, since both sides of that test are İBB measurements. Chart data: <a href="https://www.tomtom.com/traffic-index/city/istanbul/">TomTom Traffic Index</a>.</p>
 <h3>How are the minutes calculated?</h3>
-<p>Every segment of a main road network of about 8,000 kilometres was given a night speed, then multiplied by the slowdown of its cell at that hour. The clock does not advance during the trip.</p>
+<p>Every segment of a main road network of about 8,000 kilometres was given a night speed, then multiplied by the slowdown of its cell at that hour. The clock advances along the way: each segment is driven at the speed of the moment you reach it. The 08 bar in the chart is a departure at 08:30. Start and destination connect to suitable junctions within 600 metres by side streets at 20 km/h, and a car trip counts as at least 5 minutes. Every screen uses the same calculation.</p>
 <p>Yearly loss is the time above the fastest 4 am trip over 230 workdays, leaving on the hour and returning ten hours later, with 2024’s average weekday speeds and the clock advancing along the way. Each hour takes its own fastest route. The gain from shifting your hours holds for one person; if everyone shifts, so does the traffic. Bridge and tunnel tolls are not included.</p>
 <p>A “slow day” is the kind of bad day that comes about once in ten. The departure advice is computed backwards from arrival, using the speed at the hour each part of the road is passed. It was tested on 146 routes with the real days of 2024: leaving at the suggested time you would have been late on about 4% of weekdays; trusting the average alone, on half of them. On the worst route it was 18%. Add your own margin for parking and junctions.</p>
 <p>In “Areas”, each column is the average of the trips from that neighbourhood to all the others; its height is the percentage added compared with 4 am. If a district is selected, the average of its neighbourhoods is shown. All neighbourhoods count equally; population is not considered. Differences between neighbours in the ranking are very small.</p>
-<p>“Where to live?” computes the trip to work at 08:00 and back at 18:00 for every neighbourhood and shows the longer one. With two workplaces, the later arrival counts. With public transport, both trips are computed from work to home. Rent and parking are not included.</p>
+<p>“Where to live?” computes arriving at work by 09:00 and leaving at 18:00 for every neighbourhood and shows the longer one. With two workplaces, the later arrival counts. Rent and parking are not included.</p>
 <h3>How many people are within reach?</h3>
 <p>The WorldPop 2025 estimate on a 100-metre grid was scaled so that each district matches its official population of 31 December 2025 (TÜİK, 15.75 million in total). Before scaling, WorldPop was within 15% of the official figure in every district. Each grid square is attached to the nearest main road, plus a side-street drive at 20 km/h. The count is of residents, not of people who happen to be there at that hour. About 4% of the province lives outside the map, and people in Kocaeli are not counted.</p>
 <h3>Public transport</h3>

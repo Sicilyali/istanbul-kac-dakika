@@ -15,6 +15,7 @@ jobs:
         with: { node-version: 22 }
       - run: node test/yeni.mjs
       - run: node test/plan.mjs
+      - run: node test/tutarlilik.mjs
       - run: node test/dil.mjs
       - name: Haftalık yenileme gerçek kaynakla çalışıyor mu
         continue-on-error: true # kaynak durmuşsa bu, koddaki bir hata değildir

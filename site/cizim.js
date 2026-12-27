@@ -251,14 +251,16 @@ export const yukAl = (x, y) => {
     v = ((ortak.G.bb[3] - y) / (ortak.G.bb[3] - ortak.G.bb[1])) * (ortak.yh - 1);
   return u < 0 || v < 0 || u >= ortak.yw || v >= ortak.yh ? 0 : ortak.yuk[Math.round(v) * ortak.yw + Math.round(u)];
 };
-const dugT = n => ortak.G.dug.image.data[n];
-export function bukNokta(x, y, n) {
+const dugT = n => ortak.G.dug.image.data[n],
+  yerT = K => K.reduce((m, [n, t]) => Math.min(m, dugT(n) + t), 1e9);
+// kapi: yerin yola bağlandığı kavşaklar (varsa süre karttakiyle aynı hesaplanır)
+export function bukNokta(x, y, n, kapi) {
   const m = ortak.G.U.uMorf.value;
   if (!m || !st.org) return [x, y];
   const a = x - st.org.x,
     c = y - st.org.y,
     l = Math.hypot(a, c) || 1,
-    t = dugT(n) * KDK;
+    t = (kapi ? yerT(kapi) : dugT(n)) * KDK;
   return [x + (st.org.x + (a / l) * t - x) * m, y + (st.org.y + (c / l) * t - y) * m];
 }
 const V3 = new THREE.Vector3();
@@ -289,7 +291,7 @@ function etiketYerles() {
       }
     } else if (q.o >= 8) {
       gor = !!(q.o === 9 ? st.org : q.o === 8 ? st.son : st.bulus && q.x) && st.kip !== 'trafik' && st.kip !== 'semt';
-      if (gor) [x, y] = bukNokta(q.x, q.y, q.n);
+      if (gor) [x, y] = bukNokta(q.x, q.y, q.n, q.o === 8 && st.son.kapi);
     } else {
       [x, y] = bukNokta(q.x, q.y, q.n);
       if (q.o === 0) gor = uz < 24 && m < 0.1;
