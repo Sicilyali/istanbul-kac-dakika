@@ -37,14 +37,14 @@ Weekdays, 2024 (`test/tomtom.mjs`):
 
 | Minutes per 10 km | TomTom | Before | After |
 |:--|--:|--:|--:|
-| Whole area, 18:00 (fitted) | 27.2 | 23.8 | 27.3 |
-| City centre, 08:00 (fitted) | 24.2 | 23.7 | 24.1 |
-| City centre, 18:00 (fitted) | 31.3 | 27.7 | 31.6 |
-| Centre, off motorways, 18:00 | 31.4 | 28.0 | 32.0 |
-| Whole area, off motorways, 18:00 | 29.9 | 24.6 | 28.8 |
+| Whole area, 18:00 (fitted) | 27.2 | 23.8 | 26.9 |
+| City centre, 08:00 (fitted) | 24.2 | 23.7 | 24.2 |
+| City centre, 18:00 (fitted) | 31.3 | 27.7 | 31.7 |
+| Centre, off motorways, 18:00 | 31.4 | 28.0 | 32.1 |
+| Whole area, off motorways, 18:00 | 29.9 | 24.6 | 28.3 |
 | Motorways, 18:00 (not adjusted) | 16.0 | 18.5 | 19.0 |
 
-Measured on trips that were not used in the fit; the figures by road type were not used either. They still come from the same source, so this is a consistency check rather than independent validation. In the centre the average hourly error fell from 7% to 3%. What remains: the map is 6–16% too slow in the centre at night, 6–13% on weekend mornings and 10–21% on motorways in rush hour. Neighbourhoods could not be checked. TomTom’s hourly values are for 2025, converted to 2024 with its own yearly change. Read in December 2026.
+Measured on pairs of neighbourhoods that were not used in the fit; the figures by road type were not used either. Most roads are shared and the source is the same, so this is a consistency check rather than independent validation. In the centre the average hourly error fell from 7% to 3%. What remains: the map is 6–16% too slow in the centre at night, 4–13% on weekend mornings and 10–21% on motorways in rush hour. The centre is taken as 8 km around Taksim; between 5 and 10 km the error is 3–7%. Ramadan and the snowstorm use the weekday factors, 8 March the Friday ones and the lockdown the weekend ones; these could not be checked. Neighbourhoods could not be checked. TomTom’s hourly values are for 2025, converted to 2024 with its own yearly change. Read in December 2026.
 
 ## Limits
 

@@ -5,60 +5,70 @@ import { Worker, isMainThread, parentPort, workerData } from 'worker_threads';
 import { fileURLToPath } from 'url';
 import { a, S } from '../test/yuk.mjs';
 import { oku, olc, cevre, GUNLER } from '../test/tomtom-oku.mjs';
+const KAY = [0, 2, 3]; // ayarda kullanılan yolculuk örnekleri; 1 denetim için ayrıldı
 if (isMainThread) {
   const T = await oku(process.argv[2]),
-    r = await Promise.all(
-      Object.entries(GUNLER).map(
-        ([gun, G]) =>
-          new Promise((ok, ol) =>
-            new Worker(fileURLToPath(import.meta.url), {
-              workerData: { gun, metro: T.saat('metro', G), merkez: T.saat('center', G) },
-            })
-              .on('message', k => ok([gun, k]))
-              .on('error', ol),
-          ),
-      ),
-    );
+    H = Object.fromEntries(
+      Object.entries(GUNLER).map(([g, G]) => [g, { metro: T.saat('metro', G), merkez: T.saat('center', G) }]),
+    ),
+    K = Object.fromEntries(Object.keys(H).map(g => [g, { merkez: Array(24).fill(1), cevre: Array(24).fill(1) }])),
+    // gece (00–05) gecikme sıfıra yakın: katsayı gürültüye uyar, bu yüzden ölçüm olduğu gibi kalır
+    is = Object.keys(H).flatMap(g => Array.from({ length: 18 }, (_, s) => [g, s + 6])),
+    kos = adim =>
+      Promise.all(
+        [0, 1, 2, 3].map(
+          i =>
+            new Promise((ok, ol) =>
+              new Worker(fileURLToPath(import.meta.url), { workerData: { H, K, adim, is: is.filter((_, j) => j % 4 === i) } })
+                .on('message', L => ok(L.forEach(([g, s, m, c]) => ([K[g].merkez[s], K[g].cevre[s]] = [m, c]))))
+                .on('error', ol),
+            ),
+        ),
+      );
+  await kos(['merkez', 'cevre', 'merkez', 'cevre']);
+  // çevre az yolculuğa dayanır: komşu saatlerle 1-2-1 yumuşatılır, merkez buna göre yeniden bulunur
+  for (const k of Object.values(K)) {
+    const c = k.cevre;
+    k.cevre = c.map((v, s) => (s < 6 ? 1 : (c[Math.max(6, s - 1)] + 2 * v + c[Math.min(23, s + 1)]) / 4));
+  }
+  await kos(['merkez']);
+  const yaz = q => q.map(v => +v.toFixed(2)).join(', ');
   fs.writeFileSync(
     new URL('../site/ayar.js', import.meta.url),
-    `// Otoyol dışı yollarda gecikme katsayısı, saat saat (veri/ayar.mjs üretir). 1 = İBB ölçümü olduğu gibi\n// merkez: Taksim'in 6 km çevresi, cevre: 10 km'den uzağı, arası kademeli\nexport const AYAR = {\n${r
-      .map(([g, k]) => `  ${g}: {\n    merkez: [${k.merkez.join(', ')}],\n    cevre: [${k.cevre.join(', ')}],\n  },`)
+    `// Otoyol dışı yollarda gecikme katsayısı, saat saat (veri/ayar.mjs üretir). 1 = İBB ölçümü olduğu gibi\n// merkez: Taksim'in 6 km çevresi, cevre: 10 km'den uzağı, arası kademeli\nexport const AYAR = {\n${Object.entries(
+      K,
+    )
+      .map(([g, k]) => `  ${g}: {\n    merkez: [${yaz(k.merkez)}],\n    cevre: [${yaz(k.cevre)}],\n  },`)
       .join('\n')}\n};\n`,
   );
-  for (const [g, k] of r)
-    for (const b of ['merkez', 'cevre'])
-      console.log(
-        g,
-        b,
-        k[b].join(' '),
-        '| sınıra dayanan saatler:',
-        k[b].flatMap((v, s) => (v < 0.52 || v > 1.98 ? [s] : [])).join(' ') || 'yok',
-      );
+  for (const [g, k] of Object.entries(K)) for (const b in k) console.log(g, b, yaz(k[b]));
 } else {
-  const { gun, metro, merkez } = workerData,
-    g = a.b.gun.indexOf(gun),
-    N = cevre(a, S, 99),
-    M = cevre(a, S, 8),
-    K = { merkez: Array(24).fill(1), cevre: Array(24).fill(1) };
-  a.ayar = { [gun]: K };
-  // gece (00–05) gecikme sıfıra yakın: katsayı gürültüye uyar, bu yüzden ölçüm olduğu gibi kalır
-  for (let s = 6; s < 24; s++) {
-    const bul = (b, hedef, ...o) => {
-      let l = 0.5,
-        u = 2;
-      for (let i = 0; i < 7; i++) {
-        const k = (K[b][s] = (l + u) / 2);
-        if (olc(a, o[0], a.sureler(g, null, s)[s], 3, o[1], 24)[0] < hedef[s]) l = k;
-        else u = k;
+  const { H, K, adim, is } = workerData,
+    N = { merkez: cevre(a, S, 8), cevre: cevre(a, S, 99) };
+  a.ayar = K;
+  const L = is.map(([gun, s]) => {
+    const g = a.b.gun.indexOf(gun),
+      dene = (b, k) => {
+        K[gun][b][s] = k;
+        const w = a.sureler(g, null, s)[s];
+        return KAY.reduce((t, q) => t + olc(a, N[b], w, 3, b === 'merkez' ? 12 : 20, 24, q)[0], 0) / KAY.length;
+      };
+    for (const b of adim) {
+      // süre katsayıyla neredeyse doğrusal artar: kiriş yöntemi, 0,5–2 arasında
+      const hedef = H[gun][b === 'merkez' ? 'merkez' : 'metro'][s];
+      let x = K[gun][b][s],
+        y = dene(b, x),
+        X = x > 1.2 ? x - 0.3 : x + 0.3;
+      for (let i = 0; i < 3; i++) {
+        const Y = dene(b, X),
+          e = (Y - y) / (X - x);
+        [x, y] = [X, Y];
+        X = Math.min(2, Math.max(0.5, e > 0 ? X + (hedef - Y) / e : X));
+        if (Math.abs(X - x) < 0.005) break;
       }
-      K[b][s] = (l + u) / 2;
-    };
-    // iki bölge birbirini etkiler: sırayla iki kez
-    for (let t = 0; t < 2; t++) {
-      bul('merkez', merkez, M, 12);
-      bul('cevre', metro, N, 20);
+      K[gun][b][s] = X;
     }
-  }
-  for (const b in K) K[b] = K[b].map(v => +v.toFixed(2));
-  parentPort.postMessage(K);
+    return [gun, s, K[gun].merkez[s], K[gun].cevre[s]];
+  });
+  parentPort.postMessage(L);
 }
