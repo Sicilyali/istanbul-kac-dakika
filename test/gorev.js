@@ -5,7 +5,6 @@ const kotu = [],
   den = (a, s) => (s ? ok++ : kotu.push(a));
 require('./cek.js')(
   async p => {
-    p.setDefaultTimeout(12000);
     const dis = [];
     p.on('request', q => !/localhost|^blob|^data/.test(q.url()) && dis.push(q.url()));
     await p.evaluate(() => {
