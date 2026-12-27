@@ -1,4 +1,4 @@
-// Bir gün, 20 saniye: Taksim'e göre bükülen şehir. Kareler: node test/film.js <klasör> <ilk> <son> [toplam]; 1080 × 1920
+// (DIL=en: İngilizce) Bir gün, 20 saniye: Taksim'e göre bükülen şehir. Kareler: node test/film.js <klasör> <ilk> <son> [toplam]; 1080 × 1920
 const [, , dir, A, Z, T = 300] = process.argv;
 require('fs').mkdirSync(dir, { recursive: true });
 require('./cek.js')(
@@ -17,7 +17,9 @@ require('./cek.js')(
       const f = document.createElement('div');
       f.id = 'film';
       f.innerHTML =
-        '<h1>İstanbul kaç dakika?</h1><p>Haritada uzaklık kilometre değil, Taksim’den arabayla dakika. Her halka 15 dakika. Hafta içi ortalaması, İBB hız verisi 2024, TomTom Traffic Index’e göre ayarlı.</p>';
+        document.documentElement.lang === 'en'
+          ? '<h1>How many minutes is Istanbul?</h1><p>Distance on this map is driving minutes from Taksim, not kilometres. Each ring is 15 minutes. Weekday average, IBB speed data 2024, adjusted to the TomTom Traffic Index.</p>'
+          : '<h1>İstanbul kaç dakika?</h1><p>Haritada uzaklık kilometre değil, Taksim’den arabayla dakika. Her halka 15 dakika. Hafta içi ortalaması, İBB hız verisi 2024, TomTom Traffic Index’e göre ayarlı.</p>';
       document.body.append(f);
       u.uc(-0.5, -1, 118, 0.3, 0, 0);
       u.G.R.setPixelRatio(devicePixelRatio);

@@ -8,7 +8,7 @@ Contains or was derived from these figures; do not use commercially without TomT
   site/ayar.js                       hourly correction factors
   site/kiyas.js                      24 hourly values for the city centre, and the map's values next to them
   site/semt.json, site/olcu.json     travel times computed with the factors
-  site/kapak.jpg, site/en/cover.jpg, gorsel/sehri-buk.gif   images drawn from those times
+  site/kapak.jpg, site/en/cover.jpg, gorsel/*.gif   images drawn from those times
   comparison figures in README.md, README.en.md, site/index.html, site/en.js
 
 No separate written permission has been obtained for publishing the adapted figures.
@@ -20,6 +20,6 @@ To run the map without them:
      node veri/kapali.mjs out/kapali.f4
      python3 veri/olcu.py
   3. remove the chart (site/kiyas.js and #kiyas), the comparison texts and the credit on the share card (site/resim.js)
-  4. redraw the images: node test/tanitim.js, node test/film.js
+  4. redraw the images: node test/tanitim.js, node test/film.js, node test/tanitim-gif.js
 
 Other data keep the licences of their sources, listed in README.md.

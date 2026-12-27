@@ -275,6 +275,7 @@ function etiketYerles() {
     hz = hesapla && st.kip === 'trafik' ? $('#hizli').getBoundingClientRect() : null,
     sol = hz && hz.height ? hz.bottom + 6 : 0,
     panel = hesapla && w <= 760 && st.ev?.plan ? $('#plan').getBoundingClientRect().top : 0, // yeni panelde üst çubuk yok, harita panelin üstünde kalır
+    planda = !!st.ev?.plan, // karar sorularında sağdaki menü ve görünüm düğmeleri yok
     araAlt = hesapla ? $('#ara').getBoundingClientRect().bottom + 6 : 0;
   for (const q of [...etiketler].sort((a, c) => c.o - a.o)) {
     let x = q.x,
@@ -314,10 +315,10 @@ function etiketYerles() {
     if (hesapla) {
       let r = [X - 8, Y - 6, X + q.en + 8, Y + (q.o >= 8 ? 46 : 22)];
       const bos = (r, X, en) =>
-        !(q.o < 8 && w > 760 && X + en > w - 290 && Y < 120) &&
+        !(q.o < 8 && w > 760 && !planda && X + en > w - 290 && Y < 120) &&
         V3.z < 1 &&
         X > 4 &&
-        X + en < w - (w > 760 ? 128 : 4) &&
+        X + en < w - (w > 760 && !planda ? 128 : 4) &&
         Y > 0 &&
         Y < (panel ? panel - 30 : h - 130) &&
         !(q.o < 8 && X < 370 && Y < Math.max(320, sol) && w > 760) &&

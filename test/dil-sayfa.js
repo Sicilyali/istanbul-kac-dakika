@@ -3,7 +3,7 @@ let kotu = 0;
 require('./cek.js')(
   async (p, h) => {
     const TR =
-        /’[dtnl][aeıi]|\b(dakika|dk|yol|saat|semt|mahalle|gece|için|hangi|ilçe|nerede|yavaş|kapalı|kapat|kaydedildi|havalimanı|iskele|meydan|arabayla|toplu)\b/i,
+        /’[dtnl][aeıi]|\b(dakika|dk|yol|saat|semt(ler)?|mahalle|gece|için|hangi|ilçe|nerede|yavaş|kapalı|kapat|kaydedildi|havalimanı|iskele|meydan|arabayla|toplu)\b/i,
       bak = async ad => {
         await p.waitForTimeout(500);
         const k = await p.evaluate(() => {

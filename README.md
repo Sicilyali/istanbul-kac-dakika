@@ -6,6 +6,12 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 
 ![İstanbul kaç dakika? Taksim'e göre dakikayla çizilmiş İstanbul](site/kapak.jpg)
 
+**Örnek:** Biri Levent’te, öteki Kozyatağı’nda çalışıyor; ikisi de arabayla en çok 45 dakika yol istiyor. İkisine de uyan semtler, ardından seçilen semtin yolu:
+
+![İki iş yeri yazılır, ikisine de uyan semtler sıralanır, seçilen semtin yolu haritada açılır](gorsel/ornek.gif)
+
+**Şehri bük:** Uzaklık dakika olunca şehir gece büzülür, akşam şişer.
+
 ![Bir gün boyunca bükülen şehir: gece büzülür, akşam şişer](gorsel/sehri-buk.gif)
 
 ## Neler sorabilirsiniz?

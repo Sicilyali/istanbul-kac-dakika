@@ -547,6 +547,7 @@ export const SAYFA = {
   'Uçuşu bitir': 'End flight',
   Trafik: 'Traffic',
   'Kaç dakika?': 'How far?',
+  Semtler: 'Areas',
   'Şehri bük': 'Bend the city',
   Hikâyeler: 'Stories',
   'Şehrin yavaşlaması ↑, İBB': 'City slowdown ↑, İBB',

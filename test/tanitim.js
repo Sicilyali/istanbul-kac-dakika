@@ -71,7 +71,7 @@ require('./cek.js')(
         u.oynat(false);
         u.G.R.setPixelRatio(kapak ? 1.5 : +process_pr);
         const s = document.createElement('style');
-        s.textContent = `body::before,#kip,#lejant,#alet,#zaman,#kart,#ara,#hizli,#kapaliyaz,#ekler,#gunadi,#altcumle,#semtkart,#olcu,#semtliste,.sut,body #lejant.cam,body>#lejant,html body #lejant{display:none!important}#ust{left:30px!important;top:${kapak ? -900 : 26}px!important;right:30px;width:auto!important}#saat{font-size:74px!important}#cumle{font-size:24px!important;max-width:none!important}#film{position:fixed;left:${kapak ? 56 : 30}px;right:30px;bottom:${kapak ? 52 : 30}px;z-index:9;text-shadow:0 1px 14px #000,0 0 3px #000}#film h1{font:700 ${kapak ? 84 : 42}px/1.04 var(--bas);white-space:pre-line}#film p{color:var(--sol);font-size:${kapak ? 27 : 16}px;margin-top:10px}`;
+        s.textContent = `body::before,#kip,#lejant,#alet,#zaman,#kart,#ara,#hizli,#kapaliyaz,#ekler,#gunadi,#altcumle,#semtkart,#olcu,#semtliste,.sut,body #lejant.cam,body>#lejant,html body #lejant{display:none!important}#ust{left:30px!important;top:${kapak ? -900 : 26}px!important;right:30px;width:auto!important}#saat{font-size:74px!important}#cumle{font-size:24px!important;max-width:none!important}#film{position:fixed;left:${kapak ? 56 : 30}px;right:30px;bottom:${kapak ? 52 : 30}px;z-index:9;text-shadow:0 1px 14px #000,0 0 3px #000}#film h1{font:700 ${kapak ? (document.documentElement.lang === 'en' ? 68 : 84) : 42}px/1.04 var(--bas);white-space:pre-line}#film p{color:var(--sol);font-size:${kapak ? 27 : 16}px;line-height:1.35;margin-top:10px;white-space:pre-line}`;
         document.head.append(s);
         const f = document.createElement('div');
         f.id = 'film';
@@ -81,8 +81,8 @@ require('./cek.js')(
         h.textContent = kapak ? (en ? 'How many minutes\nis Istanbul?' : 'İstanbul\nkaç dakika?') : q.y;
         a.textContent = kapak
           ? en
-            ? 'Most maps draw kilometres. This one draws minutes.'
-            : 'Haritalar kilometreyi çizer, bu harita dakikayı çiziyor.'
+            ? 'Istanbul drawn in minutes, not kilometres.\nWhere to live, when to leave, where to meet?'
+            : 'Kilometreyle değil, dakikayla çizilmiş İstanbul.\nNerede oturmalı, kaçta çıkmalı, nerede buluşmalı?'
           : q.k;
         f.append(h, a);
         document.body.append(f);
@@ -109,14 +109,26 @@ require('./cek.js')(
     if (kapak) {
       await p.evaluate(() => {
         __uyg.saatKoy(18.5);
-        __uyg.uc(-20, -4, 88, 0.42, 0, 0);
+        __uyg.uc(-10, -4, 94, 0.3, 0, 0);
       });
       await N(4);
       // halkaların kaç dakika olduğu küçük önizlemede de okunsun
       await p.evaluate(() => {
         const { halka, C } = __uyg.G,
           en = document.documentElement.lang === 'en';
-        document.querySelectorAll('#etiketler .halka').forEach(e => (e.style.visibility = 'hidden'));
+        // az ama büyük ilçe adı: iki yaka da küçük önizlemede okunsun
+        const buyuk = ['Taksim', 'Kadıköy', 'Bakırköy', 'Beylikdüzü', 'Maltepe', 'Esenler'];
+        document.querySelectorAll('#etiketler span').forEach(e => {
+          e.style.visibility = 'hidden';
+          const no = buyuk.indexOf(e.textContent);
+          if (no < 0) return;
+          buyuk[no] = null;
+          const r = e.getBoundingClientRect(),
+            b = document.createElement('b');
+          b.textContent = e.textContent;
+          b.style.cssText = `position:fixed;z-index:9;left:${r.x + r.width / 2}px;top:${r.y + 8}px;transform:translate(-50%,-50%);font:600 23px/1 var(--bas);color:#fff;background:#0f171cd9;padding:4px 9px;border-radius:6px`;
+          document.body.append(b);
+        });
         [15, 30, 45].forEach((t, i) => {
           const l = halka.children[i],
             a = l.geometry.attributes.position,

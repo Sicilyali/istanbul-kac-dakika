@@ -6,7 +6,13 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 
 ![Istanbul redrawn so that distance from Taksim means driving minutes](site/en/cover.jpg)
 
-![The city over one day: it shrinks at night and swells in the evening](gorsel/sehri-buk.gif)
+**Example:** one person works in Levent, the other in Kozyatağı; both drive and want at most 45 minutes each way. Neighbourhoods that suit both, then the route from the one you pick:
+
+![Two workplaces are typed in, neighbourhoods that suit both are ranked, and the route from the chosen one opens on the map](gorsel/example.gif)
+
+**Bend the city:** with minutes as distance, the city shrinks at night and swells in the evening.
+
+![The city over one day: it shrinks at night and swells in the evening](gorsel/bend.gif)
 
 ## What it does
 
