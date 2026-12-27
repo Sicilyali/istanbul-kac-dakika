@@ -1,13 +1,17 @@
-// Bilgi penceresi: merkezde 10 km kaç dakika, bu harita ve TomTom Traffic Index 2025 (sayılar test/tomtom.mjs çıktısı)
+// Bilgi penceresi: merkezde 10 km kaç dakika, 2024 hafta içi (test/tomtom.mjs çıktısının “merkez” satırları)
 import { cev } from './dil.js';
 import { $, tl } from './durum.js';
 const BIZ = [
-    17.5, 16.5, 15.9, 15.7, 15.5, 16, 17.2, 20.5, 23.6, 22.9, 22.5, 22.7, 23, 23.1, 23.9, 25, 25.8, 26.9, 27.3, 24.9, 21.6, 20,
-    19.2, 18.5,
+    16.8, 16.2, 15.9, 15.7, 15.4, 15.7, 16.5, 21.0, 26.3, 23.6, 22.2, 22.7, 23.3, 23.4, 25.3, 26.7, 28.9, 31.2, 33.1, 26.8, 21.8,
+    19.5, 18.7, 17.7,
+  ],
+  HAM = [
+    17.7, 16.6, 16.0, 15.7, 15.4, 16.0, 17.2, 20.7, 23.9, 23.2, 22.8, 22.9, 23.3, 23.4, 24.4, 25.4, 26.3, 27.4, 27.9, 25.3, 22.0,
+    20.3, 19.6, 18.8,
   ],
   TT = [
-    16.5, 15.7, 15.6, 15.5, 15.1, 14.3, 15.5, 21.5, 25.3, 23.2, 22.6, 22.9, 23.7, 23.6, 25.2, 27.5, 30.1, 32.3, 32.6, 27.4, 21.7,
-    19.4, 18.7, 17.8,
+    15.8, 15.1, 14.9, 14.9, 14.5, 13.7, 14.8, 20.6, 24.2, 22.3, 21.7, 22.0, 22.7, 22.6, 24.1, 26.4, 28.8, 30.9, 31.3, 26.3, 20.8,
+    18.6, 17.9, 17.0,
   ];
 export function kiyasCiz() {
   const k = $('#kiyas'),
@@ -20,8 +24,8 @@ export function kiyasCiz() {
     y = v => alt - (v / 35) * (alt - ust),
     yol = q => q.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
   k.innerHTML =
-    `<p class="kiyasad"><i style="background:#c98f1f"></i>${cev('Bu harita, 2024')}<i style="background:#3f97d6"></i>TomTom, 2025</p>` +
-    `<svg width="${w}" height="${h}" role="img" aria-label="${cev('Merkezde 10 kilometrenin saat saat süresi: 04’te iki kaynakta da yaklaşık 15, 18’de bu haritada 27, TomTom’da 33 dakika')}">` +
+    `<p class="kiyasad"><i style="background:#c98f1f"></i>${cev('Bu harita')}<i style="background:#3f97d6"></i>TomTom<i class="ham"></i>${cev('Ayardan önce')}</p>` +
+    `<svg width="${w}" height="${h}" role="img" aria-label="${cev('Merkezde 10 kilometrenin saat saat süresi: 04’te iki kaynakta da yaklaşık 15, 18’de bu haritada 33, TomTom’da 31 dakika')}">` +
     [0, 10, 20, 30]
       .map(
         v =>
@@ -29,7 +33,7 @@ export function kiyasCiz() {
       )
       .join('') +
     [0, 6, 12, 18].map(i => `<text x="${x(i)}" y="${h - 4}" text-anchor="middle">${String(i).padStart(2, '0')}</text>`).join('') +
-    `<path class="iz" stroke="#f4efe6" stroke-opacity=".5"/><path d="${yol(TT)}" fill="none" stroke="#3f97d6" stroke-width="2"/><path d="${yol(BIZ)}" fill="none" stroke="#c98f1f" stroke-width="2"/></svg><p class="kiyasoku" aria-live="off"></p>`;
+    `<path class="iz" stroke="#f4efe6" stroke-opacity=".5"/><path d="${yol(HAM)}" fill="none" stroke="#9aa3a6" stroke-width="1.5" stroke-dasharray="4 4"/><path d="${yol(TT)}" fill="none" stroke="#3f97d6" stroke-width="2"/><path d="${yol(BIZ)}" fill="none" stroke="#c98f1f" stroke-width="2"/></svg><p class="kiyasoku" aria-live="off"></p>`;
   const oku = i => {
     k.querySelector('.iz').setAttribute('d', `M${x(i)} ${ust}V${alt}`);
     k.querySelector('.kiyasoku').textContent =

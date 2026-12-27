@@ -201,7 +201,7 @@ export function kartCiz() {
       B(cev`${nufusYaz(mx)} kişi`),
       cev` (${s2(eb)}), en az `,
       B(cev`${nufusYaz(a[ek])} kişi`),
-      ` (${s2(ek)}${ek > 15 && ek < 19 && !['yasak', 'kar'].includes(st.gun) ? cev('; iyimser') : ''}).${a[ek] / mx > 0.85 ? cev(' Gün boyu neredeyse aynı.') : ''}`,
+      ` (${s2(ek)}).${a[ek] / mx > 0.85 ? cev(' Gün boyu neredeyse aynı.') : ''}`,
     );
     $('#kartnot').textContent = cev('Saat saat, arabayla 30 dakikada varılan yerlerde oturan kişi sayısı');
     $('#kartipuc').textContent = cev('Nereye gideceksiniz? Haritaya dokunun.');

@@ -13,7 +13,7 @@ const hucre = (x, y) => {
       j = Math.min(b.NY - 1, Math.max(0, Math.floor((y - b.y0) / b.dy)));
     return j * b.NX + i;
   },
-  yavas = Object.assign((x, y, s, g = 0) => Math.max(1, 200 / Math.max(40, d.hiz[(g * 24 + s) * b.NY * b.NX + hucre(x, y)])), {
+  yavas = Object.assign((x, y, s, g = 0) => a.yavas(hucre(x, y), s, g), {
     hucre,
   });
 export const a = new Ag(d, b),

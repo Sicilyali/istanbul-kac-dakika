@@ -8,6 +8,7 @@ const oku = f => fs.readFileSync(new URL('../site/' + f, import.meta.url)),
   d = ac(h.buffer.slice(h.byteOffset, h.byteOffset + h.length), b),
   a = new Ag(d, b),
   AY = (process.argv[3] || '1,1,1,1').split(',').map(Number);
+a.ayar = null; // gerçek günler de İBB ölçümü: ikisi de ayarsız karşılaştırılır
 const k = (la, lo) => a.yakin((lo - 29) * 111320 * Math.cos((41.02 * Math.PI) / 180), (la - 41.02) * 111070);
 // ayar için 10 yer; sınama için hiç kullanılmamış 8 yer
 const P = [

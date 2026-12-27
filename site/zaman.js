@@ -47,6 +47,7 @@ export function guncelKur(tur, an) {
   }
   /* yavaş gün de aynı katsayıyla */ ortak.b.ozet.guncel = ortak.b.ozet[tb].map(([r, s], h) => [f(r, kt[h]), s]);
   st.guncel = { tur, tb, canli: c };
+  ortak.b.guncelTur = tb;
   const [, A, G2] = ortak.gun.bit.slice(0, 10).split('-').map(Number),
     [, a1, g1] = ortak.gun.bas.split('-').map(Number),
     ara2 = `${g1} ${AYLAR[a1 - 1]} – ${G2} ${AYLAR[A - 1]} ${ortak.gun.bit.slice(0, 4)}`;

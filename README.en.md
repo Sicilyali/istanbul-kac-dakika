@@ -10,7 +10,7 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 
 ## What it does
 
-- **Isochrones by hour:** how far you get in 15, 30, 45 and 60 minutes, for each hour of the day, and how many people live within half an hour: from Taksim, about 9.9 million at 4 am and 2.7 million at 6 pm (the evening figure is optimistic, see below).
+- **Isochrones by hour:** how far you get in 15, 30, 45 and 60 minutes, for each hour of the day, and how many people live within half an hour: from Taksim, about 9.9 million at 4 am and 1.7 million at 6 pm.
 - **Bend the city:** a live cartogram where distance means minutes, not kilometres. The city shrinks at night and swells at rush hour.
 - **Car vs. public transport:** door-to-door times over 1,223 bus route directions and 27 rail, metrobus and ferry lines, with up to four rides.
 - **When to leave:** the latest departure that typically still arrives on time on nine days out of ten. Late on about 4% of real weekdays across 146 test routes; on the worst route 18% in 2024 and 25% in 2023, which was not used for tuning.
@@ -31,7 +31,19 @@ Maps show distance. This one shows minutes: a 3D, browser-only map of Istanbul b
 
 ## How accurate?
 
-Weekday minutes per 10 km, hour by hour, in three areas from the centre to the whole map, against the [TomTom Traffic Index 2025](https://www.tomtom.com/traffic-index/city/istanbul/): the shape of the day matches (correlation 0.98), but this map is **16–29% shorter between 16:00 and 19:00**, depending on the area compared, and 3–20% shorter over 24 hours. The gap is smallest within 8 km of Taksim and largest over the whole map. At TomTom’s evening speed, about 1.6 million people would live within half an hour of Taksim at 6 pm, not 2.7 million. TomTom does not publish the exact boundary of its city area (`test/tomtom.mjs`). Read in December 2026.
+İBB publishes one average speed per cell, which made evening trips off the motorways too fast. Delay on those roads is therefore scaled hour by hour so that the metropolitan average matches the [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/) (`veri/ayar.mjs`).
+
+Checked against TomTom figures the adjustment never saw (`test/tomtom.mjs`), 2024 weekdays:
+
+| Minutes per 10 km | TomTom | Before | After |
+|:--|--:|--:|--:|
+| Off motorways, 08:00 | 25.2 | 22.0 | 24.4 |
+| Off motorways, 18:00 | 29.9 | 25.1 | 30.2 |
+| City centre, 08:00 | 24.2 | 23.9 | 26.3 |
+| City centre, 18:00 | 31.3 | 27.9 | 33.1 |
+| Motorways, 18:00 | 16.0 | 17.7 | 17.8 |
+
+Remaining error: the centre is 9% too slow at 8 am and motorways 11–14% too slow in rush hour. Neighbourhoods could not be checked. TomTom’s hourly values are for 2025 and were converted to 2024 with its own yearly change. Read in December 2026.
 
 ## Limits
 

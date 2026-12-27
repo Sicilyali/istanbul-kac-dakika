@@ -10,7 +10,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 
 ## Neler sorabilirsiniz?
 
-- **30 dakikada nereye varırım?** Her saat için 15, 30, 45 ve 60 dakikalık alan ve yarım saatte kaç kişinin oturduğu yere ulaşıldığı: Taksim’den 04’te yaklaşık 9,9 milyon, 18’de 2,7 milyon (akşam sayısı iyimser, aşağıya bakın). “Şehri bük” haritayı dakikaya göre yeniden çizer.
+- **30 dakikada nereye varırım?** Her saat için 15, 30, 45 ve 60 dakikalık alan ve yarım saatte kaç kişinin oturduğu yere ulaşıldığı: Taksim’den 04’te yaklaşık 9,9 milyon, 18’de 1,7 milyon. “Şehri bük” haritayı dakikaya göre yeniden çizer.
 - **Araba mı, toplu taşıma mı?** 1.223 İETT hat yönü ile 27 raylı, metrobüs ve vapur hattında kapıdan kapıya süre.
 - **Kaçta çıkmalıyım? Hangi köprü? Nerede buluşalım? Nerede otursam?**
 
@@ -20,7 +20,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 - **Son dört hafta ve Şu an:** 2024’te kare kare ölçülen gecikme, İBB’nin hâlâ yayımladığı şehir indeksiyle bugüne taşınır (`veri/guncel.py`). Ölçüm değil, tahmindir.
 - **2015’ten bugüne:** Trafik indeksinin aylık çizgisi.
 - **Kaza noktaları:** Ocak 2024 – Ekim 2026 kaza duyurularının yoğunlaştığı yerler (`veri/kaza.py`). Duyuru sayısıdır, risk değil.
-- **Yolu uç:** Rotada ölçülen hızla uçuş, yanında günün en açık saatinde çıkan ikinci ışık.
+- **Yolu uç:** Rotada o saatin hızıyla uçuş, yanında günün en açık saatinde çıkan ikinci ışık.
 - **Mesaini kaydır:** Bir iki saat erken ya da geç çıkmak yılda kaç saat kazandırır? (`test/mesai.mjs`)
 - **Nerede otursam?:** Bir ya da iki iş yerine istediğiniz sürede varılan semtler.
 - **Semtler:** 801 semtin öteki semtlere yolu, geceye göre kaç kat uzuyor? (`veri/semt.mjs`)
@@ -34,9 +34,9 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 
 ## Ne kadar doğru?
 
-- **TomTom’la karşılaştırma:** 10 kilometrenin hafta içi süresi, merkezden bütün haritaya üç ayrı alanda, saat saat [TomTom Traffic Index 2025](https://www.tomtom.com/traffic-index/city/istanbul/) ile karşılaştırıldı. Günün gidişi aynı (korelasyon 0,98), ama bu harita **akşam 16–19 arasında alana göre %16–29 kısa**; 24 saatin ortalamasında %3–20. En küçük fark Taksim’in 8 km çevresinde, en büyüğü bütün haritada. TomTom’un akşam hızıyla Taksim’den 18’de 2,7 değil yaklaşık 1,6 milyon kişiye ulaşılırdı. TomTom, “şehir merkezi” dediği alanın kesin sınırını yayımlamıyor (`test/tomtom.mjs`).
+- **TomTom’a göre ayar:** İBB’nin kare ortalaması, otoyol dışındaki akşam yolculuklarını fazla hızlı gösteriyordu. Bu yolların gecikmesi saat saat, büyükşehir ortalaması [TomTom Traffic Index](https://www.tomtom.com/traffic-index/city/istanbul/)’i tutacak biçimde ayarlandı (`veri/ayar.mjs`). Ayarda kullanılmayan verilerle sınandı (`test/tomtom.mjs`): merkezde 16–19 farkı %10’dan %2’ye indi; otoyol dışında saat 18’de 10 km 25 yerine 30 dakika, TomTom’da da 30. Kalan hata: sabah 08’de merkez %9, yoğun saatte otoyollar %11–14 fazla yavaş. Semt düzeyinde sınanamadı.
 - **Nüfus:** WorldPop 2025 kareleri her ilçede TÜİK toplamına oranlandı; oranlamadan önce en büyük fark %15’ti (`veri/nufus.py`). Oturanları sayar, o saatte orada bulunanları değil.
-- **Çıkış saati:** 146 yolda gerçek günlerle sınandı. Önerilen saatte çıkan, hafta içi günlerin yaklaşık %4’ünde geç kalır; en kötü yolda %18. Bu pay 2024’ten ayarlandığı için ayrıca 2023 ile de denendi: ortalama yine yaklaşık %4, en kötü yolda %25 (`test/yavas-gun.py`).
+- **Çıkış saati:** 146 yolda gerçek günlerle sınandı. Önerilen saatte çıkan, hafta içi günlerin yaklaşık %4’ünde geç kalır; en kötü yolda %18. Bu pay 2024’ten ayarlandığı için ayrıca 2023 ile de denendi: ortalama yine yaklaşık %4, en kötü yolda %25 (`test/yavas-gun.py`). Bu sınama TomTom ayarı olmadan yapıldı.
 - **Bugüne taşıma:** 2022–23 ile kuruldu, 2024’ün 220 gününde günlük ve şehir geneli yolculuk süresini ortalama %1,3 hatayla bildi. Tek tek saat ve semtler için sınanamadı.
 - **Toplu taşıma:** Süreler gerçek varış saatleriyle sınanmadı.
 
@@ -60,7 +60,7 @@ Sonra tarayıcıda `http://localhost:8080`. Testler: `npm test`; sayfa testleri 
 | `veri/` | Ham veriden sayfanın verisini üreten Python betikleri |
 | `test/` | Doğruluk ve işlev testleri |
 
-Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-speed/` altına, Overture katmanları `ov/` altına indirilir (`overturemaps download`, yollar için kutu 28.4,40.78,29.5,41.32). Betikler sırayla çalışır: `kup`, `ag`, `zemin`, `hiz`, `paket`, `paketle`; ardından `semt.mjs`, `hat`, `otobus`, `guncel`, `kaza`, `hastane`, `yil`, `kapali.mjs`, `olcu`, `nufus`, `nufus.mjs`.
+Veriyi yeniden üretmek için aşağıdaki Zenodo arşivi `z/y8-istanbul-rain-speed/` altına, Overture katmanları `ov/` altına indirilir (`overturemaps download`, yollar için kutu 28.4,40.78,29.5,41.32). Betikler sırayla çalışır: `kup`, `ag`, `zemin`, `hiz`, `paket`, `paketle`; ardından `semt.mjs`, `hat`, `otobus`, `guncel`, `kaza`, `hastane`, `yil`, `kapali.mjs`, `olcu`, `nufus`, `nufus.mjs`. `ayar.mjs` değişirse `semt.mjs`, `kapali.mjs` ve `olcu` yeniden çalıştırılır.
 
 ## Sınırlar
 

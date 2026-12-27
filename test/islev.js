@@ -134,7 +134,7 @@ require('./cek.js')(
           await i.decode();
           return [i.naturalWidth, i.naturalHeight, i.alt];
         });
-        den('kart ' + r, r[0] === 1080 && r[1] === 1350 && /107 saat/.test(r[2]));
+        den('kart ' + r, r[0] === 1080 && r[1] === 1350 && /137 saat/.test(r[2]));
       }
       {
         const b = await p.locator('#resim').boundingBox();
@@ -523,7 +523,10 @@ require('./cek.js')(
         __uyg.ucak.t = 99;
       });
       await kare(3);
-      den('uçuş biter', /Vardınız: 35 dakika/.test((await D()).c));
+      {
+        const b = await p.evaluate(() => Math.round(__uyg.sure[18]));
+        den('uçuş biter ' + b, (await D()).c.includes(`Vardınız: ${b} dakika`) && b > 35);
+      }
       await p.click('#ucusbit');
       await p.click('#bulus');
       await kare(3);

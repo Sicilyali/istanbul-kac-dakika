@@ -65,7 +65,7 @@ const HIKAYE = [
         Z = noktaYap(ortak.yerler[2]).n,
         w = ortak.ag.sureler(0),
         f = s => Math.round(ortak.ag.ulas(A, w[s]).T[Z]);
-      return cev`Sarı ışık Kadıköy’den Levent’e akşam 18’de çıkıyor: **${f(18)} dakika**. Mavi ışık gece 04’te: **${f(4)} dakika**. İkisi de o saatte ölçülen hızla gidiyor.`;
+      return cev`Sarı ışık Kadıköy’den Levent’e akşam 18’de çıkıyor: **${f(18)} dakika**. Mavi ışık gece 04’te: **${f(4)} dakika**. İkisi de o saatin hızıyla gidiyor.`;
     },
     () => {
       gunSec('hici');

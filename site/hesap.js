@@ -1,12 +1,18 @@
 // Hesap çekirdeği: veriyi açar, yol sürelerini ve "buradan kaç dakika" sorusunu hesaplar.
 // Süre = parça uzunluğu / (parçanın gece hızı x o hücrenin o saatteki hız oranı)
+import { AYAR } from './ayar.js';
 export function ac(tampon, bilgi) {
   const T = { u1: Uint8Array, i2: Int16Array, u2: Uint16Array, f4: Float32Array },
     d = {};
   for (const [ad, [yer, adet, tur]] of Object.entries(bilgi.p)) d[ad] = new T[tur](tampon, yer, adet);
   return d;
 }
+// hangi günün yavaşlaması hangi ayarla; kar ve yasak günleri ölçüldüğü gibi kalır
+const AYAR_GUN = { hici: 'hici', ramazan: 'hici', pzt: 'hici', sal: 'hici', car: 'hici', per: 'hici', cum: 'cum', mart8: 'cum' },
+  AYAR_SON = { hsonu: 'hsonu', cmt: 'hsonu', paz: 'hsonu' },
+  YAVAS_GUN = ['hici', 'cum', 'hsonu', 'ramazan', 'guncel'];
 export class Ag {
+  ayar = AYAR; // null: ayarsız, İBB'nin ölçtüğü gibi
   constructor(d, b) {
     this.d = d;
     this.b = b;
@@ -70,16 +76,39 @@ export class Ag {
   oran(gun, saat, h) {
     return this.d.hiz[(gun * 24 + saat) * this.hucre + h] / 200;
   }
-  // bir günün 24 saati için her parçanın süresi (dakika)
-  sureler(gun, dizi) {
-    const W = [];
+  // o günün 24 saati için hız çizelgesi: ölçülen bayt (200 = gece hızı) -> otoyol dışı yolda ayarlı değer
+  cizelge(gun, dizi) {
+    let g = !dizi || dizi === this.d.hiz ? this.b.gun[gun] : YAVAS_GUN[gun];
+    if (g === 'guncel') g = this.b.guncelTur;
+    const K = this.ayar?.[AYAR_GUN[g] || AYAR_SON[g]];
+    return Array.from({ length: 24 }, (_, s) =>
+      Float32Array.from({ length: 256 }, (_, v) => (K && v && v < 200 ? 200 / (1 + (200 / v - 1) * K[s]) : v)),
+    );
+  }
+  // hücredeki yavaşlama katı (otobüs için; otoyol dışı ayarla)
+  yavas(h, saat, gun = 0) {
+    const ad = gun + (this.b.guncelTur || '');
+    if (this.czAyar !== this.ayar) [this.cz, this.czAyar] = [{}, this.ayar];
+    const C = (this.cz[ad] ||= this.cizelge(gun));
+    return Math.max(1, 200 / Math.max(40, C[saat][this.d.hiz[(gun * 24 + saat) * this.hucre + h]]));
+  }
+  // bir günün 24 saati (ya da yalnız biri) için her parçanın süresi (dakika)
+  sureler(gun, dizi, tek) {
+    const W = [],
+      C = this.cizelge(gun, dizi),
+      yt = this.d.yt;
     for (let s = 0; s < 24; s++) {
+      if (tek !== undefined && s !== tek) {
+        W.push(null);
+        continue;
+      }
       const w = new Float32Array(this.E),
         o = (gun * 24 + s) * this.hucre,
         hz = dizi || this.d.hiz;
       for (let e = 0; e < this.E; e++) {
         let t = 0;
-        for (let k = this.bas[e]; k < this.bas[e + 1] - 1; k++) t += this.pb[k] / hz[o + this.ph[k]];
+        if (yt[e] & 7) for (let k = this.bas[e]; k < this.bas[e + 1] - 1; k++) t += this.pb[k] / C[s][hz[o + this.ph[k]]];
+        else for (let k = this.bas[e]; k < this.bas[e + 1] - 1; k++) t += this.pb[k] / hz[o + this.ph[k]];
         w[e] = ((t * 200) / this.d.yv[e]) * 0.06;
       }
       W.push(w);
@@ -312,7 +341,8 @@ export class Ag {
       t = 0,
       m = 0;
     const { yp, yd, yv, hiz } = this.d,
-      o = (gun * 24 + saat) * this.hucre;
+      o = (gun * 24 + saat) * this.hucre,
+      C = this.cizelge(gun)[saat];
     for (const e of yol) {
       const duz = yd[e * 2] === n,
         a = this.bas[e],
@@ -322,7 +352,8 @@ export class Ag {
         if (i || !r.length) {
           if (i) {
             const p = duz ? k - 1 : k,
-              v = (yv[e] * hiz[o + this.ph[p]]) / 200;
+              b = hiz[o + this.ph[p]],
+              v = (yv[e] * (this.d.yt[e] & 7 ? C[b] : b)) / 200;
             t += (this.pb[p] / v) * 0.06;
             m += this.pb[p] / 1000;
             r.push([yp[k * 3] * 0.00125, yp[k * 3 + 1] * 0.00125, yp[k * 3 + 2], t, m, v]);
@@ -333,9 +364,20 @@ export class Ag {
     }
     return r;
   }
+  // saati ilerleyen hesaplar için: (parça, saat, hücre) -> ayarlı hız baytı
+  hizAl(dizi, kay) {
+    if (!this.ayar) return (e, s, c) => dizi[kay + s * this.hucre + c];
+    const C = this.cizelge(kay / (24 * this.hucre), dizi),
+      yt = this.d.yt;
+    return (e, s, c) => {
+      const v = dizi[kay + s * this.hucre + c];
+      return yt[e] & 7 ? C[s][v] : v;
+    };
+  }
   // Varıştan geriye yürür: her yol parçası, oradan geçilen andaki hızla gidilir. Sonuç: çıkış saati (varıştan küçük olabilir, gerekirse eksi)
   geriYuru(son, yol, varis, dizi, kay) {
     const { yp, yd, yv } = this.d;
+    const H = this.hizAl(dizi, kay);
     let t = varis,
       n = son;
     for (let q = yol.length - 1; q >= 0; q--) {
@@ -347,7 +389,7 @@ export class Ag {
         const p = duz ? z - 1 - i : a + i,
           [g, h, f] = dogrusal((t + 48) % 24),
           c = this.ph[p],
-          v = (yv[e] * (dizi[kay + g * this.hucre + c] * (1 - f) + dizi[kay + h * this.hucre + c] * f)) / 200;
+          v = (yv[e] * (H(e, g, c) * (1 - f) + H(e, h, c) * f)) / 200;
         t -= this.pb[p] / 1000 / v;
       }
       n = duz ? yd[e * 2] : yd[e * 2 + 1];
@@ -357,6 +399,7 @@ export class Ag {
   // Çıkıştan ileriye yürür; sonuç: yolculuk süresi (dakika)
   ileriYuru(bas, yol, cikis, dizi, kay) {
     const { yp, yd, yv } = this.d;
+    const H = this.hizAl(dizi, kay);
     let t = cikis,
       n = bas;
     for (const e of yol) {
@@ -367,8 +410,7 @@ export class Ag {
         const p = duz ? a + i : z - 1 - i,
           [g, h, f] = dogrusal((t + 48) % 24),
           c = this.ph[p];
-        t +=
-          this.pb[p] / 1000 / ((yv[e] * (dizi[kay + g * this.hucre + c] * (1 - f) + dizi[kay + h * this.hucre + c] * f)) / 200);
+        t += this.pb[p] / 1000 / ((yv[e] * (H(e, g, c) * (1 - f) + H(e, h, c) * f)) / 200);
       }
       n = duz ? yd[e * 2 + 1] : yd[e * 2];
     }

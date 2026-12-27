@@ -112,12 +112,9 @@ export const hucre = (x, y) => {
       j = Math.min(ortak.b.NY - 1, Math.max(0, Math.floor((y - ortak.b.y0) / ortak.b.dy)));
     return j * ortak.b.NX + i;
   },
-  yavasla = Object.assign(
-    (x, y, h, g = 0) => Math.max(1, 200 / Math.max(40, ortak.d.hiz[(g * 24 + h) * ortak.b.NY * ortak.b.NX + hucre(x, y)])),
-    {
-      hucre,
-    },
-  );
+  yavasla = Object.assign((x, y, h, g = 0) => ortak.ag.yavas(hucre(x, y), h, g), {
+    hucre,
+  });
 const topluYol = (A, Z, h, kapali = 0) =>
   ortak.tp.yol(
     ortak.tp.ulas(A.x * 1000, A.y * 1000, { saat: h, kapali, gun: ortak.b.gun.indexOf(st.gun) }),

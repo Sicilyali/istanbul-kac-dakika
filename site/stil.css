@@ -1726,3 +1726,8 @@ dialog a {
     height: 80px;
   }
 }
+.kiyasad i.ham {
+  height: 0;
+  border-top: 2px dashed #9aa3a6;
+  margin-left: 18px;
+}
