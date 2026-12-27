@@ -231,7 +231,9 @@ export function evYol() {
   sonKoy(null, true);
   orgKoy(s, true);
   sonKoy(q);
-  st.cikis = [st.org.n, st.son.n, saat];
+  st.cikis = [st.org.n, st.son.n, saat, 8];
+  ortak.varis = 9;
+  $('#varis').value = 9;
   yenidenHesapla();
   sakli.org = st.org.n;
   sakli.son = st.son.n;

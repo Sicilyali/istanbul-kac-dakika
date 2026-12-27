@@ -7,7 +7,7 @@ import { YOK, sirala, seyrelt, gevset, zaman, belirsiz, azOlcum } from './plan.j
 import { uc, girisKapat } from './cizim.js';
 import { kipSec, saatKoy, oynat } from './panel.js';
 import { olcuSec, olcuRenk } from './semtler.js';
-import { kapaliKoy, planAl, yenidenHesapla } from './sureler.js';
+import { enGec, kapaliKoy, planAl, yenidenHesapla } from './sureler.js';
 import { orgKoy, sonKoy } from './secim.js';
 import { evBirak } from './ev.js';
 import { yerAra, sade } from './arayuz.js';
@@ -958,7 +958,7 @@ function kacYaz() {
   if (yurur(g.kisi[0].ev, g.kisi[0].is)) return [h('h3', { className: 'cevap' }, cev('Bu iki yer yürüme mesafesinde.'))];
   const k = g.kisi[0],
     t = plan.sureler(k, [k.ev])[0][0],
-    kotu = k.arac === 'araba' ? plan.sureler(k, [k.ev], true)[0][0] : 0;
+    kotu = k.arac === 'araba' && t < YOK ? (k.varis - enGec(k.ev, k.is, k.varis)[1]) * 60 : 0;
   boya([k.ev, k.is], [], []);
   kamera([k.ev, k.is]);
   if (t >= YOK) return [h('h3', { className: 'cevap' }, cev('Bu saatte ve araçla uygun yol bulunamadı.')), dayanak([k])];
@@ -981,7 +981,7 @@ function kacYaz() {
     dayanak([k]),
   ];
 }
-const yolDugme = a => (a === 'araba' ? cev('Yolu haritada gör') : cev('Haritada gör, otomobille yan yana'));
+const yolDugme = a => (a === 'araba' ? cev('Yolu haritada gör') : cev('Haritada gör, aynı anda çıkan otomobille yan yana'));
 const haritaDugme = (a, z, s, arac = 'araba') =>
   h(
     'div',
@@ -1196,7 +1196,8 @@ function yoluGoster(A, Z, saat, arac) {
   sonKoy(null, true);
   orgKoy(A, true);
   sonKoy(Z);
-  st.planDon = st.cikis = [st.org.n, st.son.n, saat];
+  st.planDon = [st.org.n, st.son.n];
+  st.cikis = [st.org.n, st.son.n, saat, Math.floor((varis + 23.5) % 24)];
   ortak.varis = varis;
   $('#varis').value = varis;
   saatKoy(saat);

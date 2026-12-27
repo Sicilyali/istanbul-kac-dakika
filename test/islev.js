@@ -261,7 +261,7 @@ require('./cek.js')(
       await p.click('[data-a=toplu]');
       den('toplu ev ' + (await tx('#evsoz')), /\d+ semt sığıyor\. İlçe/.test(await tx('#evsoz')));
       await p.locator('#evliste button').first().click();
-      den('toplu semt ' + (await tx('#evsoz')), /: \d+ dk\.$/.test(await tx('#evsoz')));
+      den('toplu semt ' + (await tx('#evsoz')), /: sabah \d+, akşam \d+ dk\.$/.test(await tx('#evsoz')));
       {
         const e = await p.locator('#evkart').boundingBox();
         den('ev kartı ekranda', e.y + e.height <= +h);

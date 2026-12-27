@@ -17,7 +17,7 @@ import { olcuSec, semtAra, semtSec } from './semtler.js';
 import { evAc, evIs, sigan, evSec } from './ev.js';
 import { kazaKoy, orgKoy, sonKoy } from './secim.js';
 import { arayuz } from './arayuz.js';
-import { baglantiAc } from './paylas.js';
+import { baglantiAc, baglantiYaz } from './paylas.js';
 import { taksim } from './hikaye.js';
 
 async function indir(u, ilerle) {
@@ -224,6 +224,7 @@ window.__uyg = {
   olcuSec,
   kapaliKoy,
   kartResmi,
+  baglantiYaz,
   get tp() {
     return ortak.tp;
   },

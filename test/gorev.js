@@ -1,10 +1,11 @@
-// Ana ekrandaki yedi soru: gerçek yazma ve tıklamayla örnek senaryolar. node test/gorev.js 390 844 1 iki|diger|yer
+// Ana ekrandaki yedi soru: gerçek yazma ve tıklamayla örnek senaryolar. node test/gorev.js 390 844 1 iki|diger|yer|ayni
 const [, , w, h, tel, bolum] = process.argv;
 let ok = 0;
 const kotu = [],
   den = (a, s) => (s ? ok++ : kotu.push(a));
 require('./cek.js')(
   async p => {
+    p.setDefaultTimeout(12000);
     const dis = [];
     p.on('request', q => !/localhost|^blob|^data/.test(q.url()) && dis.push(q.url()));
     await p.evaluate(() => {
@@ -30,7 +31,48 @@ require('./cek.js')(
       if (await p.locator('#plan').isVisible()) await p.click('#planmenu');
       await p.click(`[data-is=${is}]`);
     };
-    if (bolum === 'yer') {
+    if (bolum === 'ayni') {
+      await sor('kac');
+      // en geç çıkış: soru ile kart aynı
+      await yaz(0, 'akpınar');
+      await yaz(1, 'hırka');
+      await bekle(/Kötü güne/);
+      const pc = (await S()).match(/\d\d:\d\d/)[0];
+      await p.locator('.dugmeler button').last().click();
+      await p.waitForFunction(
+        () => __uyg.sure.filter(x => x).length === 24 && /\d\d:\d\d/.test(document.querySelector('#cikis').textContent),
+      );
+      const kc = (await p.locator('#cikis').textContent()).match(/\d\d:\d\d/)[0],
+        dkk = s => +s.slice(0, 2) * 60 + +s.slice(3);
+      den(`en geç çıkış panel ${pc}, kart ${kc}`, Math.abs(dkk(pc) - dkk(kc)) <= 1);
+      await p.click('#plandon');
+      await sor('arac');
+      // toplu taşıma: panel, harita kartı ve paylaşılan bağlantı aynı dakikayı verir
+      await yaz(0, 'sultançiftliği');
+      const eski = await S();
+      await yaz(1, 'gümüşpınar');
+      await p.waitForFunction(t => document.querySelector('#plansonuc').innerText !== t, eski);
+      await p.waitForTimeout(700);
+      const pt = +(await p.locator('.cubuklar li').last().innerText()).match(/(\d+) dk/)[1];
+      const kart = () =>
+        p
+          .waitForFunction(() => __uyg.sure.filter(x => x).length === 24 && document.querySelector('#toplu').textContent)
+          .then(() => p.evaluate(() => [__uyg.topY.s[Math.floor(__uyg.st.saat)].dk, __uyg.sure[Math.floor(__uyg.st.saat)]]));
+      await p.locator('.dugmeler button').last().click();
+      await p.waitForTimeout(500);
+      const k1 = await kart(),
+        bag = await p.evaluate(() => __uyg.baglantiYaz());
+      den(`toplu taşıma panel ${pt}, kart ${k1[0]}`, Math.abs(pt - k1[0]) <= 1.5);
+      den('kesin çıkış yeni seçimde silinir', await p.evaluate(() => (__uyg.sonKoy(null), __uyg.st.cikis === null)));
+      await p.evaluate(b => (location.hash = new URL(b).hash), bag);
+      await p.waitForFunction(() => __uyg.st.son && __uyg.st.cikis);
+      const k2 = await kart();
+      den(
+        `bağlantı aynı: ${k1} / ${k2}`,
+        k1.every((v, i) => Math.abs(v - k2[i]) < 0.6),
+      );
+      await p.click('#plandon');
+    } else if (bolum === 'yer') {
       await sor('bulus');
       await yaz(0, 'taksim');
       await yaz(1, 'kozyata');

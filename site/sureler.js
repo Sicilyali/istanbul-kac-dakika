@@ -17,9 +17,23 @@ export const planAl = () =>
     geri: ortak.tpTers(),
   }));
 // h diliminde yola çıkış saati: dilimin ortası; yol başka bir ekrandan geldiyse oradaki çıkış saati
-export function cikisSaat(h) {
+// st.cikis: [başlangıç, varış, çıkış saati, toplu taşımanın sefer dilimi]
+export const kesinCikis = () => {
   const P = st.cikis;
-  return P && P[0] === st.org?.n && P[1] === st.son?.n && Math.floor(P[2]) === h ? P[2] : h + 0.5;
+  return P && P[0] === st.org?.n && P[1] === st.son?.n ? P : null;
+};
+export function cikisSaat(h) {
+  const P = kesinCikis();
+  return P && Math.floor(P[2]) === h ? P[2] : h + 0.5;
+}
+// sıradan hafta içi, varis saatinde orada olmak için en geç çıkış: [ortalama gün, yavaş gün]. Yol kartıyla aynı yöntem:
+// yavaş gün önceden bilinmez, ortalama günün yolları yavaş günün hızıyla yürünür
+export function enGec(A, Z, varis) {
+  const ag = ortak.ag,
+    { W } = planAl(),
+    Y = W.map((_, h) => ag.guzergah(ag.ulas(ag.kapi(A), W, true, [h + 0.5, 1]), Z).yol),
+    o = ag.enGecCikis(null, Y, varis, ortak.d.hiz, 0).cikis;
+  return [o, Math.min(o, ag.enGecCikis(null, Y, varis, ortak.d.hy, 0).cikis)];
 }
 
 export async function yenidenHesapla() {
@@ -140,9 +154,9 @@ export const hucre = (x, y) => {
   yavasla = Object.assign((x, y, h, g = 0) => ortak.ag.yavas(hucre(x, y), h, g), {
     hucre,
   });
-const topluYol = (A, Z, h, kapali, an) =>
+const topluYol = (A, Z, dl, kapali, an) =>
   ortak.tp.yol(
-    ortak.tp.ulas(A.x * 1000, A.y * 1000, { saat: h, kapali, gun: ortak.b.gun.indexOf(st.gun), an }),
+    ortak.tp.ulas(A.x * 1000, A.y * 1000, { saat: dl, kapali, gun: ortak.b.gun.indexOf(st.gun), an }),
     Z.x * 1000,
     Z.y * 1000,
   );
@@ -153,8 +167,9 @@ function topluHesap() {
 export function topluSimdi() {
   if (!ortak.topY) return null;
   const h = dilim(),
-    an = cikisSaat(h);
-  return ortak.topY.s[h] !== undefined ? ortak.topY.s[h] : (ortak.topY.s[h] = topluYol(st.org, st.son, h, st.kapali, an));
+    an = cikisSaat(h),
+    dl = an === kesinCikis()?.[2] ? kesinCikis()[3] : h; // karar soruları bütün yolu varış diliminin sefer aralığıyla hesaplar
+  return ortak.topY.s[h] !== undefined ? ortak.topY.s[h] : (ortak.topY.s[h] = topluYol(st.org, st.son, dl, st.kapali, an));
 }
 function topluSerit() {
   const r = topluSimdi();

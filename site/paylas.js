@@ -3,7 +3,7 @@ import { cev, dil } from './dil.js';
 import { kartResmi } from './resim.js';
 import { $, telefon, GUN, st, ortak } from './durum.js';
 import { dilim, aralik } from './zaman.js';
-import { kapaliAd, kapaliKoy, topluSimdi, hatAd } from './sureler.js';
+import { kapaliAd, kapaliKoy, topluSimdi, hatAd, kesinCikis, yenidenHesapla } from './sureler.js';
 import { uc, girisKapat } from './cizim.js';
 import { saatKoy, oynat, gunSec, kipSec } from './panel.js';
 import { orgKoy, sonKoy, temizle, adBul } from './secim.js';
@@ -47,6 +47,8 @@ export const baglantiYaz = () => {
   const q = new URLSearchParams({ a: [st.org.x, st.org.y].map(v => v.toFixed(2)).join() });
   if (st.son) q.set('z', [st.son.x, st.son.y].map(v => v.toFixed(2)).join());
   q.set('s', st.saat.toFixed(2));
+  const c = kesinCikis();
+  if (c) q.set('c', c[2].toFixed(3) + ',' + c[3]); // kartın hesapladığı kesin çıkış saati: açan aynı dakikayı görür
   q.set('g', st.gun === 'guncel' && st.anlik && Math.abs(st.saat - st.anlikSaat) < 0.02 ? 'simdi' : st.gun);
   if (st.kip === 'buk') q.set('k', 'buk');
   if (st.kapali) q.set('b', st.kapali);
@@ -101,8 +103,14 @@ export function baglantiAc(olay) {
   orgKoy(A);
   kipSec(q.get('k') === 'buk' ? 'buk' : 'erisim');
   kapaliKoy(Number.isInteger(m) && m > 0 && m < 15 ? m : 0);
-  if (Z) sonKoy(Z);
-  else if (q.get('k') !== 'buk') uc(A.x, A.y, 34, 0.8, 0.2, 0);
+  if (Z) {
+    sonKoy(Z);
+    const c = /^(\d{1,2}\.\d{3}),(\d{1,2})$/.exec(q.get('c') || '');
+    if (c && +c[1] < 24 && +c[2] < 24 && st.son) {
+      st.cikis = [st.org.n, st.son.n, +c[1], +c[2]];
+      yenidenHesapla();
+    }
+  } else if (q.get('k') !== 'buk') uc(A.x, A.y, 34, 0.8, 0.2, 0);
 }
 export async function resimKaydet() {
   const s = $('#resimsoz');

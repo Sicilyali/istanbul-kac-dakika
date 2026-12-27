@@ -149,7 +149,7 @@ const yakinSokak = (s, q) => {
   return m < 1500 && !ortak.ag.suVar(s.x * 1000, s.y * 1000, q[1], q[2]) ? (m * 1.5) / 250 : 1e9;
 };
 const hastaneAd = (s, h) => {
-  const T = ortak.ag.ulas(s.nl, (ortak.W0 ||= ortak.ag.sureler(0))[h]).T;
+  const T = ortak.ag.ulas(s.nl, (ortak.W0 ||= ortak.ag.sureler(0)), false, [h + 0.5, 1]).T;
   return ortak.ol.hastane.reduce(
     (e, q) => {
       const t = Math.min(enAz(T, q.n), yakinSokak(s, q));
@@ -168,7 +168,7 @@ function hastaneHesap() {
     s.ys = Math.min(...ortak.ol.hastane.map(q => yakinSokak(s, q)));
   }
   for (let h = 0; h < 24; h++) {
-    const T = ortak.ag.ulasTers(N, w[h]);
+    const T = ortak.ag.ulasTers(N, w, h + 0.5);
     for (const s of ortak.semt) s.h[h] = Math.min(enAz(T, s.nl), s.ys);
   }
 }

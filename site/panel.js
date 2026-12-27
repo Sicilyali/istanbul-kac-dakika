@@ -192,7 +192,12 @@ export function kartCiz() {
       B(cev`${Math.round(a[en])} dk`),
       ` (${s2(en)}).`,
     );
-    const L = ortak.yollar[ek] ? ortak.yollar[ek].reduce((t, e) => t + ortak.d.yl[e], 0) / 1000 : 0;
+    const L = ortak.yollar[ek]
+      ? Math.max(
+          1,
+          ortak.yollar[ek].reduce((t, e) => t + ortak.d.yl[e], (ortak.yollar[ek].uc.ta + ortak.yollar[ek].uc.tz) * 333) / 1000,
+        )
+      : 0; // ara sokaklar saatte 20 km
     $('#kartnot').textContent =
       cev`Yaklaşık ${tl(L)} km. Dakikalar tahmindir.${ortak.gecisS.length ? cev(' Geçiş ücretleri hesapta yok.') : ''}`;
     $('#kartipuc').textContent = cev('Başka bir varış için haritaya dokunun.');
@@ -420,6 +425,7 @@ export function gunSec(g, ilk, anlik) {
   $('#simdi')?.setAttribute('aria-pressed', !!anlik);
   if (!ilk && g === st.gun && g !== 'guncel') return;
   st.gun = g;
+  st.cikis = null;
   if (!ilk) ortak.G.gun(ortak.b.gun.indexOf(g));
   ortak.karHedef = g === 'kar' ? 1 : 0;
   for (const x of document.querySelectorAll('#gunler button'))

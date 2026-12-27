@@ -71,6 +71,7 @@ export function etiketYaz(q, o) {
 }
 export function orgKoy(y, sessiz) {
   st.org = noktaYap(y);
+  st.cikis = null;
   ortak.G.U.uOrg.value.set(st.org.x, st.org.y);
   etiketYaz(st.orgE, st.org);
   if (st.son && st.son.n === st.org.n) sonKoy(null, true);
@@ -87,6 +88,7 @@ export function sonKoy(y, bek) {
   }
   if (!y) st.bulus = false;
   st.son = y ? noktaYap(y) : null;
+  st.cikis = null;
   ortak.sonYol = undefined;
   etiketYaz(st.sonE, st.son);
   if (!bek) {
