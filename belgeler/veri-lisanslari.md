@@ -18,4 +18,4 @@ Aralık 2026'da bakıldı. Hukuki görüş değildir.
 
 İBB'nin [lisans sayfası](https://data.ibb.gov.tr/license) bu incelemenin yapıldığı bilgisayardan açılmadı; koşulları, onu kullanan depoların beyanından alındı. Ticari kullanım öncesinde sayfanın kendisi okunmalı.
 
-Dış istekler: sayfa three.js'i jsDelivr'dan, yazı tiplerini Google Fonts'tan indirir. Bu iki servis ziyaretçinin IP adresini görür; girilen yerleri görmez. Eski harita görünümünde yol seçilince yaklaşık konum adres çubuğuna yazılır; yeni ekranlardan geçildiğinde yazılmaz.
+Dış istekler: three.js ve yazı tipleri sitenin içindedir; açılışta başka bir sunucuya istek gitmez. Yalnız “Şu an” düğmesine basılınca canlı şehir indeksi GitHub'dan (raw.githubusercontent.com) okunur; GitHub ziyaretçinin IP adresini görür, girilen yerleri görmez. Eski harita görünümünde yol seçilince yaklaşık konum adres çubuğuna yazılır; yeni ekranlardan geçildiğinde yazılmaz.

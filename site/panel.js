@@ -29,6 +29,7 @@ const ss = s => {
   return String((m / 60) | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 };
 const oz = () => ortak.b.ozet[st.gun].map(a => a[0]);
+const degis = (e, t) => e.textContent !== t && (e.textContent = t);
 export function yazilar() {
   adresYaz();
   if (st.ev) return evYazi();
@@ -41,14 +42,18 @@ export function yazilar() {
     }
   }
   if (st.kip === 'semt') semtCiz();
-  $('#saat').textContent = ss(st.saat);
-  $('#surgu').value = Math.round(st.saat * 60) % 1440;
-  $('#surgu').setAttribute('aria-valuetext', ss(st.saat));
+  const yil = st.kip === 'semt' && st.olcu === 'yil';
+  degis($('#saat'), yil ? '2020–24' : ss(st.saat));
+  const dakika = String(Math.round(st.saat * 60) % 1440);
+  if ($('#surgu').value !== dakika) {
+    $('#surgu').value = dakika;
+    $('#surgu').setAttribute('aria-valuetext', ss(st.saat));
+  }
   const o = ara(oz()),
     y = Math.round((1 - o) * 100);
-  const c = $('#cumle'),
-    a = $('#altcumle');
-  c.replaceChildren();
+  // ayrı kurulur, ancak değiştiyse sayfaya konur: oynatırken her karede yerleşim yeniden hesaplanmaz
+  const c = document.createElement('p'),
+    a = document.createElement('p');
   const B = t => {
     const e = document.createElement('b');
     e.textContent = t;
@@ -107,11 +112,9 @@ export function yazilar() {
     a.textContent =
       arter[dilim()] >= 2 ? cev`Otoyol ve ekspres yollarda %${arter[dilim()]}. ${GUN[st.gun][1]}.` : GUN[st.gun][1] + '.';
   }
-  $('#gunadi').textContent = GUN[st.gun][st.kip === 'trafik' ? 0 : 1];
-  if (st.kip === 'semt' && st.olcu === 'yil') {
-    $('#gunadi').textContent = cev('Ocak–Şubat, hafta içi yoğun saatler');
-    $('#saat').textContent = '2020–24';
-  }
+  if ($('#cumle').innerHTML !== c.innerHTML) $('#cumle').replaceChildren(...c.childNodes);
+  degis($('#altcumle'), a.textContent);
+  degis($('#gunadi'), yil ? cev('Ocak–Şubat, hafta içi yoğun saatler') : GUN[st.gun][st.kip === 'trafik' ? 0 : 1]);
   imKoy();
   kartIm();
 }
@@ -122,7 +125,7 @@ export function egriCiz() {
   if (!ortak.b) return;
   const s = $('#egri'),
     w = (egriEn = $('#cizelge').clientWidth),
-    h = $('#cizelge').clientHeight - 18,
+    h = Math.max(0, $('#cizelge').clientHeight - 18), // çizelge gizliyken 0
     a = oz(),
     n = ortak.b.ozet.hici.map(x => x[0]),
     alt = Math.min(0.68, Math.min(...a) - 0.02),
