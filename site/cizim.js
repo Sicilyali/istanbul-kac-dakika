@@ -175,6 +175,9 @@ export function boyut() {
 export let kx = 0,
   ky = 0,
   ustAlt = 0;
+let olcSay = 0,
+  olcY = 0,
+  olcNe = '';
 function kaydir(dt) {
   const w = innerWidth,
     h = innerHeight,
@@ -186,12 +189,18 @@ function kaydir(dt) {
     if (w > 760 && st.ev?.plan) x = -220;
     else if (w > 760) x = -Math.min(w * 0.13, 190);
     else {
-      const u = $('#ust').getBoundingClientRect().bottom,
-        k = tu ? $('#tur') : st.ev?.plan ? $('#plan') : st.ev ? $('#evkart') : st.kip === 'semt' ? $('#semtkart') : $('#kart'),
-        a0 = u + 8,
-        a = k.hidden || (ortak.ucak && !tu) ? h - 140 : k.getBoundingClientRect().top;
-      y = h / 2 - (u + a) / 2;
-      if (a0 !== ustAlt) document.body.style.setProperty('--ustalt', (ustAlt = a0) + 'px');
+      // panellerin yeri altı karede bir ölçülür (etiketlerle aynı sıklık); görünüm değişince hemen
+      const ne = [w, h, tu, st.kip, !!st.ev, !!st.ev?.plan, !!ortak.ucak, $('#kart').hidden].join();
+      if (olcSay++ % 6 === 0 || ne !== olcNe) {
+        olcNe = ne;
+        const u = $('#ust').getBoundingClientRect().bottom,
+          k = tu ? $('#tur') : st.ev?.plan ? $('#plan') : st.ev ? $('#evkart') : st.kip === 'semt' ? $('#semtkart') : $('#kart'),
+          a0 = u + 8,
+          a = k.hidden || (ortak.ucak && !tu) ? h - 140 : k.getBoundingClientRect().top;
+        olcY = h / 2 - (u + a) / 2;
+        if (a0 !== ustAlt) document.body.style.setProperty('--ustalt', (ustAlt = a0) + 'px');
+      }
+      y = olcY;
     }
   }
   const e = az ? 1 : Math.min(1, dt * 3);

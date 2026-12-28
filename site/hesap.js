@@ -204,6 +204,23 @@ export class Ag {
     }
     return n;
   }
+  // r metre çevredeki düğüm adayları, numara sırasıyla: 1 km'lik karelere bir kez dağıtılır, her aramada bütün ağ gezilmez
+  cevre(x, y, r) {
+    const no = (i, j) => i * 100003 + j,
+      k = v => Math.floor(v / 1000);
+    if (!this.kareler) {
+      this.kareler = new Map();
+      for (let i = 0; i < this.N; i++) {
+        const a = no(k(this.d.dn[i * 2] * 1.25), k(this.d.dn[i * 2 + 1] * 1.25)),
+          L = this.kareler.get(a);
+        L ? L.push(i) : this.kareler.set(a, [i]);
+      }
+    }
+    const L = [];
+    for (let i = k(x - r); i <= k(x + r); i++)
+      for (let j = k(y - r); j <= k(y + r); j++) L.push(...(this.kareler.get(no(i, j)) || []));
+    return L.sort((a, b) => a - b);
+  }
   // çevredeki yol düğümleri ve oraya varış dakikası (ara sokakta saatte 20 km); tek düğüm bölünmüş yolun ters yanına düşebilir
   // Yalnız otoyola bağlı düğümler ve su (kıyı çizgisi) arkasında kalanlar sayılmaz
   yakinlar(x, y, r = 600) {
@@ -214,7 +231,7 @@ export class Ag {
       this.sokak = new Uint8Array(this.N);
       for (let e = 0; e < this.E; e++) if (yt[e] & 7) this.sokak[yd[e * 2]] = this.sokak[yd[e * 2 + 1]] = 1;
     }
-    for (let i = 0; i < this.N; i++) {
+    for (const i of this.cevre(x, y, r)) {
       const a = p[i * 2] * 1.25,
         b = p[i * 2 + 1] * 1.25;
       if (a - x > r || x - a > r || b - y > r || y - b > r || !this.sokak[i]) continue;

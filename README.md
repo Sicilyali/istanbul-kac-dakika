@@ -60,7 +60,7 @@ Haritalar kilometreyi çizer, bu harita dakikayı çiziyor. İstanbul'un ölçü
 node sun.mjs
 ```
 
-Sonra tarayıcıda `http://localhost:8080`. Testler: `npm test`; sayfa testleri için `npm install && npx playwright install chromium`, ardından `npm run test:sayfa`. three.js 0.180.0 `site/three/` içindedir (MIT, kendi lisansıyla), yazı tipleri internetten gelir; derleme adımı yoktur.
+Sonra tarayıcıda `http://localhost:8080`. Testler: `npm test`; sayfa testleri için `npm install && npx playwright install chromium`, ardından `npm run test:sayfa`. three.js 0.180.0 `site/three/` içindedir (MIT, kendi lisansıyla), yazı tipleri `site/yazi/` içindedir (Sofia Sans, SIL OFL); derleme adımı yoktur.
 
 ## Dosyalar
 

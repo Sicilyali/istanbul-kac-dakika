@@ -11,6 +11,7 @@ const K = require('path').join(__dirname, '..', 'site'),
     png: 'image/png',
     webp: 'image/webp',
     jpg: 'image/jpeg',
+    woff2: 'font/woff2',
     bin: 'application/octet-stream',
   };
 module.exports = async (is, o = {}) => {

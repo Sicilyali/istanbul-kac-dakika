@@ -115,11 +115,13 @@ export function yazilar() {
   imKoy();
   kartIm();
 }
-const imKoy = () => $('#egri .im')?.setAttribute('transform', `translate(${(st.saat / 24) * $('#cizelge').clientWidth},0)`);
+// genişlik egriCiz'de ölçülür (ekran boyu değişince o da çalışır): oynatırken her karede yeniden yerleşim hesaplanmaz
+let egriEn = 0;
+const imKoy = () => $('#egri .im')?.setAttribute('transform', `translate(${(st.saat / 24) * egriEn},0)`);
 export function egriCiz() {
   if (!ortak.b) return;
   const s = $('#egri'),
-    w = $('#cizelge').clientWidth,
+    w = (egriEn = $('#cizelge').clientWidth),
     h = $('#cizelge').clientHeight - 18,
     a = oz(),
     n = ortak.b.ozet.hici.map(x => x[0]),
