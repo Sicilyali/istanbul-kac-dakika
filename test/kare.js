@@ -68,7 +68,7 @@ const yavas = () =>
         let bos = 0,
           dusus = 0,
           ciz = 0,
-          bek = 45;
+          bek = 100;
         R.render = () => {
           const t = performance.now();
           while (performance.now() - t < bek);
@@ -88,7 +88,8 @@ const yavas = () =>
         requestAnimationFrame(bak); // dongu'dan sonra sıraya girer: o karede çizilmediyse bos hâlâ 1
         document.querySelector('#giris').hidden = true;
         document.body.classList.remove('acilis');
-        await new Promise(r => setTimeout(r, 16000));
+        for (let i = 0; i < 70 && dusus < 2; i++) await new Promise(r => setTimeout(r, 500)); // iki düşüş görülene dek, en çok 35 sn
+        await new Promise(r => setTimeout(r, 600));
         bek = 0;
         const c = ciz;
         await new Promise(r => setTimeout(r, 2000));
@@ -98,7 +99,7 @@ const yavas = () =>
         console.log(d ? 'GEÇTİ' : 'KALDI', ad, r);
         if (!d) process.exitCode = 1;
       };
-      den('çözünürlük düşerken harita kararmaz', r.dusus > 0 && r.kara === 0);
+      den('çözünürlük düşerken harita kararmaz', r.dusus >= 2 && r.kara === 0);
       den('hareket azaltmada saniyede 3–5 çizim', r.saniyede >= 3 && r.saniyede <= 5);
     },
     { w: 1280, h: 800, d: 2, kalite: 'otomatik', az: true },
