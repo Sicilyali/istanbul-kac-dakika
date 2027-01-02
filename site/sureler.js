@@ -165,6 +165,7 @@ export const kapaliAd = () =>
 export function kapaliKoy(m) {
   if (m === st.kapali || m === 15) return;
   st.kapali = m;
+  ortak.canlan = true;
   ekHesap();
   yenidenHesapla();
   st.semtDilim = -1;

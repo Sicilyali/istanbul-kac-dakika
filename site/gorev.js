@@ -533,6 +533,7 @@ function haritadanSec(s) {
 }
 // ---------- harita: sarı = ilk sıradakiler, mavi = sığan ötekiler, koyu = sığmayan ----------
 function boya(isler, uygun, ilk) {
+  ortak.canlan = true;
   const U = new Set(uygun),
     L = new Set(ilk);
   st.ev.is = isler;

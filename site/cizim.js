@@ -73,6 +73,7 @@ function kalite(dt) {
   if (o > 0.034 && p > 0.7) {
     oranP = Math.max(0.7, p * 0.8);
     ortak.G.R.setPixelRatio(oranP);
+    cizildi = -1e9; // tuval silindi: bu kare mutlaka çizilir, harita kararmasın
   }
 }
 // Pil: kimse dokunmuyor ve görüntüde yalnız araçlar akıyorsa saniyede en çok 30, bir dakika sonra 15 kare çizilir.
@@ -83,7 +84,14 @@ let sonDok = 0,
   cizdi = false;
 for (const o of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchmove', 'input', 'resize'])
   addEventListener(o, () => (sonDok = performance.now()), { passive: true, capture: true });
+document.addEventListener('visibilitychange', () => (sonDok = performance.now()));
 function kareArasi(z) {
+  if (ortak.canlan) {
+    // etiketler değişti: hemen yeniden yerleşsin
+    ortak.canlan = false;
+    sonHar = z;
+    sayac = 0;
+  }
   const { C, U, kar } = ortak.G,
     yeni = [...C.matrixWorld.elements, C.view?.offsetX, C.view?.offsetY, C.fov]
       .concat([U.uSaat, U.uMorf, U.uErisim, U.uKar, U.uSemt, U.uEv, U.uGecis].map(u => u.value))
@@ -187,6 +195,7 @@ export function boyut() {
     h = innerHeight;
   ortak.G.R.setPixelRatio(ayar === 'dusuk' ? 0.2 : oranP || Math.min(devicePixelRatio, telefon ? 1.6 : 2));
   ortak.G.R.setSize(w, h, false);
+  cizildi = -1e9;
   ortak.G.C.aspect = w / h;
   ortak.G.C.fov = w < h ? 52 : 38;
   ortak.G.C.updateProjectionMatrix();

@@ -34,6 +34,7 @@ module.exports = async (is, o = {}) => {
   const p = await b.newPage({
       viewport: { width: o.w || 1280, height: o.h || 760 },
       ...(o.d ? { deviceScaleFactor: o.d } : {}),
+      ...(o.az ? { reducedMotion: 'reduce' } : {}),
       ...(o.tel ? { hasTouch: true, ...(T === 'firefox' ? {} : { isMobile: true }) } : {}),
     }),
     h = [];

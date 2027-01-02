@@ -42,6 +42,7 @@ export function noktaYap(y) {
   return { ad: y.ad, not: y.not, x: y.x, y: y.y, n: ortak.ag.yakin(y.x * 1000, y.y * 1000), kapi: ortak.ag.kapi(y) }; // n: kimlik; süre kapi’den hesaplanır
 }
 export function kazaKoy(v) {
+  ortak.canlan = true;
   st.kaza = v;
   if (v && !ortak.kazaN) {
     ortak.kazaN = ortak.G.kazaKur(ortak.kz.nokta, yukAl);
@@ -61,6 +62,7 @@ export function kazaKoy(v) {
   yazilar();
 }
 export function etiketYaz(q, o) {
+  ortak.canlan = true;
   q.e.textContent = o ? o.ad : '';
   q.en = 0;
   if (o) {
