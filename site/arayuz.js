@@ -3,7 +3,7 @@ import { kiyasCiz } from './kiyas.js';
 import { cev } from './dil.js';
 import { SEHIR } from './sehir.js';
 import { $, GUN, st, ortak, GECIS } from './durum.js';
-import { canli, canliOku, tekGun, MESAI } from './zaman.js';
+import { canli, canliOku, tekGun, sonAd, MESAI } from './zaman.js';
 import { yenidenHesapla, kapaliKoy } from './sureler.js';
 import { ucusBasla, ikisi, ucusBitir } from './ucus.js';
 import { boyut, kx, ky, uc, bakis, buk, yakinlas, girisKapat } from './cizim.js';
@@ -41,7 +41,7 @@ export function arayuz() {
     const x = document.createElement('button');
     x.type = 'button';
     x.dataset.gun = g;
-    x.textContent = g === 'guncel' ? cev('Son dört hafta') : GUN[g][0];
+    x.textContent = g === 'guncel' ? sonAd() : GUN[g][0];
     x.setAttribute('aria-pressed', g === st.gun);
     x.onclick = () => gunSec(g);
     gk.append(x);

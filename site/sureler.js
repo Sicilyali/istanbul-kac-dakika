@@ -7,6 +7,12 @@ import { yazilar, egriCiz, kartCiz, lejant } from './panel.js';
 import { topla, semtYaz } from './semtler.js';
 import { Plan, EN_AZ } from './plan.js';
 
+// planAl'ın ağır parçaları, aralarında ekrana nefes verilebilsin diye ayrı ayrı
+export const planHazirla = [
+  () => (ortak.W0 ||= ortak.ag.sureler(0)),
+  () => (WYS[0] ||= ortak.ag.sureler(0, ortak.d.hy)),
+  () => ortak.tpTers(),
+];
 // sıradan hafta içi hesabı: karar soruları ve “Nerede otursam?” aynı nesneyi kullanır
 export const planAl = () =>
   (ortak.plan ||= new Plan({

@@ -7,7 +7,7 @@ import { YOK, sirala, seyrelt, gevset, zaman, belirsiz, azOlcum } from './plan.j
 import { uc, girisKapat } from './cizim.js';
 import { kipSec, saatKoy, oynat } from './panel.js';
 import { olcuSec, olcuRenk } from './semtler.js';
-import { enGec, kapaliKoy, planAl, birlikte } from './sureler.js';
+import { enGec, kapaliKoy, planAl, planHazirla, birlikte } from './sureler.js';
 import { orgKoy, sonKoy } from './secim.js';
 import { evBirak } from './ev.js';
 import { yerAra, sade } from './arayuz.js';
@@ -584,12 +584,17 @@ const LEJANT = () =>
 // ---------- hesap ----------
 async function hazirla(benim) {
   if (!plan) {
+    for (const adim of planHazirla) {
+      adim();
+      await nefes();
+      if (benim !== sira) return false;
+    }
     plan = planAl();
   }
   let son = performance.now();
   for (const s of ortak.semt) {
     plan.kapi(s);
-    if (performance.now() - son > 150) {
+    if (performance.now() - son > 60) {
       await nefes();
       if (benim !== sira) return false;
       son = performance.now();

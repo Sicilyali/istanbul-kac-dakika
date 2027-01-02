@@ -19,6 +19,9 @@ export const AYLAR = [
     cev('Aralık'),
   ],
   gecik = i => ortak.gun.a + ortak.gun.b * i;
+// haftalık yenileme üç haftadır durmuşsa “son dört hafta” denmez
+const bayat = () => Date.now() - Date.parse(ortak.gun.bit.slice(0, 10)) > 21 * 864e5;
+export const sonAd = () => (bayat() ? cev('Eski veri') : cev('Son dört hafta'));
 // tur 'ay': son dört haftanın iş günleri; 'anlik': bugünün türü, içinde bulunulan saat canlı indeksle (yoksa son dört haftanın o saatiyle)
 export function guncelKur(tur, an) {
   const [t, tb] = tur === 'ay' ? [0, 'hici'] : { Fri: [1, 'cum'], Sat: [2, 'hsonu'], Sun: [2, 'hsonu'] }[an.gun] || [0, 'hici'],
@@ -56,8 +59,10 @@ export function guncelKur(tur, an) {
       ? cev`${ara2} iş günleri, tahmin`
       : c
         ? cev`Canlı şehir indeksi ${canli.TI}; tahmin`
-        : cev`Son dört haftanın ${[cev('iş günleri'), cev('cumaları'), cev('hafta sonları')][t]}, tahmin`;
-  GUN.guncel[0] = tur === 'ay' ? cev('Son dört hafta') : cev('Şu an');
+        : bayat()
+          ? cev`Son ölçülen dört haftanın ${[cev('iş günleri'), cev('cumaları'), cev('hafta sonları')][t]}, tahmin`
+          : cev`Son dört haftanın ${[cev('iş günleri'), cev('cumaları'), cev('hafta sonları')][t]}, tahmin`;
+  GUN.guncel[0] = tur === 'ay' ? sonAd() : cev('Şu an');
   ortak.G?.tazele(ortak.b.gun.indexOf('guncel'));
   ortak.tp?.unut();
 }

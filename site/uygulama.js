@@ -20,26 +20,47 @@ import { arayuz } from './arayuz.js';
 import { baglantiAc, baglantiYaz } from './paylas.js';
 import { taksim } from './hikaye.js';
 
+class InmediHata extends Error {}
+// bağlantı bir an koparsa ya da 20 sn hiç veri gelmezse iki kez daha dener; yarım inen sayılmaz
 async function indir(u, ilerle) {
-  const r = await fetch(u);
-  if (!r.ok) throw Error(u + ' ' + r.status);
-  const o = r.body.getReader(),
-    p = [];
-  let n = 0;
-  for (;;) {
-    const { done, value } = await o.read();
-    if (done) break;
-    p.push(value);
-    n += value.length;
-    ilerle(value.length);
+  for (let k = 0; ; k++) {
+    let n = 0;
+    try {
+      return await indirBir(u, b => {
+        n += b;
+        ilerle(b);
+      });
+    } catch (e) {
+      ilerle(-n);
+      if (k === 2 || e.kalici) throw new InmediHata(u + ' inmedi: ' + e.message);
+      await new Promise(r => setTimeout(r, 800 * (k + 1)));
+    }
   }
-  const a = new Uint8Array(n);
-  let i = 0;
-  for (const x of p) {
-    a.set(x, i);
-    i += x.length;
+}
+async function indirBir(u, ilerle) {
+  const dur = new AbortController();
+  let bek;
+  const kur = () => {
+    clearTimeout(bek);
+    bek = setTimeout(() => dur.abort(), 20000);
+  };
+  kur();
+  try {
+    const r = await fetch(u, { signal: dur.signal });
+    if (!r.ok) throw Object.assign(Error(String(r.status)), { kalici: r.status >= 400 && r.status < 500 && r.status !== 429 });
+    const o = r.body.getReader(),
+      p = [];
+    for (;;) {
+      const { done, value } = await o.read();
+      if (done) break;
+      kur();
+      p.push(value);
+      ilerle(value.length);
+    }
+    return new Uint8Array(await new Blob(p).arrayBuffer());
+  } finally {
+    clearTimeout(bek);
   }
-  return a;
 }
 // yol-paket.json: gzip’lenmiş ikili veri, base64 metin olarak
 async function ac_gz(a) {
@@ -324,7 +345,8 @@ window.__uyg = {
 basla().catch(e => {
   console.error(String((e && e.stack) || e));
   $('#yukle').hidden = true;
-  $('#girissoz').textContent = cev(
-    'Harita açılamadı. Bu sayfa WebGL 2 destekleyen güncel bir tarayıcı istiyor; sayfayı yenilemeyi deneyin.',
-  );
+  $('#girissoz').textContent =
+    e instanceof InmediHata
+      ? cev('Harita verisi inemedi. Bağlantınızı denetleyip sayfayı yenileyin.')
+      : cev('Harita açılamadı. Bu sayfa WebGL 2 destekleyen güncel bir tarayıcı istiyor; sayfayı yenilemeyi deneyin.');
 });

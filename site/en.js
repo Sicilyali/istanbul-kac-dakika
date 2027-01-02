@@ -42,6 +42,10 @@ export const METIN = {
   cumaları: 'Fridays',
   'hafta sonları': 'Weekends',
   'Son dört hafta': 'Last four weeks',
+  'Eski veri': 'Older data',
+  'Son ölçülen dört haftanın {0}, tahmin': '{0} of the last four measured weeks; estimate',
+  'Harita verisi inemedi. Bağlantınızı denetleyip sayfayı yenileyin.':
+    'The map data could not be downloaded. Check your connection and refresh the page.',
   'Şu an': 'Right now',
   ' ve $1': ' and $1',
   ' kapalı': ' closed',
