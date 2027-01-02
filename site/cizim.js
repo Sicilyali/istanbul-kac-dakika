@@ -207,6 +207,8 @@ export function boyut() {
 export let kx = 0,
   ky = 0,
   ustAlt = 0;
+// yan çevrilmiş telefon: paneller altta değil soldadır (stil.css’in son bölümüyle aynı koşul)
+const yatik = () => innerHeight <= 500 && innerWidth >= 560 && innerWidth > innerHeight;
 let olcSay = 0,
   olcY = 0,
   olcNe = '';
@@ -218,7 +220,8 @@ function kaydir(dt) {
   let x = 0,
     y = 0;
   if (!ac) {
-    if (w > 760 && st.ev?.plan) x = -220;
+    if (yatik()) x = -w * (st.ev?.plan ? (w > 760 ? 0.24 : 0) : 0.2);
+    else if (w > 760 && st.ev?.plan) x = -220;
     else if (w > 760) x = -Math.min(w * 0.13, 190);
     else {
       // panellerin yeri altı karede bir ölçülür (etiketlerle aynı sıklık); görünüm değişince hemen
@@ -313,6 +316,7 @@ function etiketYerles() {
     uz = ortak.G.C.position.distanceTo(ortak.K.target),
     kutu = [],
     hesapla = sayac++ % 6 === 0,
+    ya = hesapla && yatik(),
     hz = hesapla && st.kip === 'trafik' ? $('#hizli').getBoundingClientRect() : null,
     sol = hz && hz.height ? hz.bottom + 6 : 0,
     panel = hesapla && w <= 760 && st.ev?.plan ? $('#plan').getBoundingClientRect().top : 0, // yeni panelde üst çubuk yok, harita panelin üstünde kalır
@@ -356,14 +360,15 @@ function etiketYerles() {
     if (hesapla) {
       let r = [X - 8, Y - 6, X + q.en + 8, Y + (q.o >= 8 ? 46 : 22)];
       const bos = (r, X, en) =>
-        !(q.o < 8 && w > 760 && !planda && X + en > w - 290 && Y < 120) &&
+        !(q.o < 8 && (w > 760 || ya) && !planda && X + en > w - 290 && Y < 120) &&
+        !(ya && !planda && X + en > w - 366 && Y > h - 190) &&
         V3.z < 1 &&
         X > 4 &&
-        X + en < w - (w > 760 && !planda ? 128 : 4) &&
+        X + en < w - (w > 760 && !planda && !ya ? 128 : 4) &&
         Y > 0 &&
         Y < (panel ? panel - 30 : h - 130) &&
-        !(q.o < 8 && X < 370 && Y < Math.max(320, sol) && w > 760) &&
-        !(q.o < 8 && w <= 760 && !panel && Y < Math.max(q.s ? 262 : 250, st.kip === 'trafik' ? araAlt : 0)) &&
+        !(q.o < 8 && X < 370 && Y < Math.max(320, sol) && (w > 760 || ya)) &&
+        !(q.o < 8 && w <= 760 && !ya && !panel && Y < Math.max(q.s ? 262 : 250, st.kip === 'trafik' ? araAlt : 0)) &&
         !kutu.some(k => r[0] < k[2] && r[2] > k[0] && r[1] < k[3] && r[3] > k[1]);
       gor = bos(r, X, q.en);
       if (q.kisa) {

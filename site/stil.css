@@ -1669,7 +1669,7 @@ dialog a {
     display: none !important;
   }
   #semtkart {
-    max-height: calc(100dvh - 300px);
+    max-height: calc(100dvh - 326px); /* arama kutusunun altında başlar */
     overflow-y: auto;
   }
 }
@@ -2278,4 +2278,101 @@ dialog a {
 }
 .sonuclar li b:first-child::before {
   content: counter(sira) '. ';
+}
+/* yan çevrilmiş telefon: solda yazı ya da kart, sağ altta düğmeler tek sırada, altta alçak saat çizelgesi */
+@media (max-height: 500px) and (min-width: 560px) and (orientation: landscape) {
+  #zaman {
+    padding: 14px 16px 4px;
+  }
+  #cizelge {
+    height: 44px;
+  }
+  #gunler {
+    margin-top: 0;
+  }
+  #ust {
+    left: 16px;
+    right: auto;
+    top: 8px;
+    width: min(330px, 46vw);
+  }
+  #saat {
+    font-size: 40px;
+    margin: 0 0 4px;
+  }
+  #altcumle,
+  #hizli {
+    display: none !important;
+  }
+  #ekler {
+    margin-top: 6px;
+  }
+  #ara {
+    max-width: none;
+    margin-top: 6px;
+  }
+  #kip {
+    left: auto;
+    right: 16px;
+    top: 8px;
+    width: auto;
+  }
+  #lejant {
+    display: flex !important;
+    top: 64px !important;
+    bottom: auto;
+    left: auto;
+    right: 16px !important;
+    translate: none;
+  }
+  #alet {
+    top: auto;
+    bottom: 122px;
+    left: auto;
+    right: 16px;
+    translate: none;
+    flex-direction: row;
+  }
+  body:not(.turda):not(.ucusta):not(.acilis):not(.planda) #alet {
+    display: flex !important;
+  }
+  #hikaye {
+    order: -1;
+  }
+  :is(#kart, #semtkart, #evkart) {
+    position: fixed;
+    left: 16px;
+    right: auto;
+    top: 8px;
+    bottom: auto;
+    width: min(360px, 46vw);
+    margin: 0;
+    max-height: calc(100dvh - 124px);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  #tur {
+    left: 16px;
+    right: auto;
+    bottom: 118px;
+    width: min(400px, 50vw);
+    max-height: calc(100dvh - 126px);
+    overflow-y: auto;
+    padding: 12px 18px 10px;
+  }
+  /* kart açıkken başlığı aynı şeyi söylüyor */
+  body:has(:is(#kart, #semtkart, #evkart, #tur):not([hidden])) #ust > :is(#gunadi, #saat, #cumle, #ekler) {
+    display: none;
+  }
+  /* kart solu kaplar: arama sağda, renk açıklamasının altında kalır */
+  body:has(:is(#kart, #semtkart, #evkart):not([hidden])) #ara {
+    position: fixed;
+    right: 16px;
+    top: 112px;
+    width: min(260px, 36vw);
+    margin: 0;
+  }
+  body:has(#tur:not([hidden])) #ara {
+    display: none;
+  }
 }
