@@ -20,8 +20,14 @@ export const AYLAR = [
   ],
   gecik = i => ortak.gun.a + ortak.gun.b * i;
 // haftalık yenileme üç haftadır durmuşsa “son dört hafta” denmez
-const bayat = () => Date.now() - Date.parse(ortak.gun.bit.slice(0, 10)) > 21 * 864e5;
+export const bayat = () => Date.now() - Date.parse(ortak.gun.bit.slice(0, 10)) > 21 * 864e5;
 export const sonAd = () => (bayat() ? cev('Eski veri') : cev('Son dört hafta'));
+// haftalık verinin kapsadığı günler: “30 Kasım – 28 Aralık 2026”
+export const haftalar = () => {
+  const [, A, G2] = ortak.gun.bit.slice(0, 10).split('-').map(Number),
+    [, a1, g1] = ortak.gun.bas.split('-').map(Number);
+  return `${g1} ${AYLAR[a1 - 1]} – ${G2} ${AYLAR[A - 1]} ${ortak.gun.bit.slice(0, 4)}`;
+};
 // tur 'ay': son dört haftanın iş günleri; 'anlik': bugünün türü, içinde bulunulan saat canlı indeksle (yoksa son dört haftanın o saatiyle)
 export function guncelKur(tur, an) {
   const [t, tb] = tur === 'ay' ? [0, 'hici'] : { Fri: [1, 'cum'], Sat: [2, 'hsonu'], Sun: [2, 'hsonu'] }[an.gun] || [0, 'hici'],
@@ -51,12 +57,9 @@ export function guncelKur(tur, an) {
   /* yavaş gün de aynı katsayıyla */ ortak.b.ozet.guncel = ortak.b.ozet[tb].map(([r, s], h) => [f(r, kt[h]), s]);
   st.guncel = { tur, tb, canli: c };
   ortak.b.guncelTur = tb;
-  const [, A, G2] = ortak.gun.bit.slice(0, 10).split('-').map(Number),
-    [, a1, g1] = ortak.gun.bas.split('-').map(Number),
-    ara2 = `${g1} ${AYLAR[a1 - 1]} – ${G2} ${AYLAR[A - 1]} ${ortak.gun.bit.slice(0, 4)}`;
   GUN.guncel[1] =
     tur === 'ay'
-      ? cev`${ara2} iş günleri, tahmin`
+      ? cev`${haftalar()} iş günleri, tahmin`
       : c
         ? cev`Canlı şehir indeksi ${canli.TI}; tahmin`
         : bayat()

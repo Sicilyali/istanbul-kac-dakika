@@ -22,7 +22,7 @@ import { taksim } from './hikaye.js';
 
 class InmediHata extends Error {}
 // bağlantı bir an koparsa ya da 20 sn hiç veri gelmezse iki kez daha dener; yarım inen sayılmaz
-async function indir(u, ilerle) {
+async function indir(u, ilerle, hak = 2) {
   for (let k = 0; ; k++) {
     let n = 0;
     try {
@@ -32,7 +32,7 @@ async function indir(u, ilerle) {
       });
     } catch (e) {
       ilerle(-n);
-      if (k === 2 || e.kalici) throw new InmediHata(u + ' inmedi: ' + e.message);
+      if (k === hak || e.kalici) throw new InmediHata(u + ' inmedi: ' + e.message);
       await new Promise(r => setTimeout(r, 800 * (k + 1)));
     }
   }
@@ -48,6 +48,7 @@ async function indirBir(u, ilerle) {
   try {
     const r = await fetch(u, { signal: dur.signal });
     if (!r.ok) throw Object.assign(Error(String(r.status)), { kalici: r.status >= 400 && r.status < 500 && r.status !== 429 });
+    if (/text\/html/.test(r.headers.get('content-type'))) throw Error('veri yerine sayfa geldi'); // ör. otel ağının giriş sayfası
     const o = r.body.getReader(),
       p = [];
     for (;;) {
@@ -87,7 +88,9 @@ async function basla() {
     n += k;
     $('#dolu').style.width = Math.min(96, n / (telefon ? 57600 : 72500)) + '%';
   };
-  const [v, j, z, y, sm, om, hm, gm, om2, km2, nm, ym, bm] = await Promise.all(
+  // uzak binalar yalnız büyük ekranda ve isteğe bağlı: bir kez istenir, inmezse harita onlarsız açılır
+  const uzak = telefon ? null : indir(SEHIR.dosyalar.bina, il, 0).catch(() => null);
+  const [v, j, z, y, sm, om, hm, gm, om2, km2, nm, ym] = await Promise.all(
     [
       SEHIR.dosyalar.yol,
       SEHIR.dosyalar.bilgi,
@@ -101,9 +104,9 @@ async function basla() {
       SEHIR.dosyalar.kaza,
       SEHIR.dosyalar.nufus,
       SEHIR.dosyalar.yerler,
-      ...(telefon ? [] : [SEHIR.dosyalar.bina]),
-    ].map(u => (u === SEHIR.dosyalar.bina ? indir(u, il).catch(() => null) : indir(u, il))), // uzak binalar inmezse harita yine açılır
+    ].map(u => indir(u, il)),
   );
+  const bm = await Promise.race([uzak, new Promise(r => setTimeout(r, 6000, null))]);
   ortak.b = JSON.parse(new TextDecoder().decode(j));
   ortak.d = coz(await ac_gz(v), ortak.b);
   if (bm) {

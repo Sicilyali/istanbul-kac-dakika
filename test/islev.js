@@ -192,7 +192,7 @@ require('./cek.js')(
       await kare(3);
       den(
         'güncel gün ' + (await tx('#gunadi')) + ' ' + (await tx('#altcumle')),
-        /^Son dört hafta$/.test(await tx('#gunadi')) && /iş günleri, tahmin/.test(await tx('#altcumle')),
+        /^(Son dört hafta|Eski veri)$/.test(await tx('#gunadi')) && /iş günleri, tahmin/.test(await tx('#altcumle')),
       );
       den('güncel akşam 2024’ten yavaş', await p.evaluate(() => __uyg.b.ozet.guncel[18][0] < __uyg.b.ozet.hici[18][0]));
       await p.click('#simdi');

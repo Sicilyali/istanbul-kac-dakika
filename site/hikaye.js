@@ -9,6 +9,7 @@ import { OLCU, olcuSec } from './semtler.js';
 import { evBirak } from './ev.js';
 import { noktaYap, orgKoy, sonKoy, temizle } from './secim.js';
 import { yilSon, sonYil, yilDa } from './indeks.js';
+import { bayat, haftalar } from './zaman.js';
 
 export let tur = -1;
 export const yz = (g, s) => Math.round((1 - ortak.b.ozet[g][s][0]) * 100),
@@ -190,7 +191,7 @@ const HIKAYE = [
     cev('Peki bugün?'),
     () => {
       const f = s => Math.round((1 - ortak.b.ozet.guncel[s][0]) * 100);
-      return cev`İBB kare kare hızları Ocak 2025’te kesti, ama şehir indeksi hâlâ yayında. 2024 ölçümünü bu indeksle son dört haftaya taşıdık: akşam 18’de şehir gece hızından yaklaşık **%${f(18)}** yavaş, 2024 ortalamasında %${yz('hici', 18)}. İndeks 2015’in son iki ayında ${Math.round(yilSon(2015))}, 2017’de ${Math.round(yilSon(2017))}, ${yilDa(sonYil())} **${Math.round(yilSon(sonYil()))}**.`;
+      return cev`İBB kare kare hızları Ocak 2025’te kesti, ama şehir indeksi hâlâ yayında. 2024 ölçümünü bu indeksle ${bayat() ? cev`ölçülen son dört haftaya (${haftalar()})` : cev('son dört haftaya')} taşıdık: akşam 18’de şehir gece hızından yaklaşık **%${f(18)}** yavaş, 2024 ortalamasında %${yz('hici', 18)}. İndeks 2015’in son iki ayında ${Math.round(yilSon(2015))}, 2017’de ${Math.round(yilSon(2017))}, ${yilDa(sonYil())} **${Math.round(yilSon(sonYil()))}**.`;
     },
     () => {
       gunSec('guncel');
