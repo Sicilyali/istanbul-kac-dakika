@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node sun.mjs",
     "test": "node test/yeni.mjs && node test/plan.mjs && node test/tutarlilik.mjs && node test/dil.mjs && node test/paket.mjs",
-    "test:sayfa": "node test/gorev.js 390 844 1 iki && node test/gorev.js 1280 800 0 diger && node test/gorev.js 390 844 1 yer && node test/gorev.js 1280 800 0 ayni && node test/baglanti.js && node test/dil-sayfa.js && node test/kopma.js && node test/islev.js 1280 800 0 yeni && node test/islev.js 390 844 1 yeni"
+    "test:sayfa": "node test/gorev.js 390 844 1 iki && node test/gorev.js 1280 800 0 diger && node test/gorev.js 390 844 1 yer && node test/gorev.js 1280 800 0 ayni && node test/baglanti.js && node test/dil-sayfa.js && node test/kopma.js && node test/kare.js && node test/islev.js 1280 800 0 yeni && node test/islev.js 390 844 1 yeni"
   },
   "devDependencies": { "playwright": "1.63.0" },
   "prettier": { "printWidth": 130, "singleQuote": true, "arrowParens": "avoid" }

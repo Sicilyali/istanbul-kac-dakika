@@ -75,11 +75,30 @@ function kalite(dt) {
     ortak.G.R.setPixelRatio(oranP);
   }
 }
+// Pil: kimse dokunmuyor ve görüntüde yalnız araçlar akıyorsa saniyede en çok 30, bir dakika sonra 15 kare çizilir.
+// Hareket azaltma açıksa akış da yoktur, saniyede 4 kare yeter. Dokununca ya da bir şey değişince tam hıza dönülür.
+let sonDok = 0,
+  sonHar = 0,
+  iz = '',
+  cizdi = false;
+for (const o of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchmove', 'input', 'resize'])
+  addEventListener(o, () => (sonDok = performance.now()), { passive: true, capture: true });
+function kareArasi(z) {
+  const { C, U, kar } = ortak.G,
+    yeni = [...C.matrixWorld.elements, C.view?.offsetX, C.view?.offsetY, C.fov]
+      .concat([U.uSaat, U.uMorf, U.uErisim, U.uKar, U.uSemt, U.uEv, U.uGecis].map(u => u.value))
+      .map(v => Math.round((v || 0) * 2000))
+      .join();
+  if (yeni !== iz || ortak.ucus || ortak.ucak || kar.visible) sonHar = z;
+  iz = yeni;
+  const sakin = z - Math.max(sonHar, sonDok);
+  return sakin < 400 ? 0 : az ? 250 : sakin < 6e4 ? 1000 / 30 : 1000 / 15;
+}
 export function dongu(z) {
   requestAnimationFrame(dongu);
   const dt = Math.min(0.1, (z - once) / 1000 || 0);
   once = z;
-  kalite(dt);
+  if (cizdi) kalite(dt); // çizilmeyen karenin süresi ekran kartını olduğundan hızlı gösterir
   const U = ortak.G.U;
   U.uT.value += az ? 0 : dt;
   if (st.oynuyor) {
@@ -111,6 +130,7 @@ export function dongu(z) {
   ortak.G.sutun.visible = U.uSemt.value > 0.002;
   U.uGecis.value = Math.min(1, U.uGecis.value + dt * 2);
   if (ortak.kirli) {
+    sonHar = z;
     dokular();
     ortak.kirli = false;
   }
@@ -151,7 +171,10 @@ export function dongu(z) {
   ortak.G.karM.uniforms.uY.value = Math.min(1, 0.25 + kr * 1.3);
   ortak.G.karM.uniforms.uB.value = Math.max(3, uz * 1.1);
   ortak.G.karM.uniforms.uH.value.copy(ortak.G.C.position).lerp(T, 0.5);
-  if (ayar !== 'dusuk' || z - cizildi > 2500) {
+  // −4 ms: ekranın kare anları aralığa tam denk gelmez
+  cizdi = z - cizildi >= (ayar === 'dusuk' ? 2500 : kareArasi(z) - 4);
+  if (!cizdi && ayar !== 'dusuk') return;
+  if (cizdi) {
     cizildi = z;
     ortak.G.R.render(ortak.G.S, ortak.G.C);
   }
